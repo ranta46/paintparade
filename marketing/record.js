@@ -4,7 +4,8 @@
 const {chromium} = require('playwright');
 const fs = require('fs'), path = require('path');
 (async () => {
-  const [out = 'rec', secs = '150', mode = 'normal', seedArg] = process.argv.slice(2);
+  const [out = 'rec', secs = '150', mode = 'normal', seedArg, sloppyArg] = process.argv.slice(2);
+  const sloppy = Number(sloppyArg || (Math.random() < .5 ? .3 : .12));   // some sessions play badly on purpose: real near-misses and losses make better clips
   fs.mkdirSync(out, {recursive: true});
   const W = 720, H = 1280;
   const b = await chromium.launch();
@@ -21,7 +22,7 @@ const fs = require('fs'), path = require('path');
   const end = Date.now() + Number(secs) * 1000;
   let loseAt = 0;
   while (Date.now() < end) {
-    const st = await p.evaluate(() => {
+    const st = await p.evaluate((SLOPPY) => {
       const g = __g(), L = g.L, ov = document.getElementById('ov');
       if (!ov.hidden) {
         const ups = [...ov.querySelectorAll('[data-a=up]')].map(b => b.dataset.k);
@@ -30,15 +31,16 @@ const fs = require('fs'), path = require('path');
         return {menu: true};
       }
       if (!L || L.done) return {idle: true};
-      if (L.belt.length >= 5 || L.belt.some(b => b.s < 34)) return {wait: true};
+      if (L.t < 1.5) return {wait: true};   // human-like look at a new board (also gives a clean frame for quiz clips)
+      if (L.belt.length >= (__g().RUN&&__g().RUN.depth>=5?4:5) || L.belt.some(b => b.s < 34)) return {wait: true};
       const ex = __bot.exposed(), val = c => c === 'x' ? 99 : (ex[c] || 0);
       let best = null, bs = -1;
       L.slots.forEach((s, i) => { if (s && val(s.c) > bs) { bs = val(s.c); best = ['slot', i]; } });
       L.cols.forEach((c, i) => { if (c.length && val(c[0].c) - .5 > bs) { bs = val(c[0].c) - .5; best = ['send', i]; } });
-      if (Math.random() < .12) { const live = L.cols.map((c, i) => c.length ? i : -1).filter(i => i >= 0); if (live.length) best = ['send', live[Math.floor(Math.random() * live.length)]]; }
+      if (Math.random() < SLOPPY) { const live = L.cols.map((c, i) => c.length ? i : -1).filter(i => i >= 0); if (live.length) best = ['send', live[Math.floor(Math.random() * live.length)]]; }
       if (best) { __bot[best[0]](best[1]); return {sent: true}; }
       return {wait: true};
-    });
+    }, sloppy);
     if (st.offer) { await p.waitForTimeout(1600); const pick = st.offer[Math.floor(Math.random() * st.offer.length)]; await p.evaluate(k => __bot.up(k), pick); }
     else if (st.over) { if (!loseAt) loseAt = Date.now(); if (Date.now() - loseAt > 3500) { loseAt = 0; await p.evaluate(m => __bot.start(m), mode === 'daily' ? 'normal' : mode); } }
     else if (st.menu) { await p.evaluate(() => __bot.start('normal')); }

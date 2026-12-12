@@ -6,12 +6,16 @@ Brand: Metricool blogId **7474050** (label still "BolStar"; it now holds the Pai
 Networks: tiktok, youtube (type short, category GAMING, madeForKids false), instagram (REEL), threads, bluesky (text < 300 chars).
 Pinterest (account username "chengwujifu", confirmed ours 2026-12-12): board "PaintParade" id 237987230248330375. Post one video pin a day at 18:00 JST,
 separate post (providers pinterest only) with pinTitle, pinLink = game URL, pinNewFormat true. No Facebook/X yet.
-Game URL: https://ranta46.github.io/paintparade/  - every caption carries it.
+Game URL: https://ranta46.github.io/paintparade/  - every caption carries it WITH a source tag so we can see which network brings players:
+?s=tt (TikTok) ?s=yt (YouTube) ?s=ig (Instagram) ?s=th (Threads) ?s=bs (Bluesky) ?s=pin (Pinterest). Because one post goes to several
+networks with one text, use ?s=sv (short video) in the shared caption and the exact tag where a network has its own field (pinLink, YouTube is in the same text).
+Instagram: put the URL also as firstCommentText. Read PREMORTEM.md: every rule there marked RULE applies to every run.
 
 ## Every run (daily ~10:10 JST)
 1. `cd marketing && node record.js <tmp>/rec 150 normal` (random seed) - real gameplay by the bot.
 2. `python3 cut.py <tmp>/rec <tmp>/clips` - pick the 2 clips whose FORMAT was used least in the last 6 posts (log below).
-   Never post the same format twice in a row. Formats: clear, combo, legendary, close, climb (daily = only after we fix time zones).
+   Never post the same format twice in a row. Formats: clear, combo, legendary, close, climb, quiz (daily = only after we fix time zones). Quiz captions end with "Comment A, B or C".
+   Prefer clips from a sloppy session when one has a real loss (format close).
 3. Upload to repo ranta46/ranta-videos under `paintparade/<YYYY-MM-DD>/`, push, use the commit-SHA raw URL as media.
 4. Schedule with Metricool: clip 1 today 21:40 JST, clip 2 tomorrow 12:20 JST, and a Pinterest pin (best clip) tomorrow 18:00 JST. Check getScheduledPosts first: never double-book a slot.
    Caption = "<hook>. <one short line>\nPlay free in your browser, no ads: <game URL>\n#paintparade + 3-4 fitting tags + #lanternfold".
@@ -21,4 +25,7 @@ Game URL: https://ranta46.github.io/paintparade/  - every caption carries it.
 7. Improve: ship at least one change per run - to the clips (hook wording, length, format mix: do more of what gets views/shares)
    or to the game (from /pp/ data: drop-off board, return rates). Push game changes to ranta46/paintparade main (GitHub Pages serves it).
    Big changes (new genre / new game) follow GOALS.md decision rules - no permission needed.
-8. If anything fails, still make sure tonight's and tomorrow's slots have a post (reuse a recent clip with a new hook if needed).
+8. Funnel check (GoatCounter /pp/): new -> instant -> run-normal -> board-2 -> board-5 -> end -> day/ret-d1. Fix the biggest drop first.
+   Monetization-demand signals: revive-short, revive-use, reroll-short, reroll-use, share-card, install-tip/click. Log weekly in growth_log.md.
+9. Every 4 weeks (first 2027-01-09): redo PREMORTEM.md with real numbers.
+10. If anything fails, still make sure tonight's and tomorrow's slots have a post (reuse a recent clip with a new hook if needed).

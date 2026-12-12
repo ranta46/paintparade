@@ -22,7 +22,8 @@ HOOKS = {"clear": ["Wait for the last pixel...", "So satisfying.", "Clean sweep.
          "legendary": ["Legendary power pulled!", "This power breaks the game."],
          "close": ["{v} pixel{s} left...", "SO. CLOSE.", "This hurts."],
          "climb": ["Watch the score explode", "0 to {score} in one run"],
-         "daily": ["Today's board. Can you beat it?", "Everyone gets this board today."]}
+         "daily": ["Today's board. Can you beat it?", "Everyone gets this board today."],
+         "quiz": ["Which blob goes first?", "Your move. Which one first?", "Only 1 order works. Which first?"]}
 
 def run(a): subprocess.run(a, check=True)
 
@@ -70,31 +71,42 @@ def pick_moments(ev, dur, mode):
     m = []
     clears = [e for e in ev if e["k"] == "clear"]
     if clears:
-        e = random.choice(clears[1:] or clears); m.append(("clear", max(0, e["t"] - 7), e["t"] + 1.6, {}))
+        e = random.choice(clears[1:] or clears); m.append(("clear", max(0, e["t"] - 7), e["t"] + 1.6, {"peak": e["t"]}))
     combos = [e for e in ev if e["k"] == "combo"]
     if combos:
-        e = max(combos, key=lambda e: e["v"]); m.append(("combo", max(0, e["t"] - 5.5), e["t"] + 1.5, {"v": e["v"]}))
+        e = max(combos, key=lambda e: e["v"]); m.append(("combo", max(0, e["t"] - 5.5), e["t"] + 1.5, {"v": e["v"], "peak": e["t"]}))
     leg = [e for e in ev if e["k"] == "legendary"]
-    if leg: e = leg[0]; m.append(("legendary", max(0, e["t"] - .6), e["t"] + 5, {}))
+    if leg: e = leg[0]; m.append(("legendary", max(0, e["t"] - .6), e["t"] + 5, {"peak": e["t"] + .7}))
     close = [e for e in ev if e["k"] == "lose" and 0 < e["v"] <= 12]
-    if close: e = close[0]; m.append(("close", max(0, e["t"] - 6), e["t"] + 2.2, {"v": e["v"], "s": "" if e["v"] == 1 else "s"}))
+    if close: e = close[0]; m.append(("close", max(0, e["t"] - 6), e["t"] + 2.2, {"v": e["v"], "s": "" if e["v"] == 1 else "s", "peak": e["t"]}))
     top = max([e.get("score", 0) for e in ev] or [0])
     if dur > 60: m.append(("climb", 1, min(dur - 1, 121), {"score": f"{top:,}", "speed": 6}))
     if mode == "daily": m.append(("daily", 1, 9, {}))
+    boards = [e for e in ev if e["k"] == "board" and e.get("v", 0) >= 3]
+    if boards: e = random.choice(boards); m.append(("quiz", e["t"] + 1.45, e["t"] + 7.5, {"freeze": 2.5}))
     return m
 
 def make_clip(rec, name, t0, t1, info, audio, out, ending):
     tmp = tempfile.mkdtemp(); speed = info.get("speed", 1)
-    hook = random.choice(HOOKS[name]).format(**{k: v for k, v in info.items() if k != "speed"})
+    hook = random.choice(HOOKS[name]).format(**{k: v for k, v in info.items() if k not in ("speed", "peak", "freeze")})
     text_png(os.path.join(tmp, "hook.png"), split(hook), 92)
     text_png(os.path.join(tmp, "end.png"), split(ending), 80, (255, 210, 63))
-    clip_d = (t1 - t0) / speed
+    freeze = info.get("freeze", 0)
+    cold = .8 if speed == 1 and "peak" in info else 0
+    pk = info.get("peak", t1)   # flash-forward: show the payoff first (premortem: hook in 0.5 s)
+    clip_d = (t1 - t0) / speed + cold + freeze
     # audio: real-time slice, or plain music for a timelapse
-    a = audio[int(t0 * SR): int(t0 * SR) + int(clip_d * SR)] if speed == 1 else audio[int(5 * SR): int(5 * SR) + int(clip_d * SR)]
+    body = audio[int(t0 * SR): int(t1 * SR)] if speed == 1 else audio[int(5 * SR): int(5 * SR) + int((t1 - t0) / speed * SR)]
+    a = np.concatenate([audio[int((pk - cold) * SR): int(pk * SR)] if cold else np.zeros(0), np.zeros(int(freeze * SR)), body])
     aw = os.path.join(tmp, "a.wav")
     with wave.open(aw, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((a * 32767).astype(np.int16).tobytes())
     e0 = max(0, clip_d - 2.2)
-    flt = (f"[0:v]trim={t0}:{t1},setpts=(PTS-STARTPTS)/{speed},fps=30,scale={GW}:{GH}:flags=lanczos,pad={W}:{H}:{GX}:{TOP}:color=0x2c1d36,setsar=1[g];"
+    fit = f"fps=30,scale={GW}:{GH}:flags=lanczos,pad={W}:{H}:{GX}:{TOP}:color=0x2c1d36,setsar=1"
+    src_main, src_cold = ("[va]", "[vb]") if cold else ("[0:v]", "")
+    main = ("[0:v]split=2[va][vb];" if cold else "") + f"{src_main}trim={t0}:{t1},setpts=(PTS-STARTPTS)/{speed},{fit}" + (f",tpad=start_duration={freeze}:start_mode=clone" if freeze else "")
+    pre = f"{src_cold}trim={pk - cold}:{pk},setpts=PTS-STARTPTS,{fit}[c];" if cold else ""
+    flt = (main.split(";")[0] + ";" if cold else "") + (pre if cold else "") + (main.split(";", 1)[1] if cold else main)
+    flt = (flt + ("[m];[c][m]concat=n=2:v=1:a=0[g];" if cold else "[g];") +
            f"[g][1:v]overlay=0:0:enable='lt(t,{e0})'[h];[h][2:v]overlay=0:0:enable='gte(t,{e0})',format=yuv420p[v]")
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(rec, "session.webm"), "-i", os.path.join(tmp, "hook.png"), "-i", os.path.join(tmp, "end.png"), "-i", aw,
          "-filter_complex", flt, "-map", "[v]", "-map", "3:a", "-t", f"{clip_d:.2f}", "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])
@@ -110,7 +122,7 @@ def main():
         t1 = min(t1, dur - .2)
         if t1 - t0 < 2: continue
         out = os.path.join(outd, f"pp_{name}.mp4")
-        ending = "Play free · link in bio" if name != "daily" else "Same board for you · link in bio"
+        ending = {"daily": "Same board for you · link in bio", "quiz": "Answer in the comments!"}.get(name, "Play free · link in bio")
         hook = make_clip(rec, name, t0, t1, info, audio, out, ending); res.append({"format": name, "file": out, "hook": hook})
         print(name, hook, out)
     json.dump(res, open(os.path.join(outd, "clips.json"), "w"), indent=1)
