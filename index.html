@@ -104,6 +104,9 @@ try{Object.assign(S,JSON.parse(localStorage.getItem('pp2')||'{}'))}catch(e){}
 if(window.claude?.hot?.data?.S)Object.assign(S,window.claude.hot.data.S);
 const save=()=>{try{localStorage.setItem('pp2',JSON.stringify(S))}catch(e){}};
 window.claude?.hot?.snapshot?.(()=>({S}));
+// anonymous counts only (no personal data): GoatCounter, events as paths under /pp/
+function track(ev){try{if(!/^https?:/.test(location.href)||/localhost|127\.0\.0\.1/.test(location.hostname))return;const i=new Image();i.src='https://thehush.goatcounter.com/count?p='+encodeURIComponent('/pp/'+ev)+'&t='+encodeURIComponent('Paint Parade')+'&e=true&rnd='+Math.random().toString(36).slice(2)}catch(e){}}
+{const t=new Date().toLocaleDateString('en-CA');if(!S.first){S.first=t;track('new')}const dd=Math.round((new Date(t+'T12:00')-new Date(S.first+'T12:00'))/864e5);if(S.seen!==t){S.seen=t;track('day');if(dd===1)track('ret-d1');if(dd===7)track('ret-d7');if(dd===30)track('ret-d30');if(dd>=1&&dd<=7)track('ret-w1')}try{localStorage.setItem('pp2',JSON.stringify(S))}catch(e){}}
 const RM=()=>S.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
 function rnd(seed){let s=Math.abs(Math.floor(seed))%2147483646+1;return()=>(s=s*16807%2147483647)/2147483647}
 const pickR=(R,a)=>a[Math.floor(R()*a.length)];
@@ -218,11 +221,11 @@ function topUp(){const need={},have={};L.grid.forEach(r=>r.forEach(c=>c&&(need[c
 
 /* ---------- run flow ---------- */
 const todayStr=()=>new Date().toLocaleDateString('en-CA');
-function startRun(mode='normal',seed,target){audio();RUN={mode,seed:seed??Math.floor(Math.random()*1e9),target:target||0,depth:1,score:0,mult:1,pops:0,bestCombo:0,up:{},windUsed:false,revived:false,rerolls:0,coins0:S.coins};RUN.rng=rnd(RUN.seed+17);disp=0;
+function startRun(mode='normal',seed,target){audio();RUN={mode,seed:seed??Math.floor(Math.random()*1e9),target:target||0,depth:1,score:0,mult:1,pops:0,bestCombo:0,up:{},windUsed:false,revived:false,rerolls:0,coins0:S.coins};RUN.rng=rnd(RUN.seed+17);disp=0;track('run-'+mode);
  if(!S.tut)tut={step:0,t:0};startBoard()}
 function startBoard(){L=makeBoard(RUN.depth);parts=[];shots=[];pops=[];floats=[];combo=0;paused=false;ov.hidden=true;
  banner=[`BOARD ${RUN.depth} · ${L.tier[0]} x${L.tier[2]}`,L.tier[1],1.4];if(L.tier[2]>=3){if(!RM()){flash=.8;shake=8}[392,523,784].forEach((f,i)=>tone(f,.2,.07,'triangle',i*.12))}else tone(440+RUN.depth*20,.15,.05,'triangle')}
-function win(){L.done=true;const bonus=Math.round(500*RUN.mult*RUN.depth);RUN.score+=bonus;if(U('interest'))RUN.score+=Math.round(RUN.score*.05*U('interest'));
+function win(){L.done=true;if(RUN.depth<=10||RUN.depth%5===0)track('board-'+RUN.depth);const bonus=Math.round(500*RUN.mult*RUN.depth);RUN.score+=bonus;if(U('interest'))RUN.score+=Math.round(RUN.score*.05*U('interest'));
  RUN.depth++;RUN.mult=(RUN.mult+.5+U('greed'))*(1+.1*U('compound'));multPulse=1;shake=14;flash=1;buzz([20,40,20]);
  for(let k=0;k<70;k++)parts.push({x:180,y:250,vx:(Math.random()-.5)*600,vy:-Math.random()*600,c:Math.random()<.5?'#ffd23f':'#fff',t:-Math.random()*.3});[523,659,784,1047].forEach((f,i)=>tone(f,.28,.08,'triangle',i*.1));
  S.prog=(S.prog||0)+1;let earned=false;if(S.prog>=3){S.prog=0;S.packs++;earned=true}S.coins+=5*RUN.depth;if(!S.tut){S.tut=1;tut=null}save();
@@ -232,7 +235,7 @@ function showOffer(keys,earned,bonus){const leg=keys.some(k=>UPS[k][2]===3);if(l
  show(`<h2>${leg?'Legendary!':'Board clear!'}</h2><p>${bonus?'+'+bonus.toLocaleString()+' · ':''}score <b style="color:var(--gold)">${RUN.score.toLocaleString()}</b> · mult x${RUN.mult.toFixed(2)}</p>${earned?'<p><b style="color:var(--gold)">Sticker pack earned!</b></p>':''}<p>Pick one power</p>
  ${keys.map(k=>`<button class="up" style="border-color:${RCOL[UPS[k][2]]};box-shadow:0 0 14px ${RCOL[UPS[k][2]]}" data-a="up" data-k="${k}">${UPS[k][0]}${U(k)?' Lv'+(U(k)+1):''}<em style="color:${RCOL[UPS[k][2]]}">${RNAME[UPS[k][2]]}</em><small>${UPS[k][1]}</small>${syn(k)?'<small>'+syn(k)+'</small>':''}</button>`).join('')}
  <button class="btn g" data-a="reroll" ${S.coins<cost?'disabled':''}>Reroll · ${cost} coins (you have ${S.coins})</button>`)}
-function lose(){L.done=true;tone(150,.4,.1,'sawtooth');shake=10;buzz([60,40,60]);
+function lose(){L.done=true;if(!RUN.counted)track('end');tone(150,.4,.1,'sawtooth');shake=10;buzz([60,40,60]);
  RUN.isNew=RUN.score>S.best;if(!RUN.counted){RUN.counted=1;S.runs++;for(const k in RUN.up)S.ups[k]=(S.ups[k]||0)+1}S.pops+=RUN.pops-(RUN.popsRec||0);RUN.popsRec=RUN.pops;
  S.bestCombo=Math.max(S.bestCombo,RUN.bestCombo);S.bestBoard=Math.max(S.bestBoard,RUN.depth);if(RUN.isNew)S.best=RUN.score;
  if(RUN.mode==='daily'){const d=todayStr();S.daily[d]=Math.max(S.daily[d]||0,RUN.score)}save();showEnd()}
@@ -249,7 +252,7 @@ function showEnd(){const n=left(),isNew=RUN.isNew;
 function rollTo(el,v){let t=0;const f=()=>{if(!el.isConnected)return;t=Math.min(1,t+.04);el.textContent=Math.round(v*(1-(1-t)**3)).toLocaleString();if(t<1)requestAnimationFrame(f)};f()}
 function shareText(){const base=/^https?:/.test(location.href)?location.href.split('#')[0]:'';const tag=RUN.mode==='daily'?`Daily ${todayStr()}: `:'';
  return `${tag}I scored ${RUN.score.toLocaleString()} in Paint Parade (board ${RUN.depth}, ${RUN.bestCombo} combo). Same boards, can you beat me?${base?' '+base+'#c-'+RUN.seed+'-'+RUN.score:''}`}
-function share(){const t=shareText();
+function share(){track('share');const t=shareText();
  show(`<h2>Challenge a friend</h2><p>Send this. They play the exact same boards and see your score to beat.</p><textarea id="st" readonly>${t.replace(/</g,'&lt;')}</textarea><button class="btn b" data-a="copy">Copy</button><p id="cp"></p><button class="btn g" data-a="back">Back</button>`);
  try{if(navigator.share&&/^https?:/.test(location.href))navigator.share({text:t}).catch(()=>{})}catch(e){}}
 
@@ -387,7 +390,7 @@ function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.widt
 const ro=new ResizeObserver(size);ro.observe(cv);size();
 window.__g=()=>({L,RUN,S});
 // challenge links: #c-SEED-SCORE
-function route(){const m=location.hash.match(/^#c-(\d+)-(\d+)$/);if(m){show(`<h2>You've been challenged!</h2><p>A friend scored</p><div class="big">${Number(m[2]).toLocaleString()}</div><p>You get the exact same boards. Beat it.</p><button class="btn" data-a="chal">Accept challenge</button><button class="btn g" data-a="home">Not now</button>`);ov.querySelector('[data-a=chal]').addEventListener('click',()=>startRun('challenge',Number(m[1]),Number(m[2])));return true}return false}
+function route(){const m=location.hash.match(/^#c-(\d+)-(\d+)$/);if(m){track('chal-open');show(`<h2>You've been challenged!</h2><p>A friend scored</p><div class="big">${Number(m[2]).toLocaleString()}</div><p>You get the exact same boards. Beat it.</p><button class="btn" data-a="chal">Accept challenge</button><button class="btn g" data-a="home">Not now</button>`);ov.querySelector('[data-a=chal]').addEventListener('click',()=>startRun('challenge',Number(m[1]),Number(m[2])));return true}return false}
 addEventListener('hashchange',route);
 if(!route())home();requestAnimationFrame(loop);
 }
