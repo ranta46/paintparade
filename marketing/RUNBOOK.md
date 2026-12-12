@@ -9,7 +9,9 @@ separate post (providers pinterest only) with pinTitle, pinLink = game URL, pinN
 Game URL: https://ranta46.github.io/paintparade/  - every caption carries it WITH a source tag so we can see which network brings players:
 ?s=tt (TikTok) ?s=yt (YouTube) ?s=ig (Instagram) ?s=th (Threads) ?s=bs (Bluesky) ?s=pin (Pinterest). Because one post goes to several
 networks with one text, use ?s=sv (short video) in the shared caption and the exact tag where a network has its own field (pinLink, YouTube is in the same text).
-Instagram: put the URL also as firstCommentText. Read PREMORTEM.md: every rule there marked RULE applies to every run.
+Instagram: put the URL also as firstCommentText.
+TikTok: links in captions/comments are NOT clickable and the bio link needs a Business account (owner switches it). Until then every clip's end card shows
+the address "ranta46.github.io/paintparade", and the TikTok title says "Play free: ranta46.github.io/paintparade". Bluesky needs the owner to confirm the account email (401 error). Read PREMORTEM.md: every rule there marked RULE applies to every run.
 
 ## Every run (daily ~10:10 JST)
 1. `cd marketing && node record.js <tmp>/rec 150 normal` (random seed) - real gameplay by the bot.

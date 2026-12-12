@@ -122,7 +122,7 @@ def main():
         t1 = min(t1, dur - .2)
         if t1 - t0 < 2: continue
         out = os.path.join(outd, f"pp_{name}.mp4")
-        ending = {"daily": "Same board for you · link in bio", "quiz": "Answer in the comments!"}.get(name, "Play free · link in bio")
+        ending = {"quiz": "Answer in the comments!"}.get(name, "Play free: ranta46.github.io/paintparade")   # TikTok has no clickable link: show the address itself
         hook = make_clip(rec, name, t0, t1, info, audio, out, ending); res.append({"format": name, "file": out, "hook": hook})
         print(name, hook, out)
     json.dump(res, open(os.path.join(outd, "clips.json"), "w"), indent=1)
