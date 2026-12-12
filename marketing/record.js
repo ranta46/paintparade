@@ -1,0 +1,54 @@
+// Records real gameplay of Paint Parade with a simple bot and logs game events with timestamps.
+//   node record.js <out_dir> <seconds> [mode normal|daily] [seed]
+// Output: <out_dir>/session.webm + <out_dir>/events.json  (event t = seconds from video start)
+const {chromium} = require('playwright');
+const fs = require('fs'), path = require('path');
+(async () => {
+  const [out = 'rec', secs = '150', mode = 'normal', seedArg] = process.argv.slice(2);
+  fs.mkdirSync(out, {recursive: true});
+  const W = 720, H = 1280;
+  const b = await chromium.launch();
+  const ctx = await b.newContext({viewport: {width: W, height: H}, recordVideo: {dir: out, size: {width: W, height: H}}});
+  const t0 = Date.now();
+  const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file://' + path.resolve(__dirname, '..', 'index.html') + '#rec');
+  const origin = await p.evaluate(() => performance.timeOrigin);
+  const offset = (origin - t0) / 1000;               // video starts at t0, page clock at origin
+  const seed = seedArg ? Number(seedArg) : (mode === 'daily' ? Number(new Date().toLocaleDateString('en-CA').replace(/-/g, '')) * 7 + 3 : Math.floor(Math.random() * 1e9));
+  await p.waitForTimeout(400);
+  await p.evaluate(([m, s]) => __bot.start(m, s), [mode, seed]);
+  const end = Date.now() + Number(secs) * 1000;
+  let loseAt = 0;
+  while (Date.now() < end) {
+    const st = await p.evaluate(() => {
+      const g = __g(), L = g.L, ov = document.getElementById('ov');
+      if (!ov.hidden) {
+        const ups = [...ov.querySelectorAll('[data-a=up]')].map(b => b.dataset.k);
+        if (ups.length) return {offer: ups};
+        if (ov.querySelector('[data-a=again]')) return {over: true};
+        return {menu: true};
+      }
+      if (!L || L.done) return {idle: true};
+      if (L.belt.length >= 5 || L.belt.some(b => b.s < 34)) return {wait: true};
+      const ex = __bot.exposed(), val = c => c === 'x' ? 99 : (ex[c] || 0);
+      let best = null, bs = -1;
+      L.slots.forEach((s, i) => { if (s && val(s.c) > bs) { bs = val(s.c); best = ['slot', i]; } });
+      L.cols.forEach((c, i) => { if (c.length && val(c[0].c) - .5 > bs) { bs = val(c[0].c) - .5; best = ['send', i]; } });
+      if (Math.random() < .12) { const live = L.cols.map((c, i) => c.length ? i : -1).filter(i => i >= 0); if (live.length) best = ['send', live[Math.floor(Math.random() * live.length)]]; }
+      if (best) { __bot[best[0]](best[1]); return {sent: true}; }
+      return {wait: true};
+    });
+    if (st.offer) { await p.waitForTimeout(1600); const pick = st.offer[Math.floor(Math.random() * st.offer.length)]; await p.evaluate(k => __bot.up(k), pick); }
+    else if (st.over) { if (!loseAt) loseAt = Date.now(); if (Date.now() - loseAt > 3500) { loseAt = 0; await p.evaluate(m => __bot.start(m), mode === 'daily' ? 'normal' : mode); } }
+    else if (st.menu) { await p.evaluate(() => __bot.start('normal')); }
+    await p.waitForTimeout(st.sent ? 380 : 120);
+  }
+  const ev = await p.evaluate(() => window.__ev);
+  ev.forEach(e => e.t = +(e.t + offset).toFixed(3));
+  const vid = await p.video().path();
+  await ctx.close(); await b.close();
+  fs.renameSync(vid, path.join(out, 'session.webm'));
+  fs.writeFileSync(path.join(out, 'events.json'), JSON.stringify({mode, seed, secs: Number(secs), errs, ev}));
+  console.log('recorded', out, 'events', ev.length, 'errors', errs.length);
+})();
