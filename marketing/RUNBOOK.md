@@ -4,7 +4,8 @@ Owner rules: reply/report in Japanese, conclusion first. On-screen text simple E
 Goal and decision rules: ../GOALS.md (money is the only metric; the game itself may change into anything).
 Brand: Metricool blogId **7474050** (label still "BolStar"; it now holds the Paint Parade accounts).
 Networks: tiktok, youtube (type short, category GAMING, madeForKids false), instagram (REEL), threads, bluesky (text < 300 chars).
-Pinterest is connected to an account named "chengwujifu" (not ours?) - do NOT post there until the owner confirms. No Facebook/X yet.
+Pinterest (account username "chengwujifu", confirmed ours 2026-12-12): board "PaintParade" id 237987230248330375. Post one video pin a day at 18:00 JST,
+separate post (providers pinterest only) with pinTitle, pinLink = game URL, pinNewFormat true. No Facebook/X yet.
 Game URL: https://ranta46.github.io/paintparade/  - every caption carries it.
 
 ## Every run (daily ~10:10 JST)
@@ -12,7 +13,7 @@ Game URL: https://ranta46.github.io/paintparade/  - every caption carries it.
 2. `python3 cut.py <tmp>/rec <tmp>/clips` - pick the 2 clips whose FORMAT was used least in the last 6 posts (log below).
    Never post the same format twice in a row. Formats: clear, combo, legendary, close, climb (daily = only after we fix time zones).
 3. Upload to repo ranta46/ranta-videos under `paintparade/<YYYY-MM-DD>/`, push, use the commit-SHA raw URL as media.
-4. Schedule with Metricool: clip 1 today 21:40 JST, clip 2 tomorrow 12:20 JST. Check getScheduledPosts first: never double-book a slot.
+4. Schedule with Metricool: clip 1 today 21:40 JST, clip 2 tomorrow 12:20 JST, and a Pinterest pin (best clip) tomorrow 18:00 JST. Check getScheduledPosts first: never double-book a slot.
    Caption = "<hook>. <one short line>\nPlay free in your browser, no ads: <game URL>\n#paintparade + 3-4 fitting tags + #lanternfold".
    YouTube title = "<hook> #shorts #paintparade".
 5. Append to post_log.json: date, slot, format, hook, file.
