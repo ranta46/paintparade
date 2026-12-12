@@ -3,6 +3,12 @@
 Purpose: the money engine that funds the owner's VR attraction business. The aim is very large revenue.
 Every decision on this game is judged by one question: does it move us toward the numbers below?
 
+## Owner's standing rule (2026-12-12)
+**Money earned is the only thing that matters for this business, not the game genre.** The current game (paint blobs shooting
+pixels) is just a starting point. Change anything based on data, even into a completely different kind of game, and when better
+tech lets us make a higher-quality game, switch without asking. A year from now none of today's prototype needs to remain.
+(Legal limits still apply: no cash-out, odds shown for paid random items, no "complete gacha". Monetization starts only when the owner says.)
+
 ## Final goal
 - **Revenue: ¥1,000,000,000 per year (about ¥83M per month).**
 - What it takes: about **130,000 daily players (DAU)** at about **¥20 revenue per daily player (ARPDAU)**, from ads + in-app purchases together.

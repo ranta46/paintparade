@@ -1,0 +1,23 @@
+# Paint Parade daily posting run (read fully every run)
+
+Owner rules: reply/report in Japanese, conclusion first. On-screen text simple English. No ads, no revenue until the owner says.
+Goal and decision rules: ../GOALS.md (money is the only metric; the game itself may change into anything).
+Brand: Metricool blogId **7474050** (label still "BolStar"; it now holds the Paint Parade accounts).
+Networks: tiktok, youtube (type short, category GAMING, madeForKids false), instagram (REEL), threads, bluesky (text < 300 chars).
+Pinterest is connected to an account named "chengwujifu" (not ours?) - do NOT post there until the owner confirms. No Facebook/X yet.
+Game URL: https://ranta46.github.io/paintparade/  - every caption carries it.
+
+## Every run (daily ~10:10 JST)
+1. `cd marketing && node record.js <tmp>/rec 150 normal` (random seed) - real gameplay by the bot.
+2. `python3 cut.py <tmp>/rec <tmp>/clips` - pick the 2 clips whose FORMAT was used least in the last 6 posts (log below).
+   Never post the same format twice in a row. Formats: clear, combo, legendary, close, climb (daily = only after we fix time zones).
+3. Upload to repo ranta46/ranta-videos under `paintparade/<YYYY-MM-DD>/`, push, use the commit-SHA raw URL as media.
+4. Schedule with Metricool: clip 1 today 21:40 JST, clip 2 tomorrow 12:20 JST. Check getScheduledPosts first: never double-book a slot.
+   Caption = "<hook>. <one short line>\nPlay free in your browser, no ads: <game URL>\n#paintparade + 3-4 fitting tags + #lanternfold".
+   YouTube title = "<hook> #shorts #paintparade".
+5. Append to post_log.json: date, slot, format, hook, file.
+6. Analytics (Metricool brand 7474050 + GoatCounter /pp/ events): fill the GOALS.md table (actual vs target) in growth_log.md.
+7. Improve: ship at least one change per run - to the clips (hook wording, length, format mix: do more of what gets views/shares)
+   or to the game (from /pp/ data: drop-off board, return rates). Push game changes to ranta46/paintparade main (GitHub Pages serves it).
+   Big changes (new genre / new game) follow GOALS.md decision rules - no permission needed.
+8. If anything fails, still make sure tonight's and tomorrow's slots have a post (reuse a recent clip with a new hook if needed).
