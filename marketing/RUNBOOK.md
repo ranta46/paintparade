@@ -16,10 +16,11 @@ the address "ranta46.github.io/paintparade", and the TikTok title says "Play fre
 ## Every run (daily ~10:10 JST)
 1. `cd marketing && node record.js <tmp>/rec 150 normal` (random seed) - real gameplay by the bot.
 2. `python3 cut.py <tmp>/rec <tmp>/clips` - pick the 2 clips whose FORMAT was used least in the last 6 posts (log below).
-   Never post the same format twice in a row. Formats: clear, combo, legendary, close, climb, quiz (daily = only after we fix time zones). Quiz captions end with "Comment A, B or C".
+   Never post the same format twice in a row. Formats: clear, combo, legendary, close, fail, climb, quiz (daily = only after we fix time zones). Quiz clips have no A/B/C labels: quiz captions end with "<colour>, <colour> or <colour>? Comment your pick." (colours of the blobs on the belt).
+   fail = any real loss (more than 12 px left); close = loss with <=12 px left.
    Prefer clips from a sloppy session when one has a real loss (format close).
 3. Upload to repo ranta46/ranta-videos under `paintparade/<YYYY-MM-DD>/`, push, use the commit-SHA raw URL as media.
-4. Schedule with Metricool: clip 1 today 21:40 JST, clip 2 tomorrow 12:20 JST, and a Pinterest pin (best clip) tomorrow 18:00 JST. Check getScheduledPosts first: never double-book a slot.
+4. Schedule with Metricool: clip 1 today 21:40 JST, clip 2 tomorrow 12:20 JST. Pinterest: the daily task prompt says NO Pinterest until the owner confirms again - skip pins. Check getScheduledPosts first: never double-book a slot; if a slot is already booked, update that post (updateScheduledPost) with today's fresher clip instead.
    Caption = "<hook>. <one short line>\nPlay free in your browser, no ads: <game URL>\n#paintparade + 3-4 fitting tags + #lanternfold".
    YouTube title = "<hook> #shorts #paintparade".
 5. Append to post_log.json: date, slot, format, hook, file.

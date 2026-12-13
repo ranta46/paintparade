@@ -5,6 +5,7 @@ Formats (each one only if the session has the moment for it):
   combo     the biggest combo streak                                  hook e.g. "70 combo. No mistakes."
   legendary a legendary power offer and the board right after         hook "Legendary power pulled!"
   close     a run lost with very few pixels left                      hook "2 pixels left..."
+  fail      a run lost with many pixels left (challenge the viewer)   hook "Lost on board 5. Can you beat it?"
   climb     the whole session as a fast timelapse of the score        hook "Watch the score explode"
   daily     the first seconds of today's shared board                 hook "Today's board. Beat my score."
 Sound: generated music + a pop for every real pop in the log (pitch climbs with the combo), board-clear fanfare.
@@ -21,6 +22,7 @@ HOOKS = {"clear": ["Wait for the last pixel...", "So satisfying.", "Clean sweep.
          "combo": ["{v} combo. No mistakes.", "{v} in a row.", "Can you combo {v}?"],
          "legendary": ["Legendary power pulled!", "This power breaks the game."],
          "close": ["{v} pixel{s} left...", "SO. CLOSE.", "This hurts."],
+         "fail": ["Lost on board {d}. Can you beat it?", "The rows got me on board {d}.", "Board {d} ended my run. Your turn."],
          "climb": ["Watch the score explode", "0 to {score} in one run"],
          "daily": ["Today's board. Can you beat it?", "Everyone gets this board today."],
          "quiz": ["Which blob goes first?", "Your move. Which one first?", "Only 1 order works. Which first?"]}
@@ -79,6 +81,8 @@ def pick_moments(ev, dur, mode):
     if leg: e = leg[0]; m.append(("legendary", max(0, e["t"] - .6), e["t"] + 5, {"peak": e["t"] + .7}))
     close = [e for e in ev if e["k"] == "lose" and 0 < e["v"] <= 12]
     if close: e = close[0]; m.append(("close", max(0, e["t"] - 6), e["t"] + 2.2, {"v": e["v"], "s": "" if e["v"] == 1 else "s", "peak": e["t"]}))
+    fails = [e for e in ev if e["k"] == "lose" and e["v"] > 12]   # real losses are rare and the "close" bar (<=12 px) almost never hits; a loss is still the best tension clip
+    if fails and not close: e = fails[0]; m.append(("fail", max(0, e["t"] - 6), e["t"] + 2.2, {"d": e.get("depth", 1), "peak": e["t"]}))
     top = max([e.get("score", 0) for e in ev] or [0])
     if dur > 60: m.append(("climb", 1, min(dur - 1, 121), {"score": f"{top:,}", "speed": 6}))
     if mode == "daily": m.append(("daily", 1, 9, {}))
