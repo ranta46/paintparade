@@ -36,6 +36,19 @@ Also watch: boards cleared per run (fun depth), runs per player per day (target 
 - Target: **DAU 130,000, ARPDAU ¥20, about ¥80M per month (¥1B per year).**
 - Paid user acquisition only when one installed player earns clearly more than they cost to acquire (LTV > CPI x 1.3), and every budget increase is approved by the owner.
 
+
+## App launch gates (decided 2026-12-13)
+Why an app at all: the browser caps us on discovery (no store search, TikTok links not clickable), retention (weak notifications, easy to forget)
+and money (AdMob rewarded ads + in-app purchases pay far more in apps). But an app does not fix a game people do not come back to.
+- **Prepare now (no cost):** keep the game wrappable (one HTML file -> Capacitor), and keep store assets ready: icon, 6 screenshots, 30 s preview
+  video, store text (EN/JA), privacy policy page. Target: app build + store submission possible within 2 days of a "go".
+- **Gate A - Android release** (Google Play, one-time ~¥4,000, account in the owner's name once of age; guardian decides any money before that):
+  the earliest day the account can legally be made AND web numbers show the game is worth it: D1 return >= 25% over 14 days with >= 300 players.
+  If the numbers are not there yet, release Android anyway on **2027-03-01** as a discovery test (store search traffic), still free, no ads.
+- **Gate B - iOS + monetization on** (Apple, ~¥15,000/year): Android D1 >= 30% and D7 >= 12% for 14 days with >= 1,000 installs,
+  plus the owner's "start making money". Rewarded ads first, then IAP (no-ads, cosmetics).
+- **No app spending if:** web D1 stays under 20% at the end of February after reworks -> change the game first (portfolio rule above).
+
 ## Decision rules
 - At 2 weeks: D1 return under 20% -> the core loop is not fun enough; rework it before chasing more players.
 - At 1 month: DAU growth flat and D7 under 8% -> start building the next game in parallel (portfolio).
