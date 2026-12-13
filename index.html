@@ -107,7 +107,8 @@ if(window.claude?.hot?.data?.S)Object.assign(S,window.claude.hot.data.S);
 const save=()=>{try{localStorage.setItem('pp2',JSON.stringify(S))}catch(e){}};
 window.claude?.hot?.snapshot?.(()=>({S}));
 // anonymous counts only (no personal data): GoatCounter, events as paths under /pp/
-function track(ev){try{if(!/^https?:/.test(location.href)||/localhost|127\.0\.0\.1/.test(location.hostname))return;const i=new Image();i.src='https://thehush.goatcounter.com/count?p='+encodeURIComponent('/pp/'+ev)+'&t='+encodeURIComponent('Paint Parade')+'&e=true&rnd='+Math.random().toString(36).slice(2)}catch(e){}}
+function track(ev){try{if(!/^https?:/.test(location.href)||/localhost|127\.0\.0\.1/.test(location.hostname))return;const i=new Image();try{fetch('https://abacus.jasoncameron.dev/hit/tremenvr-play/pp.v1.'+ev.replace(/[^A-Za-z0-9_.-]/g,'.'),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}
+ i.src='https://thehush.goatcounter.com/count?p='+encodeURIComponent('/pp/'+ev)+'&t='+encodeURIComponent('Paint Parade')+'&e=true&rnd='+Math.random().toString(36).slice(2)}catch(e){}}
 {const t=new Date().toLocaleDateString('en-CA');if(!S.first){S.first=t;track('new');try{const src=new URLSearchParams(location.search).get('s');if(src&&/^[a-z0-9-]{1,12}$/.test(src))track('src-'+src)}catch(e){}}const dd=Math.round((new Date(t+'T12:00')-new Date(S.first+'T12:00'))/864e5);if(S.seen!==t){S.seen=t;track('day');if(dd===1)track('ret-d1');if(dd===7)track('ret-d7');if(dd===30)track('ret-d30');if(dd>=1&&dd<=7)track('ret-w1')}try{localStorage.setItem('pp2',JSON.stringify(S))}catch(e){}}
 const RM=()=>S.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
 function rnd(seed){let s=Math.abs(Math.floor(seed))%2147483646+1;return()=>(s=s*16807%2147483647)/2147483647}

@@ -28,7 +28,16 @@ the address "ranta46.github.io/paintparade", and the TikTok title says "Play fre
 7. Improve: ship at least one change per run - to the clips (hook wording, length, format mix: do more of what gets views/shares)
    or to the game (from /pp/ data: drop-off board, return rates). Push game changes to ranta46/paintparade main (GitHub Pages serves it).
    Big changes (new genre / new game) follow GOALS.md decision rules - no permission needed.
-8. Funnel check (GoatCounter /pp/): new -> instant -> run-normal -> board-2 -> board-5 -> end -> day/ret-d1. Fix the biggest drop first.
+8. Funnel check. The cloud cannot reach GoatCounter. Game events also go to public counters (abacus, namespace tremenvr-play, keys pp.v1.<event>),
+   which the owner's PC collects every night into github.com/ranta46/TremenVR play_data/vr_YYYY-MM-DD.json under works.pp (cumulative since 2026-12-13;
+   diff two days for daily numbers). Read the newest file there. Events: new -> instant -> run-normal -> board-2 -> board-5 -> end -> day/ret-d1. Fix the biggest drop first.
    Monetization-demand signals: revive-short, revive-use, reroll-short, reroll-use, share-card, install-tip/click. Log weekly in growth_log.md.
 9. Every 4 weeks (first 2027-01-09): redo PREMORTEM.md with real numbers.
 10. If anything fails, still make sure tonight's and tomorrow's slots have a post (reuse a recent clip with a new hook if needed).
+
+## Experiments running
+- 2026-12-13 TikTok reach test: post 12-12 got 0 views (Instagram same clip: 526 views). Hypothesis: a URL in the TikTok caption/title limits reach on a new
+  account. For the next 3 TikTok posts put NO address in the TikTok title (the address stays on the video's end card). Compare TikTok views (TKPO07) with
+  the posts that had it. Keep whichever wins and write the result here.
+- 2026-12-13 Instagram first reel: 526 views, avg watch 3.5 s of ~10 s, 64% skipped in the first 3 s, 0 likes. -> the opening must stop the thumb:
+  cold-open payoff (now in cut.py) and hook text in the first frame. Track IGRE30 (skip rate) per format; target under 50%.
