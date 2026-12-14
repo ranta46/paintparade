@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc"
 W, H, TOP = 1080, 1920, 250; GH = H - TOP; GW = int(GH * 720 / 1280) // 2 * 2; GX = (W - GW) // 2
 SR = 48000
-HOOKS = {"clear": ["Wait for the last pixel...", "So satisfying.", "Clean sweep.", "Watch it all pop."],
+HOOKS = {"clear": ["So satisfying.", "So satisfying.", "Wait for the last pixel...", "So satisfying...", "Watch it all pop."],   # 12-14 data: "So satisfying." clear reel = 606 IG views / 3.4 s watch vs 95-159 views for legendary/quiz
          "combo": ["{v} combo. No mistakes.", "{v} in a row.", "Can you combo {v}?"],
          "legendary": ["Legendary power pulled!", "This power breaks the game."],
          "close": ["{v} pixel{s} left...", "SO. CLOSE.", "This hurts."],
@@ -72,8 +72,10 @@ def soundtrack(events, dur):
 def pick_moments(ev, dur, mode):
     m = []
     clears = [e for e in ev if e["k"] == "clear"]
-    if clears:
-        e = random.choice(clears[1:] or clears); m.append(("clear", max(0, e["t"] - 7), e["t"] + 1.6, {"peak": e["t"]}))
+    if clears:   # clear is the best-performing format so far: cut two variants from different boards so the prime slot always has a fresh one
+        pool = clears[1:] or clears; picks = random.sample(pool, min(2, len(pool)))
+        for i, e in enumerate(sorted(picks, key=lambda e: e["t"])):
+            m.append(("clear" if i == 0 else "clear2", max(0, e["t"] - 7), e["t"] + 1.6, {"peak": e["t"]}))
     combos = [e for e in ev if e["k"] == "combo"]
     if combos:
         e = max(combos, key=lambda e: e["v"]); m.append(("combo", max(0, e["t"] - 5.5), e["t"] + 1.5, {"v": e["v"], "peak": e["t"]}))
@@ -92,7 +94,7 @@ def pick_moments(ev, dur, mode):
 
 def make_clip(rec, name, t0, t1, info, audio, out, ending):
     tmp = tempfile.mkdtemp(); speed = info.get("speed", 1)
-    hook = random.choice(HOOKS[name]).format(**{k: v for k, v in info.items() if k not in ("speed", "peak", "freeze")})
+    hook = random.choice(HOOKS[name.rstrip("2")]).format(**{k: v for k, v in info.items() if k not in ("speed", "peak", "freeze")})
     text_png(os.path.join(tmp, "hook.png"), split(hook), 92)
     text_png(os.path.join(tmp, "end.png"), split(ending), 80, (255, 210, 63))
     freeze = info.get("freeze", 0)

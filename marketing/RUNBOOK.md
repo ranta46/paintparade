@@ -15,12 +15,13 @@ the address "ranta46.github.io/paintparade", and the TikTok title says "Play fre
 
 ## Every run (daily ~10:10 JST)
 1. `cd marketing && node record.js <tmp>/rec 150 normal` (random seed) - real gameplay by the bot.
-2. `python3 cut.py <tmp>/rec <tmp>/clips` - pick the 2 clips whose FORMAT was used least in the last 6 posts (log below).
+2. `python3 cut.py <tmp>/rec <tmp>/clips` - 21:40 (prime) slot = the format with the best Instagram views/skip so far (12-14: clear, "So satisfying."; cut.py makes clear + clear2);
+   12:20 slot = the format used least in the last 6 posts (explore).
    Never post the same format twice in a row. Formats: clear, combo, legendary, close, fail, climb, quiz (daily = only after we fix time zones). Quiz clips have no A/B/C labels: quiz captions end with "<colour>, <colour> or <colour>? Comment your pick." (colours of the blobs on the belt).
    fail = any real loss (more than 12 px left); close = loss with <=12 px left.
    Prefer clips from a sloppy session when one has a real loss (format close).
 3. Upload to repo ranta46/ranta-videos under `paintparade/<YYYY-MM-DD>/`, push, use the commit-SHA raw URL as media.
-4. Schedule with Metricool: clip 1 today 21:40 JST, clip 2 tomorrow 12:20 JST. Pinterest: the daily task prompt says NO Pinterest until the owner confirms again - skip pins. Check getScheduledPosts first: never double-book a slot; if a slot is already booked, update that post (updateScheduledPost) with today's fresher clip instead.
+4. Schedule with Metricool: clip 1 today 21:40 JST, clip 2 tomorrow 12:20 JST. Pinterest: owner confirmed (task prompt 12-14): one video pin tomorrow 18:00 JST every run. Check getScheduledPosts first: never double-book a slot; if a slot is already booked, update that post (updateScheduledPost) with today's fresher clip instead.
    Caption = "<hook>. <one short line>\nPlay free in your browser, no ads: <game URL>\n#paintparade + 3-4 fitting tags + #lanternfold".
    YouTube title = "<hook> #shorts #paintparade".
 5. Append to post_log.json: date, slot, format, hook, file.
@@ -36,8 +37,9 @@ the address "ranta46.github.io/paintparade", and the TikTok title says "Play fre
 10. If anything fails, still make sure tonight's and tomorrow's slots have a post (reuse a recent clip with a new hook if needed).
 
 ## Experiments running
+- 2026-12-14 format exploit/explore: IG clear 606 views vs legendary 95 / quiz 159. Prime slot runs the best format; re-rank weekly from IGRE23/IGRE30.
 - 2026-12-13 TikTok reach test: post 12-12 got 0 views (Instagram same clip: 526 views). Hypothesis: a URL in the TikTok caption/title limits reach on a new
-  account. For the next 3 TikTok posts put NO address in the TikTok title (the address stays on the video's end card). Compare TikTok views (TKPO07) with
+  account. For the next 3 TikTok posts (14 12:20, 14 21:40, 15 12:20) put NO address in the TikTok title (the address stays on the video's end card). Compare TikTok views (TKPO07) with
   the posts that had it. Keep whichever wins and write the result here.
 - 2026-12-13 Instagram first reel: 526 views, avg watch 3.5 s of ~10 s, 64% skipped in the first 3 s, 0 likes. -> the opening must stop the thumb:
   cold-open payoff (now in cut.py) and hook text in the first frame. Track IGRE30 (skip rate) per format; target under 50%.

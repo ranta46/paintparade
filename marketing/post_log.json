@@ -1,1 +1,53 @@
-[{"date":"2026-12-12","slot":"21:40","format":"clear","hook":"So satisfying."},{"date":"2026-12-13","slot":"12:20","format":"legendary","hook":"This power breaks the game."},{"date":"2026-12-13","slot":"21:40","format":"quiz","hook":"Only 1 order works. Which first?","file":"paintparade/2026-12-13/pp_quiz_a.mp4","note":"replaced pre-booked combo clip (old build, no address end card)"},{"date":"2026-12-14","slot":"12:20","format":"fail","hook":"The rows got me on board 5.","file":"paintparade/2026-12-13/pp_fail_b.mp4","note":"replaced pre-booked climb clip (old build)"}]
+[
+ {
+  "date": "2026-12-12",
+  "slot": "21:40",
+  "format": "clear",
+  "hook": "So satisfying."
+ },
+ {
+  "date": "2026-12-13",
+  "slot": "12:20",
+  "format": "legendary",
+  "hook": "This power breaks the game."
+ },
+ {
+  "date": "2026-12-13",
+  "slot": "21:40",
+  "format": "quiz",
+  "hook": "Only 1 order works. Which first?",
+  "file": "paintparade/2026-12-13/pp_quiz_a.mp4",
+  "note": "replaced pre-booked combo clip (old build, no address end card)"
+ },
+ {
+  "date": "2026-12-14",
+  "slot": "12:20",
+  "format": "fail",
+  "hook": "The rows got me on board 5.",
+  "file": "paintparade/2026-12-13/pp_fail_b.mp4",
+  "note": "replaced pre-booked climb clip (old build); 12-14 TikTok title address removed (TikTok experiment post 1/3)"
+ },
+ {
+  "date": "2026-12-14",
+  "slot": "21:40",
+  "format": "clear",
+  "hook": "So satisfying.",
+  "file": "paintparade/2026-12-14/pp_clear_b.mp4",
+  "note": "prime slot = best IG format so far; TikTok title without address (exp 2/3)"
+ },
+ {
+  "date": "2026-12-15",
+  "slot": "12:20",
+  "format": "combo",
+  "hook": "140 in a row.",
+  "file": "paintparade/2026-12-14/pp_combo_b.mp4",
+  "note": "explore slot = least-used format; TikTok title without address (exp 3/3)"
+ },
+ {
+  "date": "2026-12-15",
+  "slot": "18:00 pinterest",
+  "format": "clear",
+  "hook": "Satisfying colour puzzle game",
+  "file": "paintparade/2026-12-14/pp_clear_a.mp4"
+ }
+]
