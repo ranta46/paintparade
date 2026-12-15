@@ -49,5 +49,28 @@
   "format": "clear",
   "hook": "Satisfying colour puzzle game",
   "file": "paintparade/2026-12-14/pp_clear_a.mp4"
+ },
+ {
+  "date": "2026-12-15",
+  "slot": "21:40",
+  "format": "fail",
+  "hook": "The rows got me on board 6.",
+  "file": "paintparade/2026-12-15/pp_fail_a.mp4",
+  "note": "prime slot = best format across IG+TikTok (fail 337 IG + 188 TT); TikTok title without address (exp winner)"
+ },
+ {
+  "date": "2026-12-16",
+  "slot": "12:20",
+  "format": "climb",
+  "hook": "0 to 187,936 in one run",
+  "file": "paintparade/2026-12-15/pp_climb_b.mp4",
+  "note": "explore = unused format; climb now 12 s (was 21 s)"
+ },
+ {
+  "date": "2026-12-16",
+  "slot": "18:00 pinterest",
+  "format": "clear",
+  "hook": "So satisfying colour puzzle game",
+  "file": "paintparade/2026-12-15/pp_clear_a.mp4"
  }
 ]

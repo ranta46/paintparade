@@ -1,6 +1,29 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-15 (run 10:10 JST)
+| Metric | Actual | 2-week target (12-26) |
+|---|---|---|
+| Players total | unknown (TremenVR play_data newest = 12-13, still no works.pp; abacus + GoatCounter blocked from cloud) | 1,000 |
+| DAU | unknown | 100 |
+| D1 return | unknown | 30% |
+| Shares per run | unknown | 3% |
+
+Social (Metricool, 5 posts live, read 10:15 JST):
+| Post | Format | IG views | IG avg watch | IG skip 3 s | TikTok views |
+|---|---|---|---|---|---|
+| 12-12 21:40 "So satisfying." | clear | 607 | 3.4 s | 65% | 0 (address in title) |
+| 12-13 12:20 "This power breaks the game." | legendary | 106 | 1.2 s | 93% | 0 (address) |
+| 12-13 21:40 "Only 1 order works." | quiz | 163 | 1.9 s | 91% | 0 (address) |
+| 12-14 12:20 "The rows got me on board 5." | fail | 337 | 3.8 s | 65% | **188** (no address), 3 likes |
+| 12-14 21:40 "So satisfying." | clear | 6 (12 h) | 4.0 s | 40% | 21 (no address) |
+**TikTok experiment result: no address in the TikTok title -> views (188, 21) vs 0 on all 3 posts with it. Rule adopted: never put the URL in the TikTok title/caption field.**
+Format ranking (IG+TT views per post): fail 525 > clear avg 317 (607 then 27) > quiz 163 > legendary 106. Skip rate still 65%+ except tiny samples (target <50%).
+Improvement shipped: cut.py cuts 2 fail variants per session and weights the winning hook "The rows got me on board {d}."; climb clips now ~12 s (were 21 s, premortem says 7-12 s).
+Posts: 15 21:40 fail (prime), 16 12:20 climb (explore, never used), pin 16 18:00 clear.
+Bot recordings: 2 sessions (sloppy ~0.12-0.3 and 0.5); 1 real loss (board 6, 71 px left), still no "close".
+Next: owner's PC play_data for 12-14/12-15 is missing -> funnel still blind. If fail wins again, fail gets the prime slot by rule.
+
 ## 2026-12-14 (run 10:10 JST)
 | Metric | Actual | 2-week target (12-26) |
 |---|---|---|

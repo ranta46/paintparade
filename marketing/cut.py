@@ -22,7 +22,7 @@ HOOKS = {"clear": ["So satisfying.", "So satisfying.", "Wait for the last pixel.
          "combo": ["{v} combo. No mistakes.", "{v} in a row.", "Can you combo {v}?"],
          "legendary": ["Legendary power pulled!", "This power breaks the game."],
          "close": ["{v} pixel{s} left...", "SO. CLOSE.", "This hurts."],
-         "fail": ["Lost on board {d}. Can you beat it?", "The rows got me on board {d}.", "Board {d} ended my run. Your turn."],
+         "fail": ["The rows got me on board {d}.", "The rows got me on board {d}.", "Lost on board {d}. Can you beat it?", "Board {d} ended my run. Your turn."],   # 12-15 data: "The rows got me on board 5." = 337 IG + 188 TikTok views, best across networks
          "climb": ["Watch the score explode", "0 to {score} in one run"],
          "daily": ["Today's board. Can you beat it?", "Everyone gets this board today."],
          "quiz": ["Which blob goes first?", "Your move. Which one first?", "Only 1 order works. Which first?"]}
@@ -84,9 +84,11 @@ def pick_moments(ev, dur, mode):
     close = [e for e in ev if e["k"] == "lose" and 0 < e["v"] <= 12]
     if close: e = close[0]; m.append(("close", max(0, e["t"] - 6), e["t"] + 2.2, {"v": e["v"], "s": "" if e["v"] == 1 else "s", "peak": e["t"]}))
     fails = [e for e in ev if e["k"] == "lose" and e["v"] > 12]   # real losses are rare and the "close" bar (<=12 px) almost never hits; a loss is still the best tension clip
-    if fails and not close: e = fails[0]; m.append(("fail", max(0, e["t"] - 6), e["t"] + 2.2, {"d": e.get("depth", 1), "peak": e["t"]}))
+    if fails and not close:   # fail is the best format across IG + TikTok (12-15): cut up to 2 variants from different losses so the prime slot always has a fresh one
+        for i, e in enumerate(sorted(random.sample(fails, min(2, len(fails))), key=lambda e: e["t"])):
+            m.append(("fail" if i == 0 else "fail2", max(0, e["t"] - 6), e["t"] + 2.2, {"d": e.get("depth", 1), "peak": e["t"]}))
     top = max([e.get("score", 0) for e in ev] or [0])
-    if dur > 60: m.append(("climb", 1, min(dur - 1, 121), {"score": f"{top:,}", "speed": 6}))
+    if dur > 60: t1c = min(dur - 1, 121); m.append(("climb", 1, t1c, {"score": f"{top:,}", "speed": round((t1c - 1) / 11, 2)}))   # premortem: 7-12 s clips (speed 6 gave 21 s)
     if mode == "daily": m.append(("daily", 1, 9, {}))
     boards = [e for e in ev if e["k"] == "board" and e.get("v", 0) >= 3]
     if boards: e = random.choice(boards); m.append(("quiz", e["t"] + 1.45, e["t"] + 7.5, {"freeze": 2.5}))

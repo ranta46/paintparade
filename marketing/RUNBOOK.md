@@ -11,7 +11,7 @@ Game URL: https://ranta46.github.io/paintparade/  - every caption carries it WIT
 networks with one text, use ?s=sv (short video) in the shared caption and the exact tag where a network has its own field (pinLink, YouTube is in the same text).
 Instagram: put the URL also as firstCommentText.
 TikTok: links in captions/comments are NOT clickable and the bio link needs a Business account (owner switches it). Until then every clip's end card shows
-the address "ranta46.github.io/paintparade", and the TikTok title says "Play free: ranta46.github.io/paintparade". Bluesky needs the owner to confirm the account email (401 error). Read PREMORTEM.md: every rule there marked RULE applies to every run.
+the address "ranta46.github.io/paintparade", and the TikTok title has NO address (12-15 test: titles with the address got 0 views). Bluesky needs the owner to confirm the account email (401 error). Read PREMORTEM.md: every rule there marked RULE applies to every run.
 
 ## Every run (daily ~10:10 JST)
 1. `cd marketing && node record.js <tmp>/rec 150 normal` (random seed) - real gameplay by the bot.
@@ -38,7 +38,10 @@ the address "ranta46.github.io/paintparade", and the TikTok title says "Play fre
 
 ## Experiments running
 - 2026-12-14 format exploit/explore: IG clear 606 views vs legendary 95 / quiz 159. Prime slot runs the best format; re-rank weekly from IGRE23/IGRE30.
-- 2026-12-13 TikTok reach test: post 12-12 got 0 views (Instagram same clip: 526 views). Hypothesis: a URL in the TikTok caption/title limits reach on a new
+- RESULT 2026-12-15 (TikTok reach test): posts WITHOUT the address in the TikTok title got 188 and 21 views; the 3 posts WITH it got 0. Rule from now on: the TikTok title
+  NEVER contains the URL/address (the end card shows it). Shared caption text still has the URL (TikTok uses tiktokData.title).
+- 2026-12-15 format re-rank (IG+TT views per post): fail 525 > clear 317 avg > quiz 163 > legendary 106 -> prime slot = fail when the session has a real loss, else clear.
+- 2026-12-13 TikTok reach test (done, see result above): post 12-12 got 0 views (Instagram same clip: 526 views). Hypothesis: a URL in the TikTok caption/title limits reach on a new
   account. For the next 3 TikTok posts (14 12:20, 14 21:40, 15 12:20) put NO address in the TikTok title (the address stays on the video's end card). Compare TikTok views (TKPO07) with
   the posts that had it. Keep whichever wins and write the result here.
 - 2026-12-13 Instagram first reel: 526 views, avg watch 3.5 s of ~10 s, 64% skipped in the first 3 s, 0 likes. -> the opening must stop the thumb:
