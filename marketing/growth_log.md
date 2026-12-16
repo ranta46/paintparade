@@ -1,6 +1,30 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-16 (run 10:10 JST)
+| Metric | Actual | 2-week target (12-26) |
+|---|---|---|
+| Players total | unknown (TremenVR play_data newest = 12-13, no works.pp; owner's PC nightly collector not running) | 1,000 |
+| DAU | unknown | 100 |
+| D1 return | unknown | 30% |
+| Shares per run | unknown | 3% |
+
+Social (Metricool, 7 posts live, read 10:15 JST):
+| Post | Format | IG views | IG avg watch | IG skip 3 s | TikTok views |
+|---|---|---|---|---|---|
+| 12-12 21:40 "So satisfying." | clear | 607 | 3.4 s | 65% | 0 (address) |
+| 12-13 12:20 "This power breaks the game." | legendary | 106 | 1.2 s | 93% | 0 (address) |
+| 12-13 21:40 "Only 1 order works." | quiz | 163 | 1.9 s | 91% | 0 (address) |
+| 12-14 12:20 "The rows got me on board 5." | fail | 339 | 3.8 s | 65% | 257, 4 likes |
+| 12-14 21:40 "So satisfying." | clear | 112 | 3.9 s | **58%** | **343, 7 likes** |
+| 12-15 12:20 "140 in a row." | combo | 146 | 2.3 s | 79% | 129 |
+| 12-15 21:40 "The rows got me on board 6." | fail | 34 (13 h) | 2.6 s | 81% | 22 (13 h) |
+Format ranking (IG+TT, posts without address): fail 596 (12-14) > clear 455 > combo 275 (<24 h). TikTok is now ~half of all views.
+Avg watch is only 1.2-3.9 s on ~9.5 s clips; best skip rate is clear (58%), target <50%.
+Improvement shipped: cut.py windows shortened -> clear/fail/combo ~7 s + 1 s ident (were ~9.5 s), to lift full-watch/loop rate. Compare IG avg watch % and skip on the next 3 posts.
+Posts: 16 21:40 fail (board 9 loss), 17 12:20 legendary (explore), pin 17 18:00 clear.
+Next: funnel is still blind 4 days in -> owner must start the nightly play_data collector (works.pp). Without it D1/DAU can't be judged for the 12-26 gate.
+
 ## 2026-12-15 (run 10:10 JST)
 | Metric | Actual | 2-week target (12-26) |
 |---|---|---|

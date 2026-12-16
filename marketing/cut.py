@@ -75,10 +75,10 @@ def pick_moments(ev, dur, mode):
     if clears:   # clear is the best-performing format so far: cut two variants from different boards so the prime slot always has a fresh one
         pool = clears[1:] or clears; picks = random.sample(pool, min(2, len(pool)))
         for i, e in enumerate(sorted(picks, key=lambda e: e["t"])):
-            m.append(("clear" if i == 0 else "clear2", max(0, e["t"] - 7), e["t"] + 1.6, {"peak": e["t"]}))
+            m.append(("clear" if i == 0 else "clear2", max(0, e["t"] - 5), e["t"] + 1.4, {"peak": e["t"]}))   # 12-16: IG avg watch 3.4-3.9 s of ~9.5 s clips -> ~7 s clips (more full views/loops)
     combos = [e for e in ev if e["k"] == "combo"]
     if combos:
-        e = max(combos, key=lambda e: e["v"]); m.append(("combo", max(0, e["t"] - 5.5), e["t"] + 1.5, {"v": e["v"], "peak": e["t"]}))
+        e = max(combos, key=lambda e: e["v"]); m.append(("combo", max(0, e["t"] - 4), e["t"] + 1.4, {"v": e["v"], "peak": e["t"]}))
     leg = [e for e in ev if e["k"] == "legendary"]
     if leg: e = leg[0]; m.append(("legendary", max(0, e["t"] - .6), e["t"] + 5, {"peak": e["t"] + .7}))
     close = [e for e in ev if e["k"] == "lose" and 0 < e["v"] <= 12]
@@ -86,7 +86,7 @@ def pick_moments(ev, dur, mode):
     fails = [e for e in ev if e["k"] == "lose" and e["v"] > 12]   # real losses are rare and the "close" bar (<=12 px) almost never hits; a loss is still the best tension clip
     if fails and not close:   # fail is the best format across IG + TikTok (12-15): cut up to 2 variants from different losses so the prime slot always has a fresh one
         for i, e in enumerate(sorted(random.sample(fails, min(2, len(fails))), key=lambda e: e["t"])):
-            m.append(("fail" if i == 0 else "fail2", max(0, e["t"] - 6), e["t"] + 2.2, {"d": e.get("depth", 1), "peak": e["t"]}))
+            m.append(("fail" if i == 0 else "fail2", max(0, e["t"] - 4.5), e["t"] + 2.0, {"d": e.get("depth", 1), "peak": e["t"]}))
     top = max([e.get("score", 0) for e in ev] or [0])
     if dur > 60: t1c = min(dur - 1, 121); m.append(("climb", 1, t1c, {"score": f"{top:,}", "speed": round((t1c - 1) / 11, 2)}))   # premortem: 7-12 s clips (speed 6 gave 21 s)
     if mode == "daily": m.append(("daily", 1, 9, {}))

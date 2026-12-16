@@ -72,5 +72,28 @@
   "format": "clear",
   "hook": "So satisfying colour puzzle game",
   "file": "paintparade/2026-12-15/pp_clear_a.mp4"
+ },
+ {
+  "date": "2026-12-16",
+  "slot": "21:40",
+  "format": "fail",
+  "hook": "The rows got me on board 9.",
+  "file": "paintparade/2026-12-16/pp_fail.mp4",
+  "note": "prime = fail (session had a real loss, board 9, 107 px left); first ~7 s cut (was ~9.5 s)"
+ },
+ {
+  "date": "2026-12-17",
+  "slot": "12:20",
+  "format": "legendary",
+  "hook": "Legendary power pulled!",
+  "file": "paintparade/2026-12-16/pp_legendary.mp4",
+  "note": "explore = least-used format in last 6 posts (no close this session)"
+ },
+ {
+  "date": "2026-12-17",
+  "slot": "18:00 pinterest",
+  "format": "clear",
+  "hook": "Satisfying last pixel colour puzzle",
+  "file": "paintparade/2026-12-16/pp_clear.mp4"
  }
 ]
