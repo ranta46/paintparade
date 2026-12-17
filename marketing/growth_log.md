@@ -1,6 +1,31 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-17 (run 10:10 JST)
+| Metric | Actual | 2-week target (12-26) |
+|---|---|---|
+| Players total | unknown (TremenVR play_data newest still 12-13, no works.pp; abacus blocked from cloud) | 1,000 |
+| DAU | unknown | 100 |
+| D1 return | unknown | 30% |
+| Shares per run | unknown | 3% |
+
+Social (Metricool, 9 posts live, read 10:15 JST):
+| Post | Format | IG views | IG avg watch | IG skip 3 s | TikTok views |
+|---|---|---|---|---|---|
+| 12-14 12:20 "The rows got me on board 5." | fail | 339 | 3.8 s | 65% | 257 |
+| 12-14 21:40 "So satisfying." | clear | 112 | 3.9 s | 58% | 343 |
+| 12-15 12:20 "140 in a row." | combo | 146 | 2.3 s | 79% | 188 |
+| 12-15 21:40 "The rows got me on board 6." | fail | 76 | 2.0 s | 86% | 228 |
+| 12-16 12:20 "0 to 187,936 in one run" | climb | 124 | 4.0 s | 70% | 50 (<24 h) |
+| 12-16 21:40 "The rows got me on board 9." (first ~7 s cut) | fail | 99 | 2.0 s | 88% | 31 (<13 h) |
+Reading: the same fail hook 3 times faded (IG 339 -> 76 -> 99, skip 65% -> 86-88%). Clear keeps the lowest skip (58-65%). Climb had the longest watch (4.0 s).
+Clip-length experiment (1/3): first 7 s clip (fail) skip 88% vs 86% for the 9.5 s fail -> no gain yet; 2 more posts to judge.
+Improvement shipped: cut.py fail hooks rotated (dropped the worn-out "The rows got me on board N.", new: "One wrong move.", "Board N. Game over.", "Don't let the rows reach the top.");
+new clear hook "The last pixel is the best part."; prime slot back to clear (format re-rank: clear > fail by skip, fail fatigued).
+Posts: 17 21:40 clear, 18 12:20 quiz (explore), pin 18 18:00 clear2.
+Bot session: 1 real loss (board 5, 48 px left), still no close.
+Next: funnel blind for 5 days -> owner must run the nightly play_data collector (works.pp). D1 gate on 12-26 can't be judged without it.
+
 ## 2026-12-16 (run 10:10 JST)
 | Metric | Actual | 2-week target (12-26) |
 |---|---|---|

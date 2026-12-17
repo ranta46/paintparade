@@ -37,6 +37,7 @@ the address "ranta46.github.io/paintparade", and the TikTok title has NO address
 10. If anything fails, still make sure tonight's and tomorrow's slots have a post (reuse a recent clip with a new hook if needed).
 
 ## Experiments running
+- 2026-12-17 hook fatigue: "The rows got me on board N." used 3x -> IG 339 -> 76 -> 99 views, skip 65% -> 86-88%. Rule: never reuse the exact same hook text 2 posts in a row of the same format; prime = clear unless fail has a NEW hook and clear was used last. Judge new fail hooks on the next fail post.
 - 2026-12-16 clip length: IG avg watch 1.2-3.9 s on ~9.5 s clips. cut.py now makes clear/fail/combo ~7 s (+1 s ident). Judge on the next 3 posts by IGRE24/IGRE26 ratio and IGRE30 vs older posts; keep shorter if skip or watch-% improves.
 - 2026-12-14 format exploit/explore: IG clear 606 views vs legendary 95 / quiz 159. Prime slot runs the best format; re-rank weekly from IGRE23/IGRE30.
 - RESULT 2026-12-15 (TikTok reach test): posts WITHOUT the address in the TikTok title got 188 and 21 views; the 3 posts WITH it got 0. Rule from now on: the TikTok title

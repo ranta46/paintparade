@@ -18,11 +18,11 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc"
 W, H, TOP = 1080, 1920, 250; GH = H - TOP; GW = int(GH * 720 / 1280) // 2 * 2; GX = (W - GW) // 2
 SR = 48000
-HOOKS = {"clear": ["So satisfying.", "So satisfying.", "Wait for the last pixel...", "So satisfying...", "Watch it all pop."],   # 12-14 data: "So satisfying." clear reel = 606 IG views / 3.4 s watch vs 95-159 views for legendary/quiz
+HOOKS = {"clear": ["So satisfying.", "So satisfying.", "Wait for the last pixel...", "Watch it all pop.", "The last pixel is the best part."],   # clear has the lowest IG skip (58-65%) of all formats over 12-12..12-16
          "combo": ["{v} combo. No mistakes.", "{v} in a row.", "Can you combo {v}?"],
          "legendary": ["Legendary power pulled!", "This power breaks the game."],
          "close": ["{v} pixel{s} left...", "SO. CLOSE.", "This hurts."],
-         "fail": ["The rows got me on board {d}.", "The rows got me on board {d}.", "Lost on board {d}. Can you beat it?", "Board {d} ended my run. Your turn."],   # 12-15 data: "The rows got me on board 5." = 337 IG + 188 TikTok views, best across networks
+         "fail": ["One wrong move.", "Board {d}. Game over.", "Lost on board {d}. Can you beat it?", "Board {d} ended my run. Your turn.", "Don't let the rows reach the top."],   # 12-17 data: same hook "The rows got me on board N." 3x -> IG 339 -> 76 -> 99 views, skip 65% -> 86-88% (fatigue): rotate new hooks
          "climb": ["Watch the score explode", "0 to {score} in one run"],
          "daily": ["Today's board. Can you beat it?", "Everyone gets this board today."],
          "quiz": ["Which blob goes first?", "Your move. Which one first?", "Only 1 order works. Which first?"]}

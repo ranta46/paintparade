@@ -95,5 +95,28 @@
   "format": "clear",
   "hook": "Satisfying last pixel colour puzzle",
   "file": "paintparade/2026-12-16/pp_clear.mp4"
+ },
+ {
+  "date": "2026-12-17",
+  "slot": "21:40",
+  "format": "clear",
+  "hook": "So satisfying.",
+  "file": "paintparade/2026-12-17/pp_clear.mp4",
+  "note": "prime back to clear: fail fatigued (IG 339->76->99, skip 86-88%); clear has lowest skip"
+ },
+ {
+  "date": "2026-12-18",
+  "slot": "12:20",
+  "format": "quiz",
+  "hook": "Which blob goes first?",
+  "file": "paintparade/2026-12-17/pp_quiz.mp4",
+  "note": "explore = unused in last 6 posts; colours white/yellow/green"
+ },
+ {
+  "date": "2026-12-18",
+  "slot": "18:00 pinterest",
+  "format": "clear",
+  "hook": "Watch it all pop: colour pixel puzzle",
+  "file": "paintparade/2026-12-17/pp_clear2.mp4"
  }
 ]
