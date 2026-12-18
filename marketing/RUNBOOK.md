@@ -36,6 +36,17 @@ the address "ranta46.github.io/paintparade", and the TikTok title has NO address
 9. Every 4 weeks (first 2027-01-09): redo PREMORTEM.md with real numbers.
 10. If anything fails, still make sure tonight's and tomorrow's slots have a post (reuse a recent clip with a new hook if needed).
 
+## YouTube zero-view rule (added 2026-12-18)
+Fact on 12-18: all YouTube Shorts from 12-12 to 12-17 had 0 views (public page shows 0, channel public), while TikTok got 190-340 and Instagram 80-340.
+0 views on every short = YouTube is not showing them at all (not a weak hook: a weak hook still gets 10-100 views).
+Every run, check YouTube per post (YTVP02, YTVP17, YTVP06 on brand 7474050, and the public count if possible). Never write "data lag" for posts older than 48 h.
+While YouTube stays at 0, the YouTube post is its own createScheduledPost (not shared with other networks) and runs ONE change per day, in this order, logging each in growth_log.md:
+ 1. YouTube text without any URL and without "#paintparade" (title = question hook + " #shorts", description = 1 plain sentence). Links in Shorts are not clickable anyway.
+ 2. Longer YouTube cut: 20-30 s (stack 2-3 clips of the best format, one hook at 0 s).
+ 3. Category ENTERTAINMENT instead of GAMING, different time (17:xx JST).
+ 4. One normal (non-Short) 60-90 s best-of video, type "video".
+If any change gets views, keep it and tell the owner. If all 4 fail (still 0), report to the owner in Japanese that the channel itself is limited and ask them to check YouTube Studio (Content > Restrictions column, and Settings > Channel > Feature eligibility / phone verification).
+
 ## Experiments running
 - 2026-12-18 address from frame 1: first real funnel data = 2 players from ~2,800 views (0.07%); avg watch 1.4-4 s so the end-card address is rarely seen. cut.py now shows "free game · ranta46.github.io/paintparade" under the hook for the whole clip. Judge on play_data `new` + `src-*` over the next 3 days; if still ~0, ask the owner for bio links (TikTok Business, Instagram). Legendary: skip 93-94% twice -> explore slot skips legendary.
 - 2026-12-17 hook fatigue: "The rows got me on board N." used 3x -> IG 339 -> 76 -> 99 views, skip 65% -> 86-88%. Rule: never reuse the exact same hook text 2 posts in a row of the same format; prime = clear unless fail has a NEW hook and clear was used last. Judge new fail hooks on the next fail post.
