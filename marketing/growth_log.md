@@ -1,6 +1,27 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-18 (run 10:10 JST)
+| Metric | Actual | 2-week target (12-26) |
+|---|---|---|
+| Players total | **2** (first works.pp: TremenVR vr_2026-12-17, cumulative since 12-13) | 1,000 |
+| DAU | ~0-2 (2 "day" events in 5 days) | 100 |
+| D1 return | 0 of 2 (no ret-d1) | 30% |
+| Shares per run | 0 (no share events) | 3% |
+Funnel (cumulative 12-13..12-17): new 2 -> instant 2 -> run-normal 2 -> board-1 0 -> end 0. Sources: src-sv 1 (Threads/Bluesky/YouTube caption), 1 unknown.
+Neither player cleared the tutorial board or finished a run (likely closed mid-board 1). Mobile first-load check (iPhone 13 emulation): no JS errors, tutorial shows.
+
+Social (Metricool, read 10:15 JST): IG reels 12-14..12-17: 339, 112, 146, 76, 124, 119, 55, 138 views; TikTok same posts ~20-344 each. ~2,800 views over 4 days.
+| Post | Format | IG views | IG avg watch | IG skip 3 s |
+|---|---|---|---|---|
+| 12-17 12:20 "Legendary power pulled!" | legendary | 55 | 1.4 s | 94% |
+| 12-17 21:40 "So satisfying." | clear | 138 (12 h) | 3.5 s | 61% |
+Reading: **the biggest drop is views -> visits (~2,800 views -> 2 players, 0.07%)**. Avg watch 1.4-4 s on 7-8 s clips, so almost nobody reaches the end card that shows the address.
+Legendary is the worst format again (skip 94%) -> drop it from explore unless nothing else is free.
+Improvement shipped: cut.py puts "free game · ranta46.github.io/paintparade" under the hook from frame 1 on every clip (was end card only). Judge: src-* and new counts in the next play_data vs 0.07%.
+Posts: 18 21:40 fail ("Board 7. Game over.", new hook), 19 12:20 combo (explore), pin 19 18:00 clear.
+Next: owner should keep the nightly play_data collector running (12-14..16 were missed). If visits stay ~0 with the address on screen, links need the owner: TikTok Business bio link + Instagram bio link.
+
 ## 2026-12-17 (run 10:10 JST)
 | Metric | Actual | 2-week target (12-26) |
 |---|---|---|

@@ -29,10 +29,17 @@ HOOKS = {"clear": ["So satisfying.", "So satisfying.", "Wait for the last pixel.
 
 def run(a): subprocess.run(a, check=True)
 
-def text_png(path, lines, size, color=(255, 255, 255)):
+FOOTER = "free game · ranta46.github.io/paintparade"   # 12-18: IG avg watch 1.4-4 s on 7-8 s clips -> almost nobody sees the end card; ~3,000 views gave 2 players. Address now on screen from frame 1.
+
+def text_png(path, lines, size, color=(255, 255, 255), footer=None):
     im = Image.new("RGBA", (W, TOP), (0, 0, 0, 0)); d = ImageDraw.Draw(im); f = ImageFont.truetype(FONT, size)
+    band = TOP - (52 if footer else 0)
     while max(d.textlength(t, font=f) for t in lines) > W * .9 and size > 40: size -= 4; f = ImageFont.truetype(FONT, size)
-    y = (TOP - len(lines) * size * 1.15) / 2
+    while footer and len(lines) * size * 1.15 > band - 8 and size > 40: size -= 4; f = ImageFont.truetype(FONT, size)
+    if footer:
+        ff = ImageFont.truetype(FONT, 40); fw = d.textlength(footer, font=ff)
+        d.text(((W - fw) / 2, TOP - 50), footer, font=ff, fill=(255, 210, 63), stroke_width=4, stroke_fill=(20, 10, 26))
+    y = (band - len(lines) * size * 1.15) / 2
     for t in lines:
         d.text(((W - d.textlength(t, font=f)) / 2, y), t, font=f, fill=color, stroke_width=max(4, size // 12), stroke_fill=(20, 10, 26)); y += size * 1.15
     im.save(path)
@@ -97,7 +104,7 @@ def pick_moments(ev, dur, mode):
 def make_clip(rec, name, t0, t1, info, audio, out, ending):
     tmp = tempfile.mkdtemp(); speed = info.get("speed", 1)
     hook = random.choice(HOOKS[name.rstrip("2")]).format(**{k: v for k, v in info.items() if k not in ("speed", "peak", "freeze")})
-    text_png(os.path.join(tmp, "hook.png"), split(hook), 92)
+    text_png(os.path.join(tmp, "hook.png"), split(hook), 92, footer=FOOTER)
     text_png(os.path.join(tmp, "end.png"), split(ending), 80, (255, 210, 63))
     freeze = info.get("freeze", 0)
     cold = .8 if speed == 1 and "peak" in info else 0

@@ -118,5 +118,28 @@
   "format": "clear",
   "hook": "Watch it all pop: colour pixel puzzle",
   "file": "paintparade/2026-12-17/pp_clear2.mp4"
+ },
+ {
+  "date": "2026-12-18",
+  "slot": "21:40",
+  "format": "fail",
+  "hook": "Board 7. Game over.",
+  "file": "paintparade/2026-12-18/pp_fail.mp4",
+  "note": "prime = fail: clear ran last prime, fail hook is new (12-17 rule); first clip with the address on screen from frame 1"
+ },
+ {
+  "date": "2026-12-19",
+  "slot": "12:20",
+  "format": "combo",
+  "hook": "90 combo. No mistakes.",
+  "file": "paintparade/2026-12-18/pp_combo.mp4",
+  "note": "explore = combo unused in last 6 posts"
+ },
+ {
+  "date": "2026-12-19",
+  "slot": "18:00 pinterest",
+  "format": "clear",
+  "hook": "So satisfying colour pixel puzzle (free, no ads)",
+  "file": "paintparade/2026-12-18/pp_clear.mp4"
  }
 ]
