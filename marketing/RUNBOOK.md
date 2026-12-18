@@ -41,8 +41,8 @@ Fact on 12-18: all YouTube Shorts from 12-12 to 12-17 had 0 views (public page s
 0 views on every short = YouTube is not showing them at all (not a weak hook: a weak hook still gets 10-100 views).
 Every run, check YouTube per post (YTVP02, YTVP17, YTVP06 on brand 7474050, and the public count if possible). Never write "data lag" for posts older than 48 h.
 While YouTube stays at 0, the YouTube post is its own createScheduledPost (not shared with other networks) and runs ONE change per day, in this order, logging each in growth_log.md:
- 1. YouTube text without any URL and without "#paintparade" (title = question hook + " #shorts", description = 1 plain sentence). Links in Shorts are not clickable anyway.
- 2. Longer YouTube cut: 20-30 s (stack 2-3 clips of the best format, one hook at 0 s).
+ 1. (from 12-19, top priority) Longer YouTube cut: 20-35 s like Hush (Hush gets 800-1,100 per short through the same Metricool path, so the path is not the main suspect; the clear gap is length: ours are 7-8 s). Stack 2-3 clips of the best format, one hook at 0 s, keep text without URL.
+ 2. YouTube text without any URL and without "#paintparade" (title = question hook + " #shorts", description = 1 plain sentence). Already applied 12-18 21:40 - keep it.
  3. Category ENTERTAINMENT instead of GAMING, different time (17:xx JST).
  4. One normal (non-Short) 60-90 s best-of video, type "video".
 If any change gets views, keep it and tell the owner. If all 4 fail (still 0), report to the owner in Japanese that the channel itself is limited and ask them to check YouTube Studio (Content > Restrictions column, and Settings > Channel > Feature eligibility / phone verification).
