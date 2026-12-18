@@ -60,3 +60,7 @@ If any change gets views, keep it and tell the owner. If all 4 fail (still 0), r
   the posts that had it. Keep whichever wins and write the result here.
 - 2026-12-13 Instagram first reel: 526 views, avg watch 3.5 s of ~10 s, 64% skipped in the first 3 s, 0 likes. -> the opening must stop the thumb:
   cold-open payoff (now in cut.py) and hook text in the first frame. Track IGRE30 (skip rate) per format; target under 50%.
+
+YouTube test 0 (2026-12-18): Studio shows no restrictions on the channel. The owner may upload 1 short (pp_clear2 of 12-18) natively from the YouTube app,
+title "Wait for the last pixel #shorts". Compare its views at 48 h with the Metricool uploads. If the native upload gets views and API uploads stay at 0,
+tell the owner: YouTube posting must move to native upload (owner uploads a daily file we send) or a different upload path.
