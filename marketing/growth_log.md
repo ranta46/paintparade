@@ -1,6 +1,22 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-19 (run 10:10 JST)
+| Metric | Actual | 2-week target (12-26) |
+|---|---|---|
+| Players total | **3** (works.pp 12-18; +1 vs 12-17) | 1,000 |
+| DAU | ~1 (day +1) | 100 |
+| D1 return | 0 of 3 | 30% |
+| Shares per run | 0 | 3% |
+Funnel (cumulative): new 3 -> instant 3 -> run-normal 3 -> board-1 **0** -> end 0. src-sv 1, 2 unknown. **Leak: nobody clears the first board.**
+Social, posts of the last 7 days: TikTok 1,764 views (+142 vs yesterday's run), Instagram reels 2,245 (+252), YouTube 0 (Metricool lists no YT data after 12-16 12:20).
+7-day median per post: TT 209, IG 124. No post beat 2x median in the last 3 days -> no variant rule. No format meets the drop rule (<100 TT AND <100 IG on 2 posts).
+Pinterest 0 impressions on all 6 pins; Threads views null.
+Trend: last 3 TikTok posts 51 / 102 / 40 (falling); IG flat 117-141. Small tweaks are not moving anything -> big change today.
+Changes shipped: (1) NEW format reveal.py (countdown to 0 px, payoff-first, no ident/end card, loops), long 22 s vs short 11 s A/B; captions lowercase + "send this to..." (sends rank Reels).
+(2) YouTube rule step 1: 30 s and 22 s shorts as own posts. (3) Game: first-ever board = 32-px mini heart (clears in ~10 s) to fix the board-1 leak. record.js logs pixels-left.
+Posts: 19 21:40 reveal-long (TT/IG/TH/BS) + YT 30 s; 20 12:20 reveal-short + YT 22 s; pin 20 18:00 reveal-long.
+
 ## 2026-12-18 (run 10:10 JST)
 | Metric | Actual | 2-week target (12-26) |
 |---|---|---|

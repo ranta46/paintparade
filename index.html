@@ -160,7 +160,9 @@ function genBoard(d,R){const k=Math.min(6,2+Math.floor(d/1.6)),pal=['r','o','y',
   else{if(!(x%5===2&&y%5===2))c=pal[(Math.floor(x/(N/2))+Math.floor(y/(N/2))*2+Math.floor(dist/3))%k]}
   row+=c||'.'}rows.push(row)}
  return [pickR(R,ADJ)+' '+pickR(R,NOUN),rows]}
-function makeBoard(d){const R=rnd(RUN.seed*31+d*977),[name,rows]=d<=3?PICS[d-1]:genBoard(d,R);
+// 12-19 funnel: 3 of 3 new players started a run but none cleared board 1 (~90 px, 12-17 s even for the bot). First-ever board is now a tiny heart that clears in ~4 taps (~6 s).
+const FIRST=['Heart',['............','............','............','...rr..rr...','..rpprrrrr..','..rpprrrrr..','...rrrrrr...','....rrrr....','.....rr.....','............','............','............']];
+function makeBoard(d){const R=rnd(RUN.seed*31+d*977),[name,rows]=(d===1&&!S.tut)?FIRST:d<=3?PICS[d-1]:genBoard(d,R);
  const grid=rows.map(r=>r.padEnd(N,'.').slice(0,N).split('').map(c=>c==='.'?null:c)),cnt={};grid.flat().forEach(c=>c&&(cnt[c]=(cnt[c]||0)+1));
  const big=Math.min(45,8+d*4),sh=[];
  for(const[c,k]of Object.entries(cnt)){let lf=k;while(lf>0){const a=Math.min(lf,Math.max(5,Math.round((.4+R()*.6)*big/5)*5));sh.push({c,ammo:a});lf-=a}}

@@ -141,5 +141,44 @@
   "format": "clear",
   "hook": "So satisfying colour pixel puzzle (free, no ads)",
   "file": "paintparade/2026-12-18/pp_clear.mp4"
+ },
+ {
+  "date": "2026-12-19",
+  "slot": "21:40",
+  "format": "reveal-long",
+  "hook": "wait for 0 pixels left",
+  "file": "paintparade/2026-12-19/pp_reveal_long.mp4",
+  "note": "NEW format reveal.py (countdown to 0, payoff first, no ident/end card); 22 s; TT/IG/Threads/Bluesky"
+ },
+ {
+  "date": "2026-12-19",
+  "slot": "21:40 youtube",
+  "format": "reveal-yt",
+  "hook": "Can it reach 0 before the rows win? #shorts",
+  "file": "paintparade/2026-12-19/pp_reveal_yt2.mp4",
+  "note": "YT rule step 1: 30 s, own post, no URL"
+ },
+ {
+  "date": "2026-12-20",
+  "slot": "12:20",
+  "format": "reveal-short",
+  "hook": "watch it hit 0",
+  "file": "paintparade/2026-12-19/pp_reveal_short.mp4",
+  "note": "NEW format reveal.py (countdown to 0, payoff first, no ident/end card); 11 s (length A/B vs 22 s)"
+ },
+ {
+  "date": "2026-12-20",
+  "slot": "12:20 youtube",
+  "format": "reveal-long",
+  "hook": "Wait for 0 pixels left #shorts",
+  "file": "paintparade/2026-12-19/pp_reveal_long.mp4",
+  "note": "YT rule step 1: 22 s, own post"
+ },
+ {
+  "date": "2026-12-20",
+  "slot": "18:00 pinterest",
+  "format": "reveal-long",
+  "hook": "Satisfying pixel art: wait for 0 pixels left",
+  "file": "paintparade/2026-12-19/pp_reveal_long.mp4"
  }
 ]

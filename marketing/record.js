@@ -18,6 +18,7 @@ const fs = require('fs'), path = require('path');
   const offset = (origin - t0) / 1000;               // video starts at t0, page clock at origin
   const seed = seedArg ? Number(seedArg) : (mode === 'daily' ? Number(new Date().toLocaleDateString('en-CA').replace(/-/g, '')) * 7 + 3 : Math.floor(Math.random() * 1e9));
   await p.waitForTimeout(400);
+  await p.evaluate(() => setInterval(() => window.__ev.push({t: performance.now() / 1000, k: 'left', v: __bot.left()}), 100));   // 12-19: pixels-left samples drive the live counter in reveal.py
   await p.evaluate(([m, s]) => __bot.start(m, s), [mode, seed]);
   const end = Date.now() + Number(secs) * 1000;
   let loseAt = 0;
