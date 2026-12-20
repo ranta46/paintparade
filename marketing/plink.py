@@ -1,0 +1,251 @@
+"""PLINK COMMENTARY format (2026-12-20): every clip is Plink, the game's character, reacting live to real gameplay.
+Owner idea (ip/PLINK.md): character game commentary + the same character inside the game = an IP and a reason to play THIS game.
+Structure (references.md 12-20): open on Plink's LOUDEST reaction (payoff/loss first, voice + bubble from frame 1), then the run with
+a live "N pixels left" counter (reveal format), Plink narrating the tense moments (new row, last pixels, mistakes > clean solves),
+end on the payoff so it loops. Voice is fixed forever in ip/PLINK.md "Voice" (piper en-us-amy-low + pitch).
+  python3 plink.py <rec_dir> <out.mp4> <reveal|fail> <target_secs> "<hook>" <first_board> <n_boards> [seed]
+  reveal: boards first_board..first_board+n-1 must all be cleared. fail: boards from first_board up to the lost board.
+"""
+import sys, os, json, random, subprocess, tempfile, wave, math, hashlib
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+import cairocffi as cairo
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import cut
+W, H, TOP, GW, GH, GX, SR, FONT = cut.W, cut.H, cut.TOP, cut.GW, cut.GH, cut.GX, cut.SR, cut.FONT
+BG = (44, 29, 54)
+# ---- Plink's voice: FIXED (ip/PLINK.md). Never change these values.
+VOICE_MODEL = os.environ.get("PLINK_VOICE", "/home/claude/voices/voice-en-us-amy-low/en-us-amy-low.onnx")
+VOICE_LEN, VOICE_PITCH, VOICE_TEMPO = 0.85, 1.26, 1.05     # piper --length-scale 0.85; +4 semitones (x1.26); 5% faster
+VOICE_SRC_SR = 16000
+OV_Y = 1330; OV_H = H - OV_Y          # Plink overlay band (bottom of the frame)
+
+def say_wav(text, cache):
+    os.makedirs(cache, exist_ok=True)
+    f = os.path.join(cache, hashlib.md5(text.encode()).hexdigest() + ".wav")
+    if not os.path.exists(f):
+        raw = f + ".raw.wav"
+        subprocess.run([sys.executable, "-m", "piper", "-m", VOICE_MODEL, "-f", raw, "--length-scale", str(VOICE_LEN)], input=text.encode(), check=True, capture_output=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af",
+                        f"asetrate={VOICE_SRC_SR}*{VOICE_PITCH},aresample={SR},atempo={VOICE_TEMPO / VOICE_PITCH:.4f},highpass=f=120,acompressor=threshold=-18dB:ratio=3",
+                        "-ac", "1", "-ar", str(SR), f], check=True)
+    with wave.open(f) as w: x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+    return x / max(1e-6, np.abs(x).max()) * .95
+
+# ---- Plink sprite (same drawing as ip/plink_draw.py, plus a "shock" mood)
+def sprite(R, mood):
+    S = int(R * 3.6); s = cairo.ImageSurface(cairo.FORMAT_ARGB32, S, S); c = cairo.Context(s)
+    cx, cy = S * .42, S * .58; INK = (.227, .137, .251)
+    def rr(x, y, w, h, r):
+        c.new_sub_path(); c.arc(x + w - r, y + r, r, -math.pi / 2, 0); c.arc(x + w - r, y + h - r, r, 0, math.pi / 2); c.arc(x + r, y + h - r, r, math.pi / 2, math.pi); c.arc(x + r, y + r, r, math.pi, 1.5 * math.pi)
+    c.save(); c.translate(cx, cy + R * 1.02); c.scale(1, .18); c.set_source_rgba(0, 0, 0, .25); c.arc(0, 0, R * .95, 0, 7); c.fill(); c.restore()
+    c.new_path(); c.move_to(cx - R, cy)
+    c.curve_to(cx - R, cy - R * 1.15, cx + R, cy - R * 1.15, cx + R, cy)
+    c.curve_to(cx + R, cy + R * .6, cx + R * .75, cy + R * .95, cx + R * .5, cy + R * .95)
+    c.curve_to(cx + R * .42, cy + R * 1.25, cx + R * .22, cy + R * 1.25, cx + R * .18, cy + R * .95)
+    c.curve_to(cx, cy + R * 1.0, cx - R * .2, cy + R * .98, cx - R * .35, cy + R * .95)
+    c.curve_to(cx - R * .42, cy + R * 1.12, cx - R * .62, cy + R * 1.12, cx - R * .66, cy + R * .9)
+    c.curve_to(cx - R * .9, cy + R * .75, cx - R, cy + R * .45, cx - R, cy); c.close_path()
+    gr = cairo.LinearGradient(cx - R, cy - R, cx + R, cy + R)
+    for i, col in enumerate([(1, .48, .78), (1, .30, .37), (1, .62, .11), (1, .82, .25), (.24, .81, .43), (.23, .53, 1)]): gr.add_color_stop_rgb(i / 5, *col)
+    c.set_source(gr); c.fill_preserve(); c.set_source_rgb(*INK); c.set_line_width(R * .06); c.stroke()
+    c.set_source_rgba(1, 1, 1, .45); c.save(); c.translate(cx - R * .45, cy - R * .55); c.rotate(-.5); c.scale(1, .55); c.arc(0, 0, R * .22, 0, 7); c.fill(); c.restore()
+    big = 1.25 if mood == "shock" else 1
+    for dx in (-.33, .33):
+        c.set_source_rgb(1, 1, 1); c.save(); c.translate(cx + dx * R, cy - R * .18); c.scale(1, 1.15); c.arc(0, 0, R * .2 * big, 0, 7); c.restore(); c.fill()
+        c.set_source_rgb(*INK); c.arc(cx + dx * R + R * .04, cy - R * .15, R * (.07 if mood == "shock" else .1), 0, 7); c.fill()
+        c.set_source_rgb(1, 1, 1); c.arc(cx + dx * R + R * .08, cy - R * .2, R * .035, 0, 7); c.fill()
+    c.set_source_rgb(*INK)
+    if mood == "hype":
+        c.move_to(cx - R * .22, cy + R * .12); c.curve_to(cx - R * .18, cy + R * .5, cx + R * .18, cy + R * .5, cx + R * .22, cy + R * .12); c.close_path(); c.fill()
+        c.set_source_rgb(1, .45, .5); c.arc(cx, cy + R * .36, R * .09, 0, math.pi); c.fill()
+    elif mood == "shock":
+        c.save(); c.translate(cx, cy + R * .3); c.scale(1, 1.3); c.arc(0, 0, R * .13, 0, 7); c.restore(); c.fill()
+    else:
+        c.set_line_width(R * .05); c.arc(cx, cy + R * .12, R * .16, .3, math.pi - .3); c.stroke()
+    c.set_source_rgba(1, .4, .5, .45)
+    for dx in (-.58, .58): c.save(); c.translate(cx + dx * R, cy + R * .1); c.scale(1, .6); c.arc(0, 0, R * .11, 0, 7); c.restore(); c.fill()
+    hx, hy = cx + R * .12, cy - R * .78
+    c.save(); c.translate(hx, hy); c.rotate(.18)
+    c.set_source_rgb(.29, .27, .38); rr(-R * .32, -R * .55, R * .64, R * .6, R * .08); c.fill_preserve(); c.set_source_rgb(*INK); c.set_line_width(R * .04); c.stroke()
+    c.set_source_rgb(1, .82, .25); c.rectangle(-R * .32, -R * .05, R * .64, R * .1); c.fill(); c.arc(0, -R * .28, R * .08, 0, 7); c.fill()
+    for i, col in enumerate([(1, .3, .37), (1, .62, .11), (1, .82, .25), (.24, .81, .43), (.23, .53, 1)]):
+        c.set_source_rgb(*col); q = R * .12; c.rectangle(-q / 2 + (i - 2) * q * .35, -R * .55 - q * (i % 2 + 1) - q * .2 * i, q, q); c.fill()
+    c.restore()
+    up = mood in ("hype", "shock")
+    c.set_source_rgb(*INK); c.set_line_width(R * .07); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.move_to(cx + R * .92, cy + R * .1); c.line_to(cx + R * 1.25, cy - R * (.55 if up else .35)); c.stroke()
+    c.set_source_rgb(.55, .36, .2); c.set_line_width(R * .08); c.move_to(cx + R * 1.25, cy - R * (.55 if up else .35)); c.line_to(cx + R * 1.4, cy - R * (1.2 if up else .95)); c.stroke()
+    c.set_source_rgb(1, .3, .37); c.arc(cx + R * 1.43, cy - R * (1.27 if up else 1.02), R * .1, 0, 7); c.fill()
+    c.set_source_rgb(*INK); c.set_line_width(R * .07)
+    if mood == "shock": c.move_to(cx - R * .92, cy + R * .1); c.line_to(cx - R * 1.25, cy - R * .5)
+    else: c.move_to(cx - R * .92, cy + R * .15); c.line_to(cx - R * 1.2, cy + R * .45)
+    c.stroke()
+    im = Image.frombuffer("RGBA", (S, S), bytes(s.get_data()), "raw", "BGRA", 0, 1)
+    return im
+
+def segs_all(ev):
+    out, cur = [], None
+    for e in ev:
+        if e["k"] == "board": cur = (e["t"], e["v"])
+        elif e["k"] in ("clear", "lose") and cur and (e["k"] == "lose" or e["v"] == cur[1]):
+            out.append({"a": cur[0] + 1.2, "b": e["t"], "d": cur[1], "end": e["k"], "left": e["v"] if e["k"] == "lose" else 0}); cur = None
+    return out
+
+def left_at(samples, t):
+    i = np.searchsorted(samples[:, 0], t); i = min(max(i, 0), len(samples) - 1); return int(samples[i, 1])
+
+LINES = {"open_reveal": ["YES! POP IT!", "ZERO! YES!", "WOOO! Pop it!"],
+         "open_fail": ["NO NO NO!", "Nooo! My parade!", "Wait, NO!"],
+         "board": ["Board {d}! Let's parade!", "Board {d}. Easy!", "Here we go, board {d}!"],
+         "next": ["Next parade!", "Again! Go go go!"],
+         "creep": ["New row! Hurry!", "Ahh! The rows!", "Faster, faster!"],
+         "combo": ["Pop pop pop!", "On fire!", "Unstoppable!"],
+         "last": ["Last one... come on!", "So close!", "Pop it!!"],
+         "clear": ["YES! Parade time!", "So clean!", "YES! Pop it!"],
+         "lose": ["Nooo! One more parade!"],
+         "slots": ["Slots full! No no no!", "Oh no, oh no!"]}
+
+def main():
+    rec, out, mode, target, hook, first, nb = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5], int(sys.argv[6]), int(sys.argv[7])
+    random.seed(int(sys.argv[8]) if len(sys.argv) > 8 else None)
+    ev = json.load(open(os.path.join(rec, "events.json")))["ev"]
+    samples = np.array([[e["t"], e["v"]] for e in ev if e["k"] == "left"])
+    allsegs = segs_all(ev)
+    k0 = next(i for i, s in enumerate(allsegs) if s["d"] == first)
+    segs = allsegs[k0:k0 + nb]
+    if mode == "reveal": assert all(s["end"] == "clear" for s in segs), "reveal needs cleared boards"
+    else: assert segs[-1]["end"] == "lose", "fail needs the last board lost"
+    tail = [1.0] * len(segs)
+    if mode == "fail": tail[-1] = 2.2
+    cold = 1.6                               # long enough for Plink's opening shout
+    raw = sum(s["b"] - s["a"] for s in segs)
+    speed = max(1.0, raw / max(1, target - cold - sum(tail)))
+    parts, ot = [], 0.0
+    pay = segs[-1]["b"]
+    parts.append((ot, pay - cold + .5, pay + .5, 1.0, "cold")); ot += cold
+    for s, tl in zip(segs, tail):
+        parts.append((ot, s["a"], s["b"], speed, s["d"])); ot += (s["b"] - s["a"]) / speed
+        parts.append((ot, s["b"], s["b"] + tl, 1.0, "tail")); ot += tl
+    dur = ot
+    def src_t(t):
+        for o, a, b, sp, _ in parts:
+            if t < o + (b - a) / sp + 1e-6: return a + (t - o) * sp
+        return parts[-1][2]
+    def out_t(st, part):
+        o, a, b, sp, _ = part; return o + (st - a) / sp
+    # ---- remap game events
+    mev = []
+    for p in parts:
+        o, a, b, sp, _ = p
+        for e in ev:
+            if a <= e["t"] < b and e["k"] != "left": mev.append({**e, "t": out_t(e["t"], p), "part": p[4]})
+    # ---- Plink's cues (out time, text, mood)
+    cues = [(0.05, random.choice(LINES["open_" + mode]), "shock" if mode == "fail" else "hype")]
+    said = set(); first_board = True
+    for p in parts[1:]:
+        o, a, b, sp, tag = p
+        if tag in ("tail", "cold"): continue
+        d = tag
+        cues.append((o + .1, random.choice(LINES["board"]).format(d=d) if first_board else random.choice(LINES["next"]), "hype")); first_board = False
+        for e in mev:
+            if e["part"] != d: continue
+            if e["k"] == "creep" and ("creep", d) not in said: said.add(("creep", d)); cues.append((e["t"], random.choice(LINES["creep"]), "shock"))
+            if e["k"] == "combo" and e["v"] >= 40 and ("combo", d) not in said: said.add(("combo", d)); cues.append((e["t"], random.choice(LINES["combo"]), "hype"))
+        # last pixels
+        for st in np.arange(a, b, .1):
+            lf = left_at(samples, st)
+            if 0 < lf <= 4: cues.append((out_t(st, p), random.choice(LINES["last"]), "shock")); break
+    for e in mev:
+        if e["part"] == "cold": continue
+        if e["k"] == "clear": cues.append((e["t"] + .05, random.choice(LINES["clear"]), "hype"))
+        if e["k"] == "lose": cues.append((e["t"] + .05, LINES["lose"][0], "shock"))
+    cues.sort()
+    cache = os.path.join(HERE, ".voice_cache"); kept, busy = [], -1
+    prio = lambda txt: any(txt in LINES[k] for k in ("clear", "lose")) or txt.startswith("Nooo")
+    for t, txt, mood in cues:
+        x = say_wav(txt, cache); ln = len(x) / SR
+        if t >= busy + .15 or prio(txt):
+            if kept and t < busy and prio(txt): kept[-1] = (*kept[-1][:4], t - kept[-1][0])   # cut the previous line short for the payoff
+            kept.append((t, txt, mood, x, ln)); busy = t + ln
+    # ---- audio: game soundtrack ducked under Plink's voice
+    music = cut.soundtrack([e for e in mev if e["k"] in ("p", "clear", "board", "legendary")], dur)[: int(dur * SR)] * .55
+    voice = np.zeros_like(music); duck = np.ones_like(music)
+    for t, txt, mood, x, ln in kept:
+        i = int(t * SR); n = min(len(x), int(ln * SR), len(voice) - i)
+        if n <= 0: continue
+        voice[i:i + n] += x[:n]
+        duck[max(0, i - 2400):i + n + 4800] = .45
+    duck = np.convolve(duck, np.ones(2400) / 2400, mode="same")
+    mix = music * duck + voice
+    mix = mix / max(1e-6, np.abs(mix).max()) * .89
+    tmp = tempfile.mkdtemp(); aw = os.path.join(tmp, "a.wav")
+    with wave.open(aw, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype(np.int16).tobytes())
+    # ---- top band (hook + counter) and Plink overlay, streamed as one RGBA layer
+    f_hook = ImageFont.truetype(FONT, 60); f_num = ImageFont.truetype(FONT, 72); f_small = ImageFont.truetype(FONT, 34)
+    f_bub = ImageFont.truetype(FONT, 66); f_tag = ImageFont.truetype(FONT, 34)
+    dd = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    while dd.textlength(hook, font=f_hook) > W * .92: f_hook = ImageFont.truetype(FONT, f_hook.size - 4)
+    R = 104; SPR = {m: sprite(R, m) for m in ("hype", "shock", "smile")}
+    totals = {p[0]: max(left_at(samples, p[1]), left_at(samples, p[1] + .3)) for p in parts if p[4] not in ("tail", "cold")}
+    lay = os.path.join(tmp, "layer.mov")
+    pr = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", "30", "-i", "-",
+                           "-c:v", "qtrle", lay], stdin=subprocess.PIPE)
+    nfr = int(dur * 30); total = list(totals.values())[0]
+    for fi in range(nfr):
+        t = fi / 30; st = src_t(t)
+        for o, v in totals.items():
+            if t >= o: total = v
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        # band
+        d.rectangle((0, 0, W, TOP), fill=BG + (255,))
+        d.text(((W - d.textlength(hook, font=f_hook)) / 2, 8), hook, font=f_hook, fill=(255, 255, 255), stroke_width=5, stroke_fill=(20, 10, 26))
+        lf = left_at(samples, st)
+        lost = mode == "fail" and (t < cold or (st >= segs[-1]["b"] - .05 and abs(st - segs[-1]["b"]) < 3))   # fail opens on GAME OVER + Plink's scream
+        cleared = (not lost) and any(s["end"] == "clear" and s["b"] - .05 <= st <= s["b"] + 1.1 for s in segs)
+        txt = "GAME OVER" if lost else "CLEAR!" if cleared else f"{lf} pixel{'' if lf == 1 else 's'} left"
+        col = (255, 90, 100) if lost else (120, 255, 140) if cleared else (255, 210, 63)
+        d.text(((W - d.textlength(txt, font=f_num)) / 2, 74), txt, font=f_num, fill=col, stroke_width=5, stroke_fill=(20, 10, 26))
+        frac = 1 if cleared else max(0, min(1, 1 - lf / max(1, total)))
+        d.rounded_rectangle((90, 178, W - 90, 196), 11, fill=(80, 60, 95)); d.rounded_rectangle((90, 178, 90 + int((W - 180) * frac), 196), 11, fill=col)
+        d.text(((W - d.textlength(cut.FOOTER, font=f_small)) / 2, 204), cut.FOOTER, font=f_small, fill=(255, 210, 63), stroke_width=3, stroke_fill=(20, 10, 26))
+        # Plink: current cue
+        cur = None
+        for c_ in kept:
+            if c_[0] <= t < c_[0] + max(1.1, c_[4] + .35): cur = c_
+        mood = cur[2] if cur else ("hype" if cleared else "shock" if lost else "smile")
+        talk = cur is not None and t < cur[0] + cur[4]
+        sp = SPR[mood]
+        sq = 1 + (.07 * math.sin(t * 28) if talk else .02 * math.sin(t * 4))
+        hop = abs(math.sin(t * (9 if talk else 3))) * (22 if talk else 6)
+        if cur and t - cur[0] < .25: hop += (1 - (t - cur[0]) / .25) * 40     # jump on every new line
+        sw, sh = sp.size[0], int(sp.size[1] * sq)
+        spr = sp.resize((sw, sh), Image.LANCZOS)
+        px, py = W - sw + 75, H - sh + 62 - int(hop)
+        im.alpha_composite(spr, (px, py))
+        d.text((W - 210, H - 66), "PLINK", font=f_tag, fill=(255, 210, 63), stroke_width=4, stroke_fill=(20, 10, 26))
+        if cur:
+            bt = cur[1]; fb = f_bub
+            while d.textlength(bt, font=fb) > 640: fb = ImageFont.truetype(FONT, fb.size - 4)
+            tw = d.textlength(bt, font=fb); bw, bh = tw + 70, fb.size + 50
+            bx, by = max(24, W - 300 - bw), H - 470 - bh
+            pop = min(1, (t - cur[0]) / .12)
+            if pop > .3:
+                d.rounded_rectangle((bx, by, bx + bw, by + bh), 34, fill=(255, 255, 255, 245), outline=(20, 10, 26, 255), width=6)
+                d.polygon([(bx + bw - 110, by + bh - 3), (bx + bw - 40, by + bh - 3), (bx + bw + 20, by + bh + 70)], fill=(255, 255, 255, 245))
+                d.line([(bx + bw - 40, by + bh), (bx + bw + 20, by + bh + 70), (bx + bw - 110, by + bh)], fill=(20, 10, 26, 255), width=6)
+                d.text((bx + 35, by + 18), bt, font=fb, fill=(255, 60, 90) if cur[2] == "shock" else (40, 20, 50))
+        pr.stdin.write(im.tobytes())
+    pr.stdin.close(); pr.wait()
+    fit = f"fps=30,scale={GW}:{GH}:flags=lanczos,pad={W}:{H}:{GX}:{TOP}:color=0x2c1d36,setsar=1"
+    n = len(parts); flt = f"[0:v]split={n}" + "".join(f"[s{i}]" for i in range(n)) + ";"
+    for i, (o, a, b, sp_, _) in enumerate(parts): flt += f"[s{i}]trim={a:.3f}:{b:.3f},setpts=(PTS-STARTPTS)/{sp_:.4f},{fit}[p{i}];"
+    flt += "".join(f"[p{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0[g];[g][1:v]overlay=0:0,format=yuv420p[v]"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(rec, "session.webm"), "-i", lay, "-i", aw, "-filter_complex", flt,
+                    "-map", "[v]", "-map", "2:a", "-t", f"{dur:.2f}", "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-c:a", "aac", "-b:a", "192k",
+                    "-movflags", "+faststart", out], check=True)
+    print(json.dumps({"out": out, "dur": round(dur, 2), "speed": round(speed, 2), "boards": [s["d"] for s in segs],
+                      "lines": [(round(c[0], 2), c[1]) for c in kept]}))
+
+if __name__ == "__main__":
+    main()

@@ -207,6 +207,8 @@ function colourCleared(col){if(U('collect')){RUN.mult+=.25*U('collect');multPuls
  L.slots.forEach((s,i)=>{if(s&&s.c===col){const r=slotRect(i);pay(s,r.x+r.w/2,r.y+r.h/2);L.slots[i]=null}});
  L.belt=L.belt.filter(b=>{if(b.c!==col)return true;const p=posAt(b.s);pay(b,p.x,p.y);return false})}
 function update(dt){if(!L||L.done||paused||!ov.hidden)return;L.t+=dt;music(dt);if(tut)tut.t+=dt;
+ // 12-20 funnel: a new player tapping only the columns got stuck at 'LAST 2!' with the last blob waiting in a slot (5 runs, 0 board-1 clears in play data). When every column is empty, slot blobs fire on their own.
+ if(L.cols.every(c=>!c.length)&&!L.belt.length&&L.slots.some(Boolean)){L.autoT=(L.autoT||0)+dt;if(L.autoT>.7){L.autoT=0;const i=L.slots.findIndex(Boolean);if(i>=0&&send(L.slots[i])){L.slots[i]=null;if(!L.autoSaid){L.autoSaid=1;plinkSay('Slot blobs, GO!',1.4)}}}}else L.autoT=0;
  const n0=left(),reach=n0<=10;if(reach){hb-=dt;if(hb<=0){hb=.55;tone(80,.14,.08,'sine')}}
  for(const b of L.belt){b.sq*=.85;b.s+=SPEED*(1+.3*U('turbo'))*dt*(reach?.6:1);const p=posAt(b.s),coord=p.side%2===0?p.x-X0:p.y-Y0,i=Math.floor(coord/CELL);
   if(i>=0&&i<N&&(i!==b.li||p.side!==b.ls)&&b.ammo>0){b.li=i;b.ls=p.side;

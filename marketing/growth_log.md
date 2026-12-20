@@ -1,6 +1,23 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-20 (run 10:10 JST)
+| Metric | Actual | 2-week target (12-26) |
+|---|---|---|
+| Players total | **4** (works.pp 12-19; +1) | 1,000 |
+| DAU | ~2 (day +2) | 100 |
+| D1 return | **1 of 4** (first ret-d1) | 30% |
+| Shares per run | 0 | 3% |
+Funnel (cumulative): new 4 -> instant 4 -> run-normal 5 -> board-1 **0** -> end 0. src-sv 2.
+**Root cause found:** iPhone-13 emulation of a new player who taps only the blob columns got stuck at "LAST 2!" with the last blob waiting in a slot (the slot tip disappears after 6 s). Fix shipped: when every column is empty, slot blobs fire on their own + Plink says "Slot blobs, GO!". Re-test: 3 of 3 column-only players clear board 1 in 12-15 s.
+Social, posts 12-13..12-19 (7 days): TikTok 2,261 views (yesterday's run 1,764), IG reels 1,915 (yesterday 2,245, which still held 12-12's 607), YouTube 0 (nothing listed after 12-18 12:20). Pinterest 0 on 7 pins.
+7-day median per post: TT 218, IG 130. No post beat 2x median -> no variant rule. Drop rule: nothing qualifies.
+Reveal (no voice) 12-19 21:40 at 12 h: TT 33 (worst TikTok start), IG 141, skip 70%, avg watch 3.2 s of 21 s -> the countdown alone does not stop the thumb.
+Plink likeability baseline (before any Plink clip): ~0 per 1,000 views (0 shares IG, 1 TikTok share in 15 posts, 0 saves, 1 real comment).
+Changes shipped: (1) NEW format plink.py: every clip is Plink commentary (fixed piper voice, bubble, moods, opens on Plink's loudest line). (2) Game: slot auto-fire fix for the board-1 leak + portal rebuilt. (3) PLINK.md voice + canon lines.
+Posts: 20 21:40 plink-reveal 24 s (TT/IG/TH/BS) + YT 31 s; 21 12:20 plink-fail 13 s + YT 26 s; pin 21 18:00 plink-reveal. (20 12:20 reveal-short + YT and pin 20 18:00 were booked yesterday.)
+Next: judge Plink clips at 48 h vs median; if YT 12-19/12-20 long shorts still missing/0 on 12-21 -> YT rule step 3 (ENTERTAINMENT, 17:xx JST).
+
 ## 2026-12-19 (run 10:10 JST)
 | Metric | Actual | 2-week target (12-26) |
 |---|---|---|

@@ -180,5 +180,44 @@
   "format": "reveal-long",
   "hook": "Satisfying pixel art: wait for 0 pixels left",
   "file": "paintparade/2026-12-19/pp_reveal_long.mp4"
+ },
+ {
+  "date": "2026-12-20",
+  "slot": "21:40",
+  "format": "plink-reveal",
+  "hook": "can plink reach 0 before the rows win?",
+  "file": "paintparade/2026-12-20/plink_reveal.mp4",
+  "note": "FIRST Plink commentary clip (voice + bubble), 24 s, boards 7-8, opens on \"WOOO! Pop it!\"; TT/IG/TH/BS"
+ },
+ {
+  "date": "2026-12-20",
+  "slot": "21:40 youtube",
+  "format": "plink-reveal",
+  "hook": "Can Plink reach 0 before the rows win? #shorts",
+  "file": "paintparade/2026-12-20/plink_yt_reveal.mp4",
+  "note": "31 s, own post, no URL, GAMING"
+ },
+ {
+  "date": "2026-12-21",
+  "slot": "12:20",
+  "format": "plink-fail",
+  "hook": "plink was SO sure about board 9",
+  "file": "paintparade/2026-12-20/plink_fail.mp4",
+  "note": "13 s (short side of the length test), opens on GAME OVER + \"NO NO NO!\""
+ },
+ {
+  "date": "2026-12-21",
+  "slot": "12:20 youtube",
+  "format": "plink-fail",
+  "hook": "Plink was SO sure about board 9 #shorts",
+  "file": "paintparade/2026-12-20/plink_yt_fail.mp4",
+  "note": "26 s, own post, no URL"
+ },
+ {
+  "date": "2026-12-21",
+  "slot": "18:00 pinterest",
+  "format": "plink-reveal",
+  "hook": "Plink vs the last pixel: satisfying pixel art puzzle",
+  "file": "paintparade/2026-12-20/plink_reveal.mp4"
  }
 ]

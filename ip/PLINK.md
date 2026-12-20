@@ -9,9 +9,27 @@ Status (2026-12-19): owner said build it now, improve the design later from data
 - Personality: loud, cheerful, competitive, overreacts to combos, cannot stand "the last pixel" being stuck. Never mean to the player; teases, then cheers.
 - Belief: "Every colour gets its turn." Loves order and teamwork of the blobs.
 - Catchphrase: "Pop it!"  Loss line: "One more parade!"
-- Voice: short, simple English (A1-A2), high energy. Same voice in every video. VOICE MODEL: not fixed yet -> the first daily run picks one bright piper voice (+ pitch shift), writes the exact model and settings HERE, and it never changes after that.
+- Voice: short, simple English (A1-A2), high energy. Same voice in every video (settings below, FIXED).
+- Two sides of Plink (Duolingo "wholesome unhinged" split, 12-20): in clips Plink is LOUD and overreacts (screams at the last pixel, "NO NO NO!" on a loss); inside the game Plink is the warm coach who cheers and helps ("Slot blobs, GO!").
 
 ## Build plan (approved by owner: just do it)
 1. Clips: gameplay + Plink in a corner reacting live (voice + caption), hook = Plink's reaction in the first second (reaction formats). Length 20-35 s.
 2. In game: Plink appears on the home screen, cheers combos, reacts to "last pixel" and game over ("One more parade!"), daily challenge hosted by Plink.
 3. IP pillars tracked: numbers, monthly revenue, likeability (comments about Plink, shares, saves).
+
+## Voice (FIXED 2026-12-20 - never change)
+- Engine: piper-tts (pip `piper-tts`), run as `python3 -m piper`.
+- Model: **en-us-amy-low** from the rhasspy/piper GitHub release v0.0.2: https://github.com/rhasspy/piper/releases/download/v0.0.2/voice-en-us-amy-low.tar.gz
+  (huggingface is blocked from the cloud run; the GitHub release works). Extract to /home/claude/voices/voice-en-us-amy-low/ (or set PLINK_VOICE to the .onnx path).
+- Settings: `--length-scale 0.85`, speaker 0, default noise. Post: ffmpeg `asetrate=16000*1.26,aresample=48000,atempo=1.05/1.26,highpass=f=120,acompressor=threshold=-18dB:ratio=3` (= +4 semitones, 5% faster, bright cartoon blob).
+- Code: marketing/plink.py (VOICE_* constants). Music is ducked to 45% under every line.
+
+## Lines (canon, used in clips and game)
+open on a win: "YES! POP IT!", "ZERO! YES!", "WOOO! Pop it!" · open on a loss: "NO NO NO!", "Nooo! My parade!" · board start: "Board N! Let's parade!" · new row: "New row! Hurry!", "Ahh! The rows!" ·
+big combo: "Pop pop pop!", "On fire!", "Unstoppable!" · last pixels: "Last one... come on!", "So close!" · clear: "YES! Parade time!", "So clean!" · loss: "Nooo! One more parade!" · in game coach: "Slot blobs, GO!"
+
+## Look in clips
+Bottom-right corner, R=104 px on 1080x1920, hops on every new line, squash while talking, moods hype / shock / smile, white speech bubble (red text when shocked), "PLINK" name tag.
+
+## Change log (one change per week, from data)
+- 2026-12-20 (week 1): voice fixed; first clips with Plink commentary (21:40 reveal 24 s, 12-21 12:20 fail 13 s). In game: Plink fires leftover slot blobs and says "Slot blobs, GO!". Likeability baseline before Plink: ~0 (0 shares, 0 saves, 1 real comment in ~4,200 TT+IG views over 7 days).

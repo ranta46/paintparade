@@ -48,6 +48,11 @@ While YouTube stays at 0, the YouTube post is its own createScheduledPost (not s
 If any change gets views, keep it and tell the owner. If all 4 fail (still 0), report to the owner in Japanese that the channel itself is limited and ask them to check YouTube Studio (Content > Restrictions column, and Settings > Channel > Feature eligibility / phone verification).
 
 ## Experiments running
+- 2026-12-20 PLINK COMMENTARY (plink.py, owner order: every clip is Plink): `python3 plink.py <rec> <out.mp4> reveal|fail <secs> "<hook>" <first_board> <n_boards> [seed]`.
+  Needs the fixed voice (ip/PLINK.md "Voice": download voice-en-us-amy-low from the rhasspy/piper GitHub release v0.0.2 into /home/claude/voices/, pip install piper-tts cairocffi).
+  Tests: 12-20 21:40 reveal 24 s vs 12-21 12:20 fail 13 s (TT/IG); YT 31 s / 26 s. Judge at 48 h: views vs median TT 218 / IG 130, IG skip vs 70% (reveal without voice), likeability (Plink comments + shares + saves + follows per 1,000 views; baseline ~0).
+  If Plink clips beat the no-voice clips on 2 posts, Plink commentary is the only format; cut.py/reveal.py stay only as fallback.
+- 2026-12-20 GAME board-1 leak: 4 new, 5 runs, 0 board-1 clears. Emulated new player got stuck with the last blob in a slot. Fix: slot blobs auto-fire when all columns are empty (+ Plink "Slot blobs, GO!"). Judge board-1 / new in the next play_data (target >60%).
 - 2026-12-19 NEW FORMAT reveal (reveal.py): whole board(s) to 0 with a live pixels-left counter, payoff-first, no ident/end card, lowercase caption asking for the send.
   Length A/B on TT+IG: long 22 s (12-19 21:40) vs short 11 s (12-20 12:20). Judge at 48 h on views, IG avg watch % (IGRE24/length), skip (IGRE30). Bar to beat: 7-day median TT 209 / IG 124.
   If reveal beats clear on 2 posts, it becomes the prime format and cut.py formats move to explore. Make reveal: `SEG=<board idx> python3 reveal.py <rec> <out.mp4> <secs> "<hook>" <n_boards>` (record.js now logs pixels-left).
