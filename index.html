@@ -352,7 +352,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b
  else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Tap again to erase everything';return}S=Object.assign({},DEF,{lastDay:todayStr(),dstreak:1});save();resetArm=false;home()}});
 function startDaily(){const d=todayStr();startRun('daily',Number(d.replace(/-/g,''))*7+3)}
 function toLogical(e){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*sc)/2,oy=(H-640*sc)/2;return{x:((e.clientX-r.left)*d-ox)/sc,y:((e.clientY-r.top)*d-oy)/sc}}
-cv.addEventListener('pointerdown',e=>{audio();if(!L||L.done||paused||!ov.hidden)return;const p=toLogical(e),hit=r=>p.x>=r.x-4&&p.x<=r.x+r.w+4&&p.y>=r.y-4&&p.y<=r.y+r.h+4;
+cv.addEventListener('pointerdown',e=>{audio();if(!L||L.done||paused||!ov.hidden)return;if(!S.tap1){S.tap1=1;save();track('tap1')}const p=toLogical(e),hit=r=>p.x>=r.x-4&&p.x<=r.x+r.w+4&&p.y>=r.y-4&&p.y<=r.y+r.h+4;
  if(p.x<56&&p.y<58)return pause();
  L.slots.forEach((s,i)=>{if(s&&hit(slotRect(i))&&send(s))L.slots[i]=null});
  L.cols.forEach((c,i)=>{if(c.length&&hit(colRect(i))&&send(c[0]))c.shift()})});

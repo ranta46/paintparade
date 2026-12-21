@@ -1,6 +1,22 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-21 (run 10:10 JST)
+| Metric | Actual | 2-week target (12-26) |
+|---|---|---|
+| Players total | **5** (works.pp 12-20; +1, first `src-itch`) | 1,000 |
+| DAU | ~1 (day +1) | 100 |
+| D1 return | 1 of 4 eligible (no new ret-d1) | 30% |
+| Shares per run | 0 | 3% |
+Funnel (cumulative): new 5 -> instant 5 -> run-normal 6 -> board-1 **0** -> end 0. Sources: src-sv 2, src-itch 1, 2 unknown. The 12-20 itch player came after the slot auto-fire fix and still did not clear board 1 (n=1).
+Social, posts 12-14..12-20 (7 days): TikTok **2,931** views (same window yesterday 2,261 for 12-13..12-19), IG reels **1,928** (1,915), YouTube **0** (Metricool lists nothing after 12-18 12:20 for the 4th day). Pinterest + Bluesky: Metricool returns no rows; Threads views null.
+7-day median per post: TT 244, IG 130. No post beat 2x median (TT 488 / IG 260). Drop rule: nothing qualifies.
+First Plink clip (12-20 21:40 plink-reveal 24 s, scream open "WOOO! Pop it!") at 12.5 h: TT 40, IG 126, **IG skip 81%** (worst since legendary; reveal without voice was 70%). Likeability 0 per 1,000 views (0 likes/comments/shares/saves on TT, 0 real IG comments). Early read: the loud scream open does not stop the thumb. Judge at 48 h on 12-22.
+Reveal-short 11 s (12-20 12:20, 48 h-ish): TT 271, IG 155 (best IG since 12-14), skip 76% vs reveal-long 22 s TT 273 / IG 141 / skip 70%: length A/B is a tie on views; short got more IG views, long kept more people past 3 s.
+Changes shipped: (1) NEW format plink smug (earnest boast at 0 s -> deadpan punchline; no scream; ALL-CAPS hook) in plink.py modes smug-fail / smug-reveal. (2) YT rule step 3: ENTERTAINMENT + 17:40 JST. (3) Game: `tap1` event (first real tap) to split "never touched" from "touched but stuck" on board 1; portal rebuilt. (4) Audio loudnorm -14 LUFS (clips were -23 dB mean).
+Posts: 21 17:40 YT smug-fail 30 s; 21 21:40 smug-fail 22 s (TT/IG/TH/BS); 22 12:20 smug-clear 10 s; 22 17:40 YT smug-clear 26 s; pin 22 18:00 smug-fail. (21 12:20 plink-fail + YT + pin 21 18:00 were booked yesterday.)
+Next: 12-22 judge plink-reveal (48 h) and plink-fail; 12-23 judge smug-fail vs plink scream opens (IG skip, TT views). tap1/new in next play_data.
+
 ## 2026-12-20 (run 10:10 JST)
 | Metric | Actual | 2-week target (12-26) |
 |---|---|---|

@@ -104,7 +104,11 @@ LINES = {"open_reveal": ["YES! POP IT!", "ZERO! YES!", "WOOO! Pop it!"],
          "last": ["Last one... come on!", "So close!", "Pop it!!"],
          "clear": ["YES! Parade time!", "So clean!", "YES! Pop it!"],
          "lose": ["Nooo! One more parade!"],
-         "slots": ["Slots full! No no no!", "Oh no, oh no!"]}
+         "slots": ["Slots full! No no no!", "Oh no, oh no!"],
+         # 12-21 SMUG format (Volume Dec 2026 "earnest setup, then deadpan absurd punchline", 35x usual reach): calm boast at 0 s, no scream
+         "open_smug-fail": ["Relax. I never lose.", "This board is easy.", "Watch a pro."],
+         "open_smug-reveal": ["Easy. Watch me.", "I can do this blindfolded."],
+         "end_smug-fail": ["...one more parade."], "end_smug-reveal": ["Told you."]}
 
 def main():
     rec, out, mode, target, hook, first, nb = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5], int(sys.argv[6]), int(sys.argv[7])
@@ -114,16 +118,18 @@ def main():
     allsegs = segs_all(ev)
     k0 = next(i for i, s in enumerate(allsegs) if s["d"] == first)
     segs = allsegs[k0:k0 + nb]
-    if mode == "reveal": assert all(s["end"] == "clear" for s in segs), "reveal needs cleared boards"
+    base = mode.replace("smug-", "")
+    if base == "reveal": assert all(s["end"] == "clear" for s in segs), "reveal needs cleared boards"
     else: assert segs[-1]["end"] == "lose", "fail needs the last board lost"
     tail = [1.0] * len(segs)
-    if mode == "fail": tail[-1] = 2.2
-    cold = 1.6                               # long enough for Plink's opening shout
+    if base == "fail": tail[-1] = 2.2
+    smug = mode.startswith("smug")
+    cold = 0.0 if smug else 1.6                               # long enough for Plink's opening shout
     raw = sum(s["b"] - s["a"] for s in segs)
     speed = max(1.0, raw / max(1, target - cold - sum(tail)))
     parts, ot = [], 0.0
     pay = segs[-1]["b"]
-    parts.append((ot, pay - cold + .5, pay + .5, 1.0, "cold")); ot += cold
+    if cold: parts.append((ot, pay - cold + .5, pay + .5, 1.0, "cold")); ot += cold
     for s, tl in zip(segs, tail):
         parts.append((ot, s["a"], s["b"], speed, s["d"])); ot += (s["b"] - s["a"]) / speed
         parts.append((ot, s["b"], s["b"] + tl, 1.0, "tail")); ot += tl
@@ -141,12 +147,13 @@ def main():
         for e in ev:
             if a <= e["t"] < b and e["k"] != "left": mev.append({**e, "t": out_t(e["t"], p), "part": p[4]})
     # ---- Plink's cues (out time, text, mood)
-    cues = [(0.05, random.choice(LINES["open_" + mode]), "shock" if mode == "fail" else "hype")]
-    said = set(); first_board = True
-    for p in parts[1:]:
+    cues = [(0.05, random.choice(LINES["open_" + mode]), "smile" if smug else "shock" if mode == "fail" else "hype")]
+    said = set(); first_board = not smug
+    for p in parts[(0 if smug else 1):]:
         o, a, b, sp, tag = p
         if tag in ("tail", "cold"): continue
         d = tag
+        if smug and o < .5: first_board = False; continue
         cues.append((o + .1, random.choice(LINES["board"]).format(d=d) if first_board else random.choice(LINES["next"]), "hype")); first_board = False
         for e in mev:
             if e["part"] != d: continue
@@ -156,13 +163,15 @@ def main():
         for st in np.arange(a, b, .1):
             lf = left_at(samples, st)
             if 0 < lf <= 4: cues.append((out_t(st, p), random.choice(LINES["last"]), "shock")); break
+    fin = [e for e in mev if e["k"] in ("clear", "lose") and e["part"] != "cold"][-1]
     for e in mev:
         if e["part"] == "cold": continue
-        if e["k"] == "clear": cues.append((e["t"] + .05, random.choice(LINES["clear"]), "hype"))
-        if e["k"] == "lose": cues.append((e["t"] + .05, LINES["lose"][0], "shock"))
+        last = smug and e is fin
+        if e["k"] == "clear": cues.append((e["t"] + .05, LINES["end_smug-reveal"][0] if last else random.choice(LINES["clear"]), "smile" if last else "hype"))
+        if e["k"] == "lose": cues.append((e["t"] + (.9 if smug else .05), LINES["end_smug-fail"][0] if smug else LINES["lose"][0], "smile" if smug else "shock"))
     cues.sort()
     cache = os.path.join(HERE, ".voice_cache"); kept, busy = [], -1
-    prio = lambda txt: any(txt in LINES[k] for k in ("clear", "lose")) or txt.startswith("Nooo")
+    prio = lambda txt: any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
     for t, txt, mood in cues:
         x = say_wav(txt, cache); ln = len(x) / SR
         if t >= busy + .15 or prio(txt):
@@ -201,7 +210,7 @@ def main():
         d.rectangle((0, 0, W, TOP), fill=BG + (255,))
         d.text(((W - d.textlength(hook, font=f_hook)) / 2, 8), hook, font=f_hook, fill=(255, 255, 255), stroke_width=5, stroke_fill=(20, 10, 26))
         lf = left_at(samples, st)
-        lost = mode == "fail" and (t < cold or (st >= segs[-1]["b"] - .05 and abs(st - segs[-1]["b"]) < 3))   # fail opens on GAME OVER + Plink's scream
+        lost = base == "fail" and (t < cold or (st >= segs[-1]["b"] - .05 and abs(st - segs[-1]["b"]) < 3))   # fail opens on GAME OVER + Plink's scream
         cleared = (not lost) and any(s["end"] == "clear" and s["b"] - .05 <= st <= s["b"] + 1.1 for s in segs)
         txt = "GAME OVER" if lost else "CLEAR!" if cleared else f"{lf} pixel{'' if lf == 1 else 's'} left"
         col = (255, 90, 100) if lost else (120, 255, 140) if cleared else (255, 210, 63)

@@ -219,5 +219,44 @@
   "format": "plink-reveal",
   "hook": "Plink vs the last pixel: satisfying pixel art puzzle",
   "file": "paintparade/2026-12-20/plink_reveal.mp4"
+ },
+ {
+  "date": "2026-12-21",
+  "slot": "17:40 youtube",
+  "format": "plink-smug-fail",
+  "hook": "Plink said this board was easy #shorts",
+  "file": "paintparade/2026-12-21/plink_yt_smug_fail.mp4",
+  "note": "YT rule step 3: ENTERTAINMENT + 17:40 JST; 30 s, own post, no URL"
+ },
+ {
+  "date": "2026-12-21",
+  "slot": "21:40",
+  "format": "plink-smug-fail",
+  "hook": "PLINK SAID IT WAS EASY",
+  "file": "paintparade/2026-12-21/plink_smug_fail.mp4",
+  "note": "NEW format (Volume Dec 2026: earnest setup -> deadpan punchline, 35x): calm boast at 0 s (\"Relax. I never lose.\"), no scream open, ends GAME OVER + deadpan \"...one more parade.\"; ALL-CAPS hook; 22 s; loudnorm -14 LUFS"
+ },
+ {
+  "date": "2026-12-22",
+  "slot": "12:20",
+  "format": "plink-smug-clear",
+  "hook": "PLINK SAYS FIRST TRY. WATCH.",
+  "file": "paintparade/2026-12-21/plink_smug_clear.mp4",
+  "note": "short side 10 s: boast \"I can do this blindfolded.\" -> clear -> \"Told you.\""
+ },
+ {
+  "date": "2026-12-22",
+  "slot": "17:40 youtube",
+  "format": "plink-smug-clear",
+  "hook": "Plink says no mistakes. Watch. #shorts",
+  "file": "paintparade/2026-12-21/plink_yt_smug_clear.mp4",
+  "note": "YT step 3 day 2: ENTERTAINMENT 17:40; 26 s"
+ },
+ {
+  "date": "2026-12-22",
+  "slot": "18:00 pinterest",
+  "format": "plink-smug-fail",
+  "hook": "Plink said it was easy: pixel art puzzle game",
+  "file": "paintparade/2026-12-21/plink_smug_fail.mp4"
  }
 ]

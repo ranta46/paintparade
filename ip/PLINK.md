@@ -25,6 +25,7 @@ Status (2026-12-19): owner said build it now, improve the design later from data
 - Code: marketing/plink.py (VOICE_* constants). Music is ducked to 45% under every line.
 
 ## Lines (canon, used in clips and game)
+smug open (12-21): "Relax. I never lose.", "This board is easy.", "Watch a pro.", "Easy. Watch me.", "I can do this blindfolded." · smug end: "...one more parade." (deadpan), "Told you." ·
 open on a win: "YES! POP IT!", "ZERO! YES!", "WOOO! Pop it!" · open on a loss: "NO NO NO!", "Nooo! My parade!" · board start: "Board N! Let's parade!" · new row: "New row! Hurry!", "Ahh! The rows!" ·
 big combo: "Pop pop pop!", "On fire!", "Unstoppable!" · last pixels: "Last one... come on!", "So close!" · clear: "YES! Parade time!", "So clean!" · loss: "Nooo! One more parade!" · in game coach: "Slot blobs, GO!"
 
@@ -33,3 +34,4 @@ Bottom-right corner, R=104 px on 1080x1920, hops on every new line, squash while
 
 ## Change log (one change per week, from data)
 - 2026-12-20 (week 1): voice fixed; first clips with Plink commentary (21:40 reveal 24 s, 12-21 12:20 fail 13 s). In game: Plink fires leftover slot blobs and says "Slot blobs, GO!". Likeability baseline before Plink: ~0 (0 shares, 0 saves, 1 real comment in ~4,200 TT+IG views over 7 days).
+- 2026-12-21 (week 1, clip lines only, canon unchanged): first Plink scream open (12-20 21:40) had IG skip 81% and 0 likeability at 12 h. Added a calm, over-confident side of Plink (fits "competitive") for clips: boast at 0 s -> board humbles him -> deadpan "...one more parade." (Volume Dec 2026 earnest-setup/deadpan format). Next canon change allowed from 12-27; candidate: a rival blob for a two-character show if Plink gets any comments.

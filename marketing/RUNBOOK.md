@@ -48,6 +48,11 @@ While YouTube stays at 0, the YouTube post is its own createScheduledPost (not s
 If any change gets views, keep it and tell the owner. If all 4 fail (still 0), report to the owner in Japanese that the channel itself is limited and ask them to check YouTube Studio (Content > Restrictions column, and Settings > Channel > Feature eligibility / phone verification).
 
 ## Experiments running
+- 2026-12-21 PLINK SMUG format (Volume Dec 2026 "earnest setup -> deadpan punchline", ~35x): `python3 plink.py <rec> <out> smug-fail|smug-reveal <secs> "<ALL CAPS HOOK>" <first_board> <n_boards> [seed]`.
+  Calm boast at 0 s (no scream, no cold open), live counter, panic lines mid-clip, deadpan end ("...one more parade." / "Told you."). Then loudnorm: `ffmpeg -i in.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k out.mp4` (raw clips were -23 dB mean).
+  Tests: 12-21 21:40 smug-fail 22 s, 12-22 12:20 smug-clear 10 s. Judge at 48 h vs scream opens (12-20 21:40, 12-21 12:20): IG skip (scream 81%), TT views vs median 244, likeability. Winner opens every Plink clip.
+- 2026-12-21 YouTube rule step 3 applied: ENTERTAINMENT + 17:40 JST (12-21, 12-22). Step 1 (30 s) and 2 (no URL) gave nothing: Metricool lists no YT post after 12-18 12:20. If still nothing on 12-23 -> step 4 (one 60-90 s normal video, type "video").
+- 2026-12-21 GAME `tap1` event (first real pointer tap, once per player). Funnel to read: new -> instant -> tap1 -> board-1. If tap1 << new: people leave before touching (fix the first screen / first 2 s); if tap1 ~ new but board-1 0: board 1 is still unclear.
 - 2026-12-20 PLINK COMMENTARY (plink.py, owner order: every clip is Plink): `python3 plink.py <rec> <out.mp4> reveal|fail <secs> "<hook>" <first_board> <n_boards> [seed]`.
   Needs the fixed voice (ip/PLINK.md "Voice": download voice-en-us-amy-low from the rhasspy/piper GitHub release v0.0.2 into /home/claude/voices/, pip install piper-tts cairocffi).
   Tests: 12-20 21:40 reveal 24 s vs 12-21 12:20 fail 13 s (TT/IG); YT 31 s / 26 s. Judge at 48 h: views vs median TT 218 / IG 130, IG skip vs 70% (reveal without voice), likeability (Plink comments + shares + saves + follows per 1,000 views; baseline ~0).
