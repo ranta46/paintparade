@@ -58,3 +58,8 @@ and money (AdMob rewarded ads + in-app purchases pay far more in apps). But an a
 ## Measurement (anonymous, no personal data)
 GoatCounter site `thehush`, events under `/pp/`:
 `new` first visit · `day` daily active · `ret-d1` / `ret-d7` / `ret-d30` / `ret-w1` returns · `run-normal` / `run-daily` / `run-challenge` runs started · `board-N` boards cleared · `end` run ended · `share` share opened · `chal-open` challenge link opened.
+
+## STRATEGY CHANGE 2026-12-22 (owner)
+Character first: Paint Parade is rebuilt around Plink (ip/PLINK_GAME_DESIGN.md); Plink's story drives IAP + ad revenue.
+A new Ranta game lives in ranta/ (ranta/DESIGN.md). Shared playbook: TremenVR/GAME_IP_STRATEGY.md.
+Monetization hooks are built now; real ads/IAP switch on when the owner has the accounts and says go.

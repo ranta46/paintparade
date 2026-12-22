@@ -1,0 +1,31 @@
+# Plink's Paint Parade - rebuild design v1 (2026-12-22)
+Strategy: /TremenVR/GAME_IP_STRATEGY.md. Character: ip/PLINK.md (Claude may evolve it from data, even a redesign).
+Owner's order: the game is now built AROUND Plink; Plink's story drives revenue (IAP + ads). Same URL.
+
+## Why (data + cases)
+- Our data: 10k+ views -> 5 players; a puzzle with a side mascot gives no reason to come to THIS game.
+- Cut the Rope: the character's need is the reason to solve the puzzle. Cookie Run: collect characters via fair shards + episodic story.
+- Talking Tom: a home with the character + rewarded ads. FNAF: one open mystery fans discuss. Angry Birds: don't dilute, don't pay-to-win.
+
+## Story: "The Grey"
+The Grey drained all colour from Hue Town. Plink, drum major of the Paint Parade, marches district by district to bring colour back.
+Each district = a chapter (5-8 boards + a story scene). Open mystery: who or what is the Grey? (it leaves grey footprints in every chapter).
+
+## Core loop
+- Keep the proven conveyor colour-pop puzzle (boards = grey pictures of Hue Town to repaint).
+- Each board starts with a district resident's problem (Plink line), ends with that spot repainted and the resident joining the parade.
+- The 30 powers become 30 PARADE MEMBERS (blob characters with names/personality). You collect them with fair shards and take 3 into each board. Synergies = friendships.
+- Endless mode stays as "Parade Practice" for score chasers + daily challenge.
+
+## Home: Plink's Bandstand
+- Plink in the middle (tap = reaction, voice lines); members you collected march around; dress-up (hats, batons, colours).
+- Away loop: members practise while you're away -> come back to collect "beat points" and see a new resident waiting.
+
+## Monetization hooks (off until the owner sets up accounts)
+- Rewarded ads: revive (already tracked as demand), reroll, double beat points.
+- Cosmetics for Plink and members; chapter pass; member shards (deterministic, no pay-to-win).
+- Demand events now: revive-want, reroll-want, shop-open, member-want.
+
+## Milestones
+M1: story frame (intro scene + chapter 1 map with 6 boards that are grey pictures), resident lines, members collection screen (powers re-skinned as members), Plink's Bandstand home. Keep endless mode reachable.
+M2: shards + member levels, away loop, chapter 2. M3: cosmetics (soft currency), chapter 3, share cards per member. M4: monetization when the owner says.

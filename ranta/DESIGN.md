@@ -1,0 +1,35 @@
+# Ranta's Little Lights - game design v1 (2026-12-22)
+Strategy: /TremenVR/GAME_IP_STRATEGY.md. Character canon: TremenVR/ranta/CANON.md (Claude may evolve it from data).
+URL: https://ranta46.github.io/paintparade/ranta/  (moves to its own repo when the owner creates one)
+
+## Why this design (data + cases)
+- Our data: Ranta shorts about cold winter objects (mug, mitten, cookie) get 1,100-1,200 IG views; other topics 110-240.
+- Cut the Rope: a cute character who needs help makes the puzzle matter. Neko Atsume: visitors while you're away + collection.
+- Talking Tom: live with the character, earn mostly from rewarded ads. Cookie Run: fair shards, episodic story.
+
+## Core loop (2-3 min)
+1. A cold little friend appears (mug, mitten, cookie, teacup, snow globe...). It shivers and dims.
+2. Light puzzle: guide Ranta's glow to the friend. Grid of tiles; tap tiles to rotate light paths (pipe-style) or slide mirrors; snow tiles block, candle tiles boost. 20-60 s.
+3. Light reaches the friend: it warms up, smiles, a tiny joke happens, Ranta gets its light back (canon: shared light returns).
+4. Reward: the friend's "warmth star" + the friend moves into Ranta's Lantern House.
+
+## Home: the Lantern House
+- Ranta floats in the middle; tap = bounce/blink; long-press = Ranta hugs the camera.
+- Every helped friend lives here and idles with small animations (collection = share moment).
+- Away loop: while the game is closed, friends invite visitors; next day a new cold friend waits at the door.
+
+## Story: "Who took the town's lights?"
+- Each chapter = 5 friends + 1 story scene (still images + one-line English captions, A1-A2).
+- Open mystery: someone is collecting the town's lights; Hoshi (a star friend) leaves a clue after each chapter.
+- New chapter weekly; the daily Ranta short = today's friend.
+
+## Monetization hooks (off until the owner sets up accounts)
+- Rewarded ad: "Need a hint?" / "Warm a second friend today" / double stars.
+- Cosmetics: Ranta flame colours, scarves, house decorations.
+- Chapter pass: early access to the next chapter.
+- Fair collection: rare friends via star shards (deterministic), never pay-to-win.
+- Track demand now: events hint-want, extra-want, shop-open.
+
+## Milestones
+M1 playable slice: 1 house screen + 10 light puzzles + 10 friends + chapter 1 intro scene + save (localStorage) + tracking.
+M2 away loop + daily friend + share card. M3 chapter 2-3 + cosmetics shop (soft currency only). M4 monetization when the owner says.
