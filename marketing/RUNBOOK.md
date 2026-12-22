@@ -37,6 +37,9 @@ the address "ranta46.github.io/paintparade", and the TikTok title has NO address
 10. If anything fails, still make sure tonight's and tomorrow's slots have a post (reuse a recent clip with a new hook if needed).
 
 
+## GAME OWNERSHIP (2026-12-22)
+The Plink rebuild is owned by the daily "Plink game dev" task (ip/PLINK_GAME_DESIGN.md). This posting task only makes small funnel fixes in index.html and must `git pull --rebase` right before every push. Clips should show the newest Plink game screens once they exist.
+
 ## FUNNEL FIRST (owner order 2026-12-22: "if no results, change to a form that gets results")
 Fact: ~10,000 views (12-12..12-21) -> 5 players. Views are not the problem; views -> visits is.
 Every day ship ONE change aimed only at views -> visits, and judge it by works.pp new/src-* the next days:
