@@ -36,6 +36,17 @@ the address "ranta46.github.io/paintparade", and the TikTok title has NO address
 9. Every 4 weeks (first 2027-01-09): redo PREMORTEM.md with real numbers.
 10. If anything fails, still make sure tonight's and tomorrow's slots have a post (reuse a recent clip with a new hook if needed).
 
+
+## FUNNEL FIRST (owner order 2026-12-22: "if no results, change to a form that gets results")
+Fact: ~10,000 views (12-12..12-21) -> 5 players. Views are not the problem; views -> visits is.
+Every day ship ONE change aimed only at views -> visits, and judge it by works.pp new/src-* the next days:
+- the game name and "search: paint parade game" big on screen for the last 2 s (people search instead of typing URLs)
+- Plink says "Play with me! Link in my profile" at the end (voice + caption)
+- Threads/Bluesky/Pinterest posts (clickable links) get the clip that won on TT/IG
+- Reddit-style "I made this" text posts on Bluesky/Threads with the direct link
+- a tiny playable hook: caption challenge "beat my score 187,936" + challenge link (#c-SEED-SCORE) where links are clickable
+Owner-only levers (remind in the report until done): CrazyGames upload, link in TikTok/Instagram bio.
+
 ## YouTube zero-view rule (added 2026-12-18)
 Fact on 12-18: all YouTube Shorts from 12-12 to 12-17 had 0 views (public page shows 0, channel public), while TikTok got 190-340 and Instagram 80-340.
 0 views on every short = YouTube is not showing them at all (not a weak hook: a weak hook still gets 10-100 views).
