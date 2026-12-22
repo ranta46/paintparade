@@ -1,6 +1,21 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-22 (run 10:10 JST)
+| Metric | Actual | 2-week target (12-26) |
+|---|---|---|
+| Players total | **5** (works.pp 12-21; +0) | 1,000 |
+| DAU | ~0 (day +0) | 100 |
+| D1 return | 1 of 5 | 30% |
+| Shares per run | 0 | 3% |
+Funnel (cumulative): new 5 -> instant 5 -> run-normal 6 -> tap1 0 (event added 12-21, no new player since) -> board-1 0 -> end 0. Emulated new iPhone player (?s=tt, clumsy taps) fires board-1 fine -> the leak now is views -> visits (5 players from ~10k views).
+Social, posts 12-15..12-21 (7 days): TikTok **2,714** views (yesterday's run 2,931 for 12-14..12-20; the newest post is only 12 h old), IG reels **1,771** (1,928), YouTube: 2 views on 12-18 12:20 (first ever); own YT posts after 12-18 are PUBLISHED but not listed in Metricool analytics.
+7-day median per post: TT 230.5, IG 135. No post beat 2x median. Drop rule (<100 TT and <100 IG on 2 posts): nothing qualifies. Judgment: scream open at 0 s dropped 2 weeks on IG skip (81% / 88%) vs smug 66%.
+Plink likeability: 0 per 1,000 views (3 Plink clips, ~860 TT+IG views: 0 shares, 0 saves, 0 Plink comments; TT likes 9).
+Changes shipped: (1) NEW format plink STARE (silent face caption trend). (2) Plink moved to the safe zone in all clips. (3) YT step 4 (75 s normal video) for 12-23. (4) references re-rank.
+Posts: 22 21:40 stare-fail 24 s (TT/IG/TH/BS); 23 12:20 stare-reveal 13 s; 23 17:40 YT video 75 s; pin 23 18:00 stare-fail. (22 12:20 smug-clear, 22 17:40 YT, pin 22 18:00 booked yesterday.)
+Next: 12-23 judge smug-fail at 36 h on TT; 12-24 judge stare vs smug. Owner: bio links are the biggest lever for players.
+
 ## 2026-12-21 (run 10:10 JST)
 | Metric | Actual | 2-week target (12-26) |
 |---|---|---|

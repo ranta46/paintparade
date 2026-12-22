@@ -258,5 +258,36 @@
   "format": "plink-smug-fail",
   "hook": "Plink said it was easy: pixel art puzzle game",
   "file": "paintparade/2026-12-21/plink_smug_fail.mp4"
+ },
+ {
+  "date": "2026-12-22",
+  "slot": "21:40",
+  "format": "plink-stare-fail",
+  "hook": "BOARD 6. PLINK SAYS NOTHING.",
+  "file": "paintparade/2026-12-22/plink_stare_fail.mp4",
+  "note": "NEW format (ppl.studio silent face caption 74.5M): Plink silent + deadpan, mid-frame caption 'PLINK PRETENDING HE'S NOT NERVOUS' 0-3.3 s, glance at last pixels, one line '...one more parade.'; Plink in safe zone (left, feet 76%); 24 s"
+ },
+ {
+  "date": "2026-12-23",
+  "slot": "12:20",
+  "format": "plink-stare-reveal",
+  "hook": "PLINK VS THE LAST PIXEL",
+  "file": "paintparade/2026-12-22/plink_stare_reveal.mp4",
+  "note": "short side 13 s; caption 'PLINK WHEN THE LAST PIXEL WON'T POP'; lines '...come on.' '...pop it.'"
+ },
+ {
+  "date": "2026-12-23",
+  "slot": "17:40 youtube",
+  "format": "plink-smug-reveal-long",
+  "hook": "Plink says 7 boards, no mistakes. Can he do it?",
+  "file": "paintparade/2026-12-22/plink_yt_long.mp4",
+  "note": "YT rule step 4: normal video (type video) 75 s, ENTERTAINMENT, 17:40, own post"
+ },
+ {
+  "date": "2026-12-23",
+  "slot": "18:00 pinterest",
+  "format": "plink-stare-fail",
+  "hook": "Plink stays calm: pixel art puzzle game",
+  "file": "paintparade/2026-12-22/plink_stare_fail.mp4"
  }
 ]

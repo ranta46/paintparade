@@ -51,12 +51,19 @@ def sprite(R, mood):
     c.set_source(gr); c.fill_preserve(); c.set_source_rgb(*INK); c.set_line_width(R * .06); c.stroke()
     c.set_source_rgba(1, 1, 1, .45); c.save(); c.translate(cx - R * .45, cy - R * .55); c.rotate(-.5); c.scale(1, .55); c.arc(0, 0, R * .22, 0, 7); c.fill(); c.restore()
     big = 1.25 if mood == "shock" else 1
+    gx = {"glance": .1}.get(mood, .04)            # 12-22 stare format: sideways glance = the one small reaction
     for dx in (-.33, .33):
         c.set_source_rgb(1, 1, 1); c.save(); c.translate(cx + dx * R, cy - R * .18); c.scale(1, 1.15); c.arc(0, 0, R * .2 * big, 0, 7); c.restore(); c.fill()
-        c.set_source_rgb(*INK); c.arc(cx + dx * R + R * .04, cy - R * .15, R * (.07 if mood == "shock" else .1), 0, 7); c.fill()
-        c.set_source_rgb(1, 1, 1); c.arc(cx + dx * R + R * .08, cy - R * .2, R * .035, 0, 7); c.fill()
+        c.set_source_rgb(*INK); c.arc(cx + dx * R + R * gx, cy - R * .15, R * (.07 if mood == "shock" else .1), 0, 7); c.fill()
+        c.set_source_rgb(1, 1, 1); c.arc(cx + dx * R + R * (gx + .04), cy - R * .2, R * .035, 0, 7); c.fill()
+        if mood in ("flat", "glance"):            # heavy deadpan eyelid
+            c.save(); c.translate(cx + dx * R, cy - R * .18); c.scale(1, 1.15); c.rectangle(-R * .25, -R * .25, R * .5, R * .2); c.clip()
+            c.arc(0, 0, R * .21, 0, 7); c.set_source(gr); c.fill(); c.restore()
+            c.set_source_rgb(*INK); c.set_line_width(R * .045); c.move_to(cx + dx * R - R * .2, cy - R * .23); c.line_to(cx + dx * R + R * .2, cy - R * .23); c.stroke()
     c.set_source_rgb(*INK)
-    if mood == "hype":
+    if mood in ("flat", "glance"):
+        c.set_line_width(R * .05); c.set_line_cap(cairo.LINE_CAP_ROUND); c.move_to(cx - R * .14, cy + R * .2); c.line_to(cx + R * .14, cy + R * .2); c.stroke()
+    elif mood == "hype":
         c.move_to(cx - R * .22, cy + R * .12); c.curve_to(cx - R * .18, cy + R * .5, cx + R * .18, cy + R * .5, cx + R * .22, cy + R * .12); c.close_path(); c.fill()
         c.set_source_rgb(1, .45, .5); c.arc(cx, cy + R * .36, R * .09, 0, math.pi); c.fill()
     elif mood == "shock":
@@ -108,7 +115,10 @@ LINES = {"open_reveal": ["YES! POP IT!", "ZERO! YES!", "WOOO! Pop it!"],
          # 12-21 SMUG format (Volume Dec 2026 "earnest setup, then deadpan absurd punchline", 35x usual reach): calm boast at 0 s, no scream
          "open_smug-fail": ["Relax. I never lose.", "This board is easy.", "Watch a pro."],
          "open_smug-reveal": ["Easy. Watch me.", "I can do this blindfolded."],
-         "end_smug-fail": ["...one more parade."], "end_smug-reveal": ["Told you."]}
+         "end_smug-fail": ["...one more parade."], "end_smug-reveal": ["Told you."],
+         # 12-22 STARE format (ppl.studio Dec 2026 "silent face caption", 74.5M top post): Plink silent + deadpan, caption across the middle,
+         # one small reaction (sideways glance) at the last pixels, ONE quiet line at the payoff
+         "last_stare": ["...come on.", "...hm."], "open_stare-fail": [""], "open_stare-reveal": [""], "end_stare-fail": ["...one more parade."], "end_stare-reveal": ["...pop it."]}
 
 def main():
     rec, out, mode, target, hook, first, nb = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5], int(sys.argv[6]), int(sys.argv[7])
@@ -118,12 +128,13 @@ def main():
     allsegs = segs_all(ev)
     k0 = next(i for i, s in enumerate(allsegs) if s["d"] == first)
     segs = allsegs[k0:k0 + nb]
-    base = mode.replace("smug-", "")
+    base = mode.split("-")[-1]
+    stare = mode.startswith("stare")
     if base == "reveal": assert all(s["end"] == "clear" for s in segs), "reveal needs cleared boards"
     else: assert segs[-1]["end"] == "lose", "fail needs the last board lost"
     tail = [1.0] * len(segs)
     if base == "fail": tail[-1] = 2.2
-    smug = mode.startswith("smug")
+    smug = mode.startswith("smug") or stare
     cold = 0.0 if smug else 1.6                               # long enough for Plink's opening shout
     raw = sum(s["b"] - s["a"] for s in segs)
     speed = max(1.0, raw / max(1, target - cold - sum(tail)))
@@ -169,10 +180,21 @@ def main():
         last = smug and e is fin
         if e["k"] == "clear": cues.append((e["t"] + .05, LINES["end_smug-reveal"][0] if last else random.choice(LINES["clear"]), "smile" if last else "hype"))
         if e["k"] == "lose": cues.append((e["t"] + (.9 if smug else .05), LINES["end_smug-fail"][0] if smug else LINES["lose"][0], "smile" if smug else "shock"))
+    if stare:      # silent: only the glance at the last pixels and one deadpan payoff line
+        cues = []
+        for p in parts:
+            o, a, b, sp, tag = p
+            if tag in ("tail", "cold"): continue
+            for st in np.arange(a, b, .1):
+                lf = left_at(samples, st)
+                if 0 < lf <= 5: cues.append((out_t(st, p), random.choice(LINES["last_stare"]) if p is parts[-2] else "", "glance")); break
+        cues.append((fin["t"] + (.9 if base == "fail" else .35), LINES["end_stare-" + base][0], "flat"))
+        cues = [c_ for c_ in cues if c_[0] > 3.2 or c_[1] == ""]
     cues.sort()
     cache = os.path.join(HERE, ".voice_cache"); kept, busy = [], -1
-    prio = lambda txt: any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
+    prio = lambda txt: txt.startswith("...") or any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
     for t, txt, mood in cues:
+        if not txt: kept.append((t, txt, mood, np.zeros(1, np.float32), 1.2)); continue     # silent reaction (glance only)
         x = say_wav(txt, cache); ln = len(x) / SR
         if t >= busy + .15 or prio(txt):
             if kept and t < busy and prio(txt): kept[-1] = (*kept[-1][:4], t - kept[-1][0])   # cut the previous line short for the payoff
@@ -195,7 +217,16 @@ def main():
     f_bub = ImageFont.truetype(FONT, 66); f_tag = ImageFont.truetype(FONT, 34)
     dd = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     while dd.textlength(hook, font=f_hook) > W * .92: f_hook = ImageFont.truetype(FONT, f_hook.size - 4)
-    R = 104; SPR = {m: sprite(R, m) for m in ("hype", "shock", "smile")}
+    R = 132 if stare else 104; SPR = {m: sprite(R, m) for m in ("hype", "shock", "smile", "flat", "glance")}
+    cap = os.environ.get("STARE_CAP", "")
+    f_cap = ImageFont.truetype(FONT, 92)
+    cap_lines = []
+    if cap:
+        words, ln_ = cap.split(), ""
+        for w_ in words:
+            if dd.textlength((ln_ + " " + w_).strip(), font=f_cap) > W * .86: cap_lines.append(ln_); ln_ = w_
+            else: ln_ = (ln_ + " " + w_).strip()
+        cap_lines.append(ln_)
     totals = {p[0]: max(left_at(samples, p[1]), left_at(samples, p[1] + .3)) for p in parts if p[4] not in ("tail", "cold")}
     lay = os.path.join(tmp, "layer.mov")
     pr = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", "30", "-i", "-",
@@ -222,27 +253,35 @@ def main():
         cur = None
         for c_ in kept:
             if c_[0] <= t < c_[0] + max(1.1, c_[4] + .35): cur = c_
-        mood = cur[2] if cur else ("hype" if cleared else "shock" if lost else "smile")
-        talk = cur is not None and t < cur[0] + cur[4]
+        mood = cur[2] if cur else (("flat") if stare else "hype" if cleared else "shock" if lost else "smile")
+        talk = cur is not None and bool(cur[1]) and t < cur[0] + cur[4]
         sp = SPR[mood]
         sq = 1 + (.07 * math.sin(t * 28) if talk else .02 * math.sin(t * 4))
         hop = abs(math.sin(t * (9 if talk else 3))) * (22 if talk else 6)
         if cur and t - cur[0] < .25: hop += (1 - (t - cur[0]) / .25) * 40     # jump on every new line
         sw, sh = sp.size[0], int(sp.size[1] * sq)
         spr = sp.resize((sw, sh), Image.LANCZOS)
-        px, py = W - sw + 75, H - sh + 62 - int(hop)
+        if stare: hop = (abs(math.sin(t * 9)) * 14 if talk else 0) + (18 * max(0, 1 - (t - cur[0]) / .2) if cur and cur[1] else 0)
+        # 12-22 safe zone (PixelPlot: keep the bottom 25% and right column clear - TikTok/Reels UI covers them): Plink sits left, feet at 76% height
+        FEET = int(H * .76)
+        px, py = -int(R * .2), FEET - sh + int(R * .35) - int(hop)
         im.alpha_composite(spr, (px, py))
-        d.text((W - 210, H - 66), "PLINK", font=f_tag, fill=(255, 210, 63), stroke_width=4, stroke_fill=(20, 10, 26))
-        if cur:
+        d.text((int(R * .55), FEET + int(R * .1)), "PLINK", font=f_tag, fill=(255, 210, 63), stroke_width=4, stroke_fill=(20, 10, 26))
+        if cap_lines and t < 3.3:
+            a_ = int(255 * min(1, (3.3 - t) / .25))
+            y0 = int(H * .40) - len(cap_lines) * 55
+            for k_, l_ in enumerate(cap_lines):
+                d.text(((W - d.textlength(l_, font=f_cap)) / 2, y0 + k_ * 112), l_, font=f_cap, fill=(255, 255, 255, a_), stroke_width=9, stroke_fill=(20, 10, 26, a_))
+        if cur and cur[1]:
             bt = cur[1]; fb = f_bub
             while d.textlength(bt, font=fb) > 640: fb = ImageFont.truetype(FONT, fb.size - 4)
             tw = d.textlength(bt, font=fb); bw, bh = tw + 70, fb.size + 50
-            bx, by = max(24, W - 300 - bw), H - 470 - bh
+            bx, by = int(R * 1.6), FEET - int(R * 2.3) - bh
             pop = min(1, (t - cur[0]) / .12)
             if pop > .3:
                 d.rounded_rectangle((bx, by, bx + bw, by + bh), 34, fill=(255, 255, 255, 245), outline=(20, 10, 26, 255), width=6)
-                d.polygon([(bx + bw - 110, by + bh - 3), (bx + bw - 40, by + bh - 3), (bx + bw + 20, by + bh + 70)], fill=(255, 255, 255, 245))
-                d.line([(bx + bw - 40, by + bh), (bx + bw + 20, by + bh + 70), (bx + bw - 110, by + bh)], fill=(20, 10, 26, 255), width=6)
+                d.polygon([(bx + 40, by + bh - 3), (bx + 110, by + bh - 3), (bx - 30, by + bh + 70)], fill=(255, 255, 255, 245))
+                d.line([(bx + 110, by + bh), (bx - 30, by + bh + 70), (bx + 40, by + bh)], fill=(20, 10, 26, 255), width=6)
                 d.text((bx + 35, by + 18), bt, font=fb, fill=(255, 60, 90) if cur[2] == "shock" else (40, 20, 50))
         pr.stdin.write(im.tobytes())
     pr.stdin.close(); pr.wait()

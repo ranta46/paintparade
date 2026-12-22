@@ -3,19 +3,26 @@
 Owner's order (2026-12-18): "Analyse great content hard, take everything that works (ideas, structure, technique), improve from reaction data. If data says so, ignore the original format."
 Legal line: ideas, structure, pacing, hooks, edit technique = OK. Never reuse other people's footage, characters, names, logos, music, sound files or exact scenes.
 
-## USE NEXT (ranked; update every run from our own results) - re-ranked 2026-12-21
-1. **Plink smug: earnest setup -> deadpan punchline** (Volume Dec 19 2026, 621 gaming posts that beat their own reach 2x+: "earnest setup, then deadpan absurd punchline" typically 35x; Supercool "UGC creator attempts level 3 and regrets everything"): Plink boasts calmly at 0 s, the board humbles him, deadpan last line. Replaces the scream open while it is judged (first Plink scream open: IG skip 81%). Test 12-21 21:40 smug-fail 22 s, 12-22 12:20 smug-clear 10 s.
-2. **Flash the payoff, then "so here's how we got here"** (Volume: 9 accounts, typically 12x): next variant of the fail clip = 0.8 s GAME OVER freeze, Plink: "How did this happen?", REWIND text, then the board. Use if smug loses.
-3. **Visible counter from frame 1 + hold the final number** (HookMafia; reveal): stays in every Plink clip.
-4. **ALL-CAPS overlay hook** (Volume: all top formats use all-caps overlays): applied 12-21.
-5. **Two-character talk show** (NextBigGames: Pixel Flow scaled $8.2M -> $16M/month with an "AI talk show" of two characters discussing the game): Plink + a rival blob commenting together. New character = canon change -> earliest week of 12-27, only if smug/scream data shows people react to Plink.
-6. **Caption = send ask in Plink's voice** (Mosseri sends; Royal Match): keep.
-7. **Skill challenge "only 1% clear board N"** (Megadigital, Segwise): as Plink: "Plink says nobody passes board 10".
-8. **Hold the game name until the end** (Volume 7 accounts, 20x): conflicts with the address-on-screen rule (views->visits); test only once the bio links exist.
-9. **One master body, swap only the first 3 s** (Megadigital, Ecomdy): when a Plink clip wins, re-post with 3 new opening lines.
-Dropped: legendary (IG skip 93-95% twice), quiz as prime (IG skip 74-91%). Watch: Plink scream open (12-20 21:40: TT 40 / IG 126 at 12 h, skip 81%) - if 12-21 12:20 scream-open fail also has IG skip >75% and TT <100, scream opens are dropped for 2 weeks (keep screams mid-clip).
+## USE NEXT (ranked; update every run from our own results) - re-ranked 2026-12-22
+1. **Plink calm open (smug / deadpan)** - OUR DATA: smug-fail 12-21 21:40 IG skip **66%** (best since clear 58-61%) vs scream opens 81% (12-20 21:40) and 88% (12-21 12:20). Calm/deadpan open is now the default for every Plink clip; screams only mid-clip.
+2. **Plink STARE: silent face + caption across the middle** (ppl.studio Dec 21 2026 "silent face caption", top post 74.5M, 43 creators: still face, caption mid-frame 0-3 s, no talking, payoff = one small reaction like a sideways glance; "wordless gag" reads in any language, 9M): Plink deadpan + silent, POV caption mid-frame 0-3.3 s, glance at the last pixels, one quiet line at the payoff. Test 12-22 21:40 stare-fail 24 s vs 12-23 12:20 stare-reveal 13 s.
+3. **Safe zone** (PixelPlot Jul 2026: keep the bottom 25% and the right column clear - TikTok/Reels UI): Plink moved from bottom-right (under the TikTok buttons/caption) to left, feet at 76% height, in every plink.py clip from 12-22.
+4. **Flash the payoff, then "so here's how we got here"** (Volume Dec 2026: 9 accounts, ~12x): next new format if stare loses.
+5. **"I thought this was easy..." opener** (AdMapix 2026 UGC opener for puzzle failure) = our smug line; keep rotating boast lines (hook fatigue rule).
+6. **Visible counter from frame 1 + hold the final number** (HookMafia): stays.
+7. **ALL-CAPS overlay hook** (Volume): stays.
+8. **Two-character talk show** (Pixel Flow $8.2M -> $16M/month): canon change, earliest 12-27, only once any Plink comment appears (still 0).
+9. **One master body, swap only the first 3 s** (Megadigital; UA Creatives defines a variant = change ONE of hook / caption / pacing / payoff): when a Plink clip beats 2x median, re-post with 3 new openings.
+10. **Contrarian skill claim "99% can't pass board 5"** (PixelPlot hook list; Megadigital): as Plink: "Plink says nobody passes board 6".
+Dropped: legendary (IG skip 93-95%), quiz as prime (74-91%), **scream open at 0 s** (IG skip 81% / 88% on 2 posts; TT 254 / 128) - dropped for 2 weeks (until 01-05), screams stay mid-clip.
 
 ## Entries
+- 2026-12-22 ppl.studio "Viral video trends" (stored Dec 21 2026): silent face caption (still face, caption across the middle, no talking, payoff = one small reaction; top 74.5M, 43 creators); single-take with the beat at 0-1 s (54.4M); wordless gag with twist reads in any language (9M); game "underdog story inside a blocky game" 4.8M; deadpan face over an app card 4.1M. -> Plink STARE format. ppl.studio/viral-formats
+- 2026-12-22 PixelPlot "Mobile game ad creatives" (Jul 2026): hook 0-3 s / body 3-25 s / CTA 25-30 s; benchmarks 3 s thumb-stop >35%, 10 s hold >15%; hooks: fail state, contrarian "99% can't get past level 5", ASMR sort, mid-action curiosity; keep top 15% for text, bottom 25% + right column clear. -> Plink moved into the safe zone. pixelplot.ai/how-to-design-mobile-game-ad-creatives/
+- 2026-12-22 AdMapix "Mobile game marketing strategy" (rev. Sep 2026): hook tags challenge / mistake / reward / comparison / story / reaction; UGC puzzle opener "I thought this was easy..."; 8-12 concepts a week x 3-5 variants; Bus Traffic Fever runs many 58 s videos. admapix.com/blog/app-going-global/mobile-game-marketing-strategy
+- 2026-12-22 Sprites.ai gaming ads (upd. Dec 19 2026, 21,080 creatives): 14% open with a number, 6% a question; Toon Blast "Think fast. Blast faster." ran 122 days; Gossip Harbor opens with the mechanic, 828 days. sprites.ai/gaming-ads
+- 2026-12-22 NewEngen TikTok trends (Dec 18 2026) + Trendhaus Dec 2026: deadpan reply lip-syncs (~5 s), character chants over "locked in" text (Roblox-style), satisfying object loops (Bouncy Apple); character-led memes everywhere. Confirms deadpan character reaction as the current comedy register. newengen.com/insights/tiktok-trends/ · trendhaus.ai/tiktok-trends/month/2026-12
+- 2026-12-22 autoclip.dev "What makes a VTuber clip take off" (upd. Nov 29 2026): clip shapes = lore-adjacent reaction, collab crossfire (two characters), unexpected competence, translated aside. Supports the later two-character Plink show. autoclip.dev/blog/top-vtuber-clips-of-2026
 - 2026-12-21 Volume "What's working in gaming on TikTok this week" (measured Dec 19 2026; 621 posts / 282 accounts that beat their usual reach 2x+): earnest setup -> deadpan absurd punchline (6 accounts, ~35x; "I'm new to Magic, so go easy on me."), flash the payoff then "here's how we got here" (9, ~12x), hold the game name to the end (7, ~20x), headline card + one proof screenshot (6, ~50x, carousel), evergreen tips on big-release hype (11, ~10x); all-caps overlays. -> Plink smug format, ALL-CAPS hook. tryvolume.app/working/gaming
 - 2026-12-21 NextBigGames "Ad creative trends from scaling puzzle games part 2" (Apr 2026): Pixel Flow $8.2M -> $16M/month with a "What brain type do you have?" hook and an AI talk-show of two characters discussing the game; Arrows Go! 20K -> 1.6M downloads in a month on odd visual hooks (tattoo hand matching the gameplay). -> two-character Plink show later (USE NEXT 5). nextbiggames.com/2026/04/30/puzzle-game-ad-creative-trends-part-2/
 - 2026-12-21 AdMapix "Puzzle game ad examples" (Jun 2026): 15-30 s structure = 0-1 s hook frame, 1-4 s rules readable without a tutorial, 4-10 s escalation / fake near-miss, then payoff + CTA; mismatched "fake" ads lift CTR but hurt day-1 retention (we only show real gameplay). admapix.com/blog/ad-intelligence/puzzle-game-ad-examples
@@ -38,7 +45,7 @@ Dropped: legendary (IG skip 93-95% twice), quiz as prime (IG skip 74-91%). Watch
 - 2026-12-19 Anijam Shorts trends Dec 2026: reveal on a sharp cut/beat; open on the most visual moment; one fixed template, swap the subject. anijam.ai/blog/youtube-shorts-trends/
 - 2026-12-19 HTMAG How Many Dudes / The Hive / Infinitum: social clips spike (2 Shorts = 769 wishlists; 1.2M-view Reel = 8,000 wishlists); ~330k views per 1,000 wishlists; the spike needs a place to convert (for us: game must hold players from second 1). howtomarketagame.com/2026/08/21/part-3-the-week-of-the-golden-age-how-many-dudes/
 
-## Our data so far (fill every run; read 2026-12-21 10:15 JST, Metricool brand 7474050)
+## Our data so far (fill every run; read 2026-12-22 10:15 JST, Metricool brand 7474050)
 | date | format | hook | TT views | IG views | IG avg watch | IG skip 3s | YT views |
 |---|---|---|---|---|---|---|---|
 | 12-12 21:40 | clear | So satisfying. | 0 (URL in title) | 607 | 3.4 s | 65% | not listed |
@@ -52,10 +59,12 @@ Dropped: legendary (IG skip 93-95% twice), quiz as prime (IG skip 74-91%). Watch
 | 12-16 21:40 | fail | The rows got me on board 9. | 271 | 119 | 2.1 s | 86% | no data |
 | 12-17 12:20 | legendary | Legendary power pulled! | 230 | 60 | 1.4 s | 95% | no data |
 | 12-17 21:40 | clear | So satisfying. | 51 | 141 | 3.5 s | 61% | 0 |
-| 12-18 12:20 | quiz | Which blob goes first? | 159 | 135 | 3.2 s | 74% | 0 |
+| 12-18 12:20 | quiz | Which blob goes first? | 159 | 135 | 3.2 s | 74% | **2** (first YT views ever, shared post) |
 | 12-18 21:40 | fail | Board 7. Game over. (YT own post) | 242 | 118 | 2.4 s | 75% | not listed |
 | 12-19 12:20 | combo | 90 combo. No mistakes. | 205 | 135 | 2.7 s | 72% | not listed |
 | 12-19 21:40 | reveal-long 21 s | wait for 0 pixels left (YT 30 s own post) | 273 | 141 | 3.2 s | 70% | not listed |
 | 12-20 12:20 | reveal-short 11 s | watch it hit 0 (YT 22 s own post) | 271 | 155 | 3.2 s | 76% | not listed |
-| 12-20 21:40 | plink-reveal 24 s (scream open) | can plink reach 0 before the rows win? (YT 31 s) | 40 (12 h) | 126 (12 h) | 3.1 s | 81% | not listed |
-Threads views: null in Metricool for all posts. Bluesky + Pinterest: Metricool returns no rows on 12-21 (earlier: Bluesky 2-4 likes per post, Pinterest 0 impressions on all pins). Plink likeability (Plink comments + shares + saves + follows per 1,000 views): 0 on the first Plink clip (166 views). IG likes/saves/shares: 0 on every reel (IG "1 comment" = our own link comment). TikTok shares: 1 in 15 posts. YouTube: Metricool lists nothing after 12-18 12:20; all listed shorts 0.
+| 12-20 21:40 | plink-reveal 24 s (scream open) | can plink reach 0 before the rows win? (YT 31 s) | 254 | 127 | 3.2 s | 81% | not listed |
+| 12-21 12:20 | plink-fail 13 s (scream open) | plink was SO sure about board 9 (YT 26 s) | 128 | 135 | 1.9 s | 88% | not listed |
+| 12-21 21:40 | plink-smug-fail 22 s (calm boast open) | plink said it was easy (YT 30 s 17:40) | 41 (12 h) | 158 (12 h) | 3.6 s | **66%** | not listed |
+12-22: YouTube own posts 12-18 21:40..12-21 17:40 are all PUBLISHED (Metricool planner shows public URLs, e.g. youtube.com/shorts/x5jNl2L8OHQ) but Metricool analytics lists no YT video after 12-19 12:20, so their views are unreadable from here. Plink likeability 12-22: 0 per 1,000 views on all 3 Plink clips (TT likes 7/1/1, 0 shares, 0 comments, 0 saves; IG 0). Threads views: null in Metricool for all posts. Bluesky + Pinterest: Metricool returns no rows on 12-21 (earlier: Bluesky 2-4 likes per post, Pinterest 0 impressions on all pins). Plink likeability (Plink comments + shares + saves + follows per 1,000 views): 0 on the first Plink clip (166 views). IG likes/saves/shares: 0 on every reel (IG "1 comment" = our own link comment). TikTok shares: 1 in 15 posts. YouTube: Metricool lists nothing after 12-18 12:20; all listed shorts 0.
