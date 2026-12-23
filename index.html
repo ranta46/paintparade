@@ -437,7 +437,11 @@ function draw(){const W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*
  if(tut){const msg=tut.step===0?'Tap a blob to send it':tut.step===1?'It pops pixels of its own colour':'Leftover ammo waits in a slot. Don\'t fill them all!';
   if(tut.step===1&&tut.t>6)tut={step:3,t:0};if(tut.step===2&&tut.t>6)tut={step:3,t:0};
   if(tut.step<3){ctx.fillStyle='rgba(44,24,50,.9)';ctx.beginPath();ctx.roundRect(20,490,320,26,13);ctx.fill();ctx.fillStyle='#fff';ctx.font='600 13px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(msg,180,508);
-   if(tut.step===0){const r=colRect(0),bob=Math.sin(now/180)*5;ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.moveTo(r.x+r.w/2,r.y-4+bob);ctx.lineTo(r.x+r.w/2-9,r.y-16+bob);ctx.lineTo(r.x+r.w/2+9,r.y-16+bob);ctx.fill()}}}
+   if(tut.step===0){const r=colRect(0),bob=Math.sin(now/180)*7,cx=r.x+r.w/2,cy=r.y+30,pr=26+6*Math.abs(Math.sin(now/260));
+    // 12-23 funnel: 7 new players, 0 cleared board 1 -> the tiny arrow was easy to miss on a phone. Big pulsing ring + arrow + "TAP!" on the first blob.
+    ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,pr,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.moveTo(cx,r.y-6+bob);ctx.lineTo(cx-16,r.y-28+bob);ctx.lineTo(cx+16,r.y-28+bob);ctx.fill();
+    ctx.font='700 20px Inter,sans-serif';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#2c1832';ctx.strokeText('TAP!',cx,r.y-34+bob);ctx.fillText('TAP!',cx,r.y-34+bob)}}}
  plinkDraw(92,34,15);
  if(flash>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(255,255,255,${(rm?.15:.7)*flash})`;ctx.fillRect(0,0,W,H);flash-=.04}}
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}

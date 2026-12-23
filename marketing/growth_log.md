@@ -1,6 +1,21 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-23 (run 10:10 JST)
+| Metric | Actual | 2-week target (12-26) |
+|---|---|---|
+| Players total | **7** (works.pp 12-22; +2, src-sv +1) | 1,000 |
+| DAU | ~2 (day +2) | 100 |
+| D1 return | 1 of 7 | 30% |
+| Shares per run | 0 | 3% |
+Funnel (cumulative): new 7 -> instant 7 -> run-normal 8 -> board-1 **0** -> end 0. tap1 was never collected (key missing in TremenVR tools/vr_collect.py) -> added. Game fix: big pulsing ring + arrow + "TAP!" on the first blob (old cue was a 9 px arrow). Emulated iPhone new player still clears board 1.
+Social, posts 12-16..12-22 (7 days): TikTok **2,440** views (yesterday 2,714), IG reels **1,830** (1,771), YouTube unreadable (nothing listed after 12-19 12:20).
+7-day median per post: TT 199, IG 135.5. No post beat 2x. Drop rule: smug-fail (TT 54 / IG 158) and smug-clear (53 / 153) fail TT but not IG -> not formally dropped; pure calm opens paused on judgement.
+Plink likeability: 0 per 1,000 views (5 Plink clips).
+Changes shipped: (1) NEW format FLASH (payoff 1.5 s + deadpan line -> "10 SECONDS EARLIER" -> calm boast -> run). (2) FUNNEL: 2.6 s end card "PAINT PARADE / search: paint parade game" + Plink "Search Paint Parade!", captions add 'or search "paint parade game"'. (3) Game: bigger first-tap cue; portal rebuilt (new CrazyGames upload available). (4) tap1 added to the collector.
+Posts: 23 21:40 flash-fail 28.6 s (TT/IG/TH/BS); 24 12:20 flash-reveal 14.6 s; 24 17:40 YT short 33.6 s (own post, ENTERTAINMENT); pin 24 18:00 flash-fail. (23 12:20 stare-reveal, 23 17:40 YT normal video step 4, pin 23 18:00 booked yesterday.)
+Next: 12-24 judge stare-fail at 36 h + stare-reveal; 12-25 judge flash-fail TT vs 54 (calm) / 255 (loud); YT step 4 result by 12-25.
+
 ## 2026-12-22 (run 10:10 JST)
 | Metric | Actual | 2-week target (12-26) |
 |---|---|---|

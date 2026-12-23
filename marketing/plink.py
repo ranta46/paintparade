@@ -118,7 +118,14 @@ LINES = {"open_reveal": ["YES! POP IT!", "ZERO! YES!", "WOOO! Pop it!"],
          "end_smug-fail": ["...one more parade."], "end_smug-reveal": ["Told you."],
          # 12-22 STARE format (ppl.studio Dec 2026 "silent face caption", 74.5M top post): Plink silent + deadpan, caption across the middle,
          # one small reaction (sideways glance) at the last pixels, ONE quiet line at the payoff
-         "last_stare": ["...come on.", "...hm."], "open_stare-fail": [""], "open_stare-reveal": [""], "end_stare-fail": ["...one more parade."], "end_stare-reveal": ["...pop it."]}
+         "last_stare": ["...come on.", "...hm."], "open_stare-fail": [""], "open_stare-reveal": [""], "end_stare-fail": ["...one more parade."], "end_stare-reveal": ["...pop it."],
+         # 12-23 FLASH format (Volume Dec 21 2026 "flash the payoff, then here's how we got here", 9 accounts ~15x): 1.5 s of the payoff with a quiet
+         # deadpan line, "10 SECONDS EARLIER" card, then calm boast and the run (no scream at 0 s: scream opens dropped until 01-05)
+         "open_flash-fail": ["...how did this happen?"], "open_flash-reveal": ["...so clean."],
+         "boast_flash-fail": ["Relax. I never lose.", "This board is easy."], "boast_flash-reveal": ["Easy. Watch me.", "Watch a pro."],
+         # 12-23 FUNNEL end card (RUNBOOK FUNNEL FIRST: people search instead of typing URLs; Volume "hold the game name to the end" ~22x)
+         "endcard": ["Search Paint Parade!"]}
+ENDCARD = float(os.environ.get("ENDCARD", "2.6"))
 
 def main():
     rec, out, mode, target, hook, first, nb = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5], int(sys.argv[6]), int(sys.argv[7])
@@ -134,8 +141,9 @@ def main():
     else: assert segs[-1]["end"] == "lose", "fail needs the last board lost"
     tail = [1.0] * len(segs)
     if base == "fail": tail[-1] = 2.2
-    smug = mode.startswith("smug") or stare
-    cold = 0.0 if smug else 1.6                               # long enough for Plink's opening shout
+    flash = mode.startswith("flash")
+    smug = mode.startswith("smug") or stare or flash
+    cold = 1.5 if flash else 0.0 if smug else 1.6                               # long enough for Plink's opening shout
     raw = sum(s["b"] - s["a"] for s in segs)
     speed = max(1.0, raw / max(1, target - cold - sum(tail)))
     parts, ot = [], 0.0
@@ -144,11 +152,11 @@ def main():
     for s, tl in zip(segs, tail):
         parts.append((ot, s["a"], s["b"], speed, s["d"])); ot += (s["b"] - s["a"]) / speed
         parts.append((ot, s["b"], s["b"] + tl, 1.0, "tail")); ot += tl
-    dur = ot
+    game_dur = ot; dur = ot + ENDCARD
     def src_t(t):
         for o, a, b, sp, _ in parts:
             if t < o + (b - a) / sp + 1e-6: return a + (t - o) * sp
-        return parts[-1][2]
+        return parts[-1][2] - .01
     def out_t(st, part):
         o, a, b, sp, _ = part; return o + (st - a) / sp
     # ---- remap game events
@@ -158,13 +166,14 @@ def main():
         for e in ev:
             if a <= e["t"] < b and e["k"] != "left": mev.append({**e, "t": out_t(e["t"], p), "part": p[4]})
     # ---- Plink's cues (out time, text, mood)
-    cues = [(0.05, random.choice(LINES["open_" + mode]), "smile" if smug else "shock" if mode == "fail" else "hype")]
+    cues = [(0.05, random.choice(LINES["open_" + mode]), "flat" if flash else "smile" if smug else "shock" if mode == "fail" else "hype")]
+    if flash: cues.append((cold + .15, random.choice(LINES["boast_" + mode]), "smile"))
     said = set(); first_board = not smug
     for p in parts[(0 if smug else 1):]:
         o, a, b, sp, tag = p
         if tag in ("tail", "cold"): continue
         d = tag
-        if smug and o < .5: first_board = False; continue
+        if smug and o < cold + .5: first_board = False; continue
         cues.append((o + .1, random.choice(LINES["board"]).format(d=d) if first_board else random.choice(LINES["next"]), "hype")); first_board = False
         for e in mev:
             if e["part"] != d: continue
@@ -190,9 +199,10 @@ def main():
                 if 0 < lf <= 5: cues.append((out_t(st, p), random.choice(LINES["last_stare"]) if p is parts[-2] else "", "glance")); break
         cues.append((fin["t"] + (.9 if base == "fail" else .35), LINES["end_stare-" + base][0], "flat"))
         cues = [c_ for c_ in cues if c_[0] > 3.2 or c_[1] == ""]
+    if ENDCARD: cues.append((game_dur + .15, LINES["endcard"][0], "hype"))
     cues.sort()
     cache = os.path.join(HERE, ".voice_cache"); kept, busy = [], -1
-    prio = lambda txt: txt.startswith("...") or any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
+    prio = lambda txt: txt in LINES["endcard"] or txt.startswith("...") or any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
     for t, txt, mood in cues:
         if not txt: kept.append((t, txt, mood, np.zeros(1, np.float32), 1.2)); continue     # silent reaction (glance only)
         x = say_wav(txt, cache); ln = len(x) / SR
@@ -215,6 +225,7 @@ def main():
     # ---- top band (hook + counter) and Plink overlay, streamed as one RGBA layer
     f_hook = ImageFont.truetype(FONT, 60); f_num = ImageFont.truetype(FONT, 72); f_small = ImageFont.truetype(FONT, 34)
     f_bub = ImageFont.truetype(FONT, 66); f_tag = ImageFont.truetype(FONT, 34)
+    f_end = ImageFont.truetype(FONT, 132); f_mid = ImageFont.truetype(FONT, 96); f_small2 = ImageFont.truetype(FONT, 50)
     dd = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     while dd.textlength(hook, font=f_hook) > W * .92: f_hook = ImageFont.truetype(FONT, f_hook.size - 4)
     R = 132 if stare else 104; SPR = {m: sprite(R, m) for m in ("hype", "shock", "smile", "flat", "glance")}
@@ -274,7 +285,7 @@ def main():
                 d.text(((W - d.textlength(l_, font=f_cap)) / 2, y0 + k_ * 112), l_, font=f_cap, fill=(255, 255, 255, a_), stroke_width=9, stroke_fill=(20, 10, 26, a_))
         if cur and cur[1]:
             bt = cur[1]; fb = f_bub
-            while d.textlength(bt, font=fb) > 640: fb = ImageFont.truetype(FONT, fb.size - 4)
+            while d.textlength(bt, font=fb) > (800 if bt in LINES["endcard"] else 640): fb = ImageFont.truetype(FONT, fb.size - 4)
             tw = d.textlength(bt, font=fb); bw, bh = tw + 70, fb.size + 50
             bx, by = int(R * 1.6), FEET - int(R * 2.3) - bh
             pop = min(1, (t - cur[0]) / .12)
@@ -283,12 +294,28 @@ def main():
                 d.polygon([(bx + 40, by + bh - 3), (bx + 110, by + bh - 3), (bx - 30, by + bh + 70)], fill=(255, 255, 255, 245))
                 d.line([(bx + 110, by + bh), (bx - 30, by + bh + 70), (bx + 40, by + bh)], fill=(20, 10, 26, 255), width=6)
                 d.text((bx + 35, by + 18), bt, font=fb, fill=(255, 60, 90) if cur[2] == "shock" else (40, 20, 50))
+        if flash and cold <= t < cold + 1.3:      # "10 SECONDS EARLIER" card
+            el = "10 SECONDS EARLIER"; a_ = int(255 * min(1, (cold + 1.3 - t) / .2))
+            d.rectangle((0, int(H * .36), W, int(H * .36) + 150), fill=(20, 10, 26, int(a_ * .8)))
+            d.text(((W - d.textlength(el, font=f_cap)) / 2, int(H * .36) + 18), el, font=f_cap, fill=(255, 210, 63, a_))
+        if t >= game_dur:                         # funnel end card: game name + what to search, Plink inviting
+            a_ = int(255 * min(1, (t - game_dur) / .2))
+            d.rectangle((0, TOP, W, H), fill=BG + (a_,))
+            for txt_, fnt, y_, colr in (("PAINT PARADE", f_end, int(H * .27), (255, 210, 63)), ("free browser game · no ads", f_small2, int(H * .27) + 150, (255, 255, 255)),
+                                        ("search:", f_small2, int(H * .40), (200, 190, 220)), ('"paint parade game"', f_mid, int(H * .40) + 66, (255, 255, 255)),
+                                        ("ranta46.github.io/paintparade", f_small2, int(H * .40) + 190, (255, 210, 63))):
+                d.text(((W - d.textlength(txt_, font=fnt)) / 2, y_), txt_, font=fnt, fill=colr + (a_,), stroke_width=6, stroke_fill=(20, 10, 26, a_))
+            im.alpha_composite(spr, (px, py))
+            d.text((int(R * .55), FEET + int(R * .1)), "PLINK", font=f_tag, fill=(255, 210, 63), stroke_width=4, stroke_fill=(20, 10, 26))
+            if cur and cur[1]:
+                d.rounded_rectangle((bx, by, bx + bw, by + bh), 34, fill=(255, 255, 255, 245), outline=(20, 10, 26, 255), width=6)
+                d.text((bx + 35, by + 18), bt, font=fb, fill=(40, 20, 50))
         pr.stdin.write(im.tobytes())
     pr.stdin.close(); pr.wait()
     fit = f"fps=30,scale={GW}:{GH}:flags=lanczos,pad={W}:{H}:{GX}:{TOP}:color=0x2c1d36,setsar=1"
     n = len(parts); flt = f"[0:v]split={n}" + "".join(f"[s{i}]" for i in range(n)) + ";"
     for i, (o, a, b, sp_, _) in enumerate(parts): flt += f"[s{i}]trim={a:.3f}:{b:.3f},setpts=(PTS-STARTPTS)/{sp_:.4f},{fit}[p{i}];"
-    flt += "".join(f"[p{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0[g];[g][1:v]overlay=0:0,format=yuv420p[v]"
+    flt += "".join(f"[p{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0,tpad=stop_mode=clone:stop_duration={ENDCARD + .5:.2f}[g];[g][1:v]overlay=0:0,format=yuv420p[v]"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(rec, "session.webm"), "-i", lay, "-i", aw, "-filter_complex", flt,
                     "-map", "[v]", "-map", "2:a", "-t", f"{dur:.2f}", "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-c:a", "aac", "-b:a", "192k",
                     "-movflags", "+faststart", out], check=True)
