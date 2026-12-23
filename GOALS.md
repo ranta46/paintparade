@@ -1,13 +1,15 @@
 # Paint Parade: goals (set 2026-12-12)
 
-Purpose: the money engine that funds the owner's VR attraction business. The aim is very large revenue.
-Every decision on this game is judged by one question: does it move us toward the numbers below?
+Purpose (CHANGED 2026-12-23 by the owner): the old "money only" rule is CANCELLED. Paint Parade is now a character IP business:
+Plink! Paint Parade exists to grow Plink into an IP people love AND pay for (game + story + shorts + books/goods later).
+Revenue still matters and still helps fund the VR business, but it comes from people loving the character, not from any game that happens to earn.
+Every decision is judged by the 3 pillars: numbers (players, followers, views), monthly revenue, likeability of Plink.
 
-## Owner's standing rule (2026-12-12)
-**Money earned is the only thing that matters for this business, not the game genre.** The current game (paint blobs shooting
-pixels) is just a starting point. Change anything based on data, even into a completely different kind of game, and when better
-tech lets us make a higher-quality game, switch without asking. A year from now none of today's prototype needs to remain.
-(Legal limits still apply: no cash-out, odds shown for paid random items, no "complete gacha". Monetization starts only when the owner says.)
+## Owner's standing rule (2026-12-12, revised 2026-12-23)
+Change anything based on data (mechanics, format, even Plink's look/personality: max 1 Plink change per week, logged, then consistent),
+but always as Plink's game: switching to an unrelated game just because it might earn more is no longer allowed.
+(Legal limits still apply: no cash-out, odds shown for paid random items, no "complete gacha"; we use deterministic shards anyway.
+Real ads/payments start only when the owner says and has the accounts.)
 
 ## Final goal
 - **Revenue: ¥1,000,000,000 per year (about ¥83M per month).**
