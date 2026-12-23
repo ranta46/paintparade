@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Paint Parade</title>
+<title>Plink! Paint Parade</title>
 <style>@font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format('woff2')}@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2')}@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2')}</style>
-<meta name="description" content="Tap paint blobs, send them around the belt, pop every pixel. Endless boards, 30 powers, daily challenge. Free, no ads.">
+<meta name="description" content="Help Plink bring colour back to Hue Town! Pop paint blobs, repaint the town, meet 30 parade members. Free, no ads.">
 <meta name="theme-color" content="#3a2340">
-<meta property="og:title" content="Paint Parade">
+<meta property="og:title" content="Plink! Paint Parade">
 <meta property="og:description" content="Tap. Pop. Combo. Can you beat my score?">
 <meta property="og:image" content="https://ranta46.github.io/paintparade/og.png">
 <meta property="og:type" content="website">
@@ -63,6 +63,17 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipula
 .chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:320px}
 .chips span{background:rgba(255,255,255,.14);border-radius:10px;padding:2px 8px;font-size:12px}
 .big{font:700 44px/1 Fredoka,sans-serif;color:var(--gold)}
+.logo.sm{font-size:30px;margin:0}
+#bs{width:min(340px,100%);height:auto;aspect-ratio:8/5;border-radius:18px;flex:none;cursor:pointer;touch-action:manipulation}
+.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(330px,100%)}
+.spot{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:14px;padding:6px 4px;color:#fff;cursor:pointer;display:grid;justify-items:center;gap:2px;font:600 12px/1.2 Fredoka,sans-serif}
+.spot canvas{width:100%;max-width:84px;height:auto;aspect-ratio:1;border-radius:8px}.spot small{font:500 11px Inter,sans-serif;opacity:.85}
+.spot.lock{opacity:.5;cursor:default}.spot:not(.lock):active{transform:scale(.97)}
+.say{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border-radius:16px;padding:6px 12px 6px 4px;width:min(320px,100%);text-align:left;font:600 15px/1.3 Fredoka,sans-serif;flex:none}
+.say canvas{width:56px;height:56px;flex:none}
+.mem{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:min(340px,100%)}
+.mem button{background:rgba(255,255,255,.08);border:2px solid transparent;border-radius:12px;padding:2px;color:#fff;cursor:pointer;display:grid;justify-items:center}
+.mem button.on{border-color:var(--gold)}.mem canvas{width:100%;height:auto;aspect-ratio:1}.mem small{font:600 10px Fredoka,sans-serif;white-space:nowrap;overflow:hidden;max-width:100%}
 .stk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:min(320px,100%)}
 .stk div{position:relative}
 .stk canvas,.card canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:8px;background:#4a4560}
@@ -83,14 +94,14 @@ textarea{width:min(300px,100%);height:84px;border-radius:12px;border:0;padding:1
 </head>
 <body>
 <div class="wrap">
- <h1>Paint Parade</h1>
+ <h1>Plink! Paint Parade</h1>
  <p class="note">Tap a blob to send it around the belt. It pops its own colour. Don't fill every slot.</p>
  <div class="phone" id="phone"><canvas id="cv" aria-label="Paint Parade game board"></canvas><div class="ov" id="ov" hidden></div></div>
 </div>
 
 <script>
 {
-const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d'),ov=$('ov');
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d'),ov=$('ov'),CTX=ctx;
 try{document.fonts&&[500,600,700].forEach(w=>document.fonts.load(w+' 20px Fredoka'))}catch(e){}
 const COL={r:'#ff4d5e',o:'#ff9f1c',y:'#ffd23f',g:'#3ecf6e',b:'#3a86ff',p:'#ff7ac6',v:'#9b6bff',w:'#f6f1e7',n:'#b8743a',x:'#ffffff'};
 const SYM={r:'●',o:'▲',y:'■',g:'◆',b:'✚',p:'♥',v:'★',w:'○',n:'▼',x:'✦'};
@@ -162,17 +173,17 @@ function genBoard(d,R){const k=Math.min(6,2+Math.floor(d/1.6)),pal=['r','o','y',
  return [pickR(R,ADJ)+' '+pickR(R,NOUN),rows]}
 // 12-19 funnel: 3 of 3 new players started a run but none cleared board 1 (~90 px, 12-17 s even for the bot). First-ever board is now a tiny heart that clears in ~4 taps (~6 s).
 const FIRST=['Heart',['............','............','............','...rr..rr...','..rpprrrrr..','..rpprrrrr..','...rrrrrr...','....rrrr....','.....rr.....','............','............','............']];
-function makeBoard(d){const R=rnd(RUN.seed*31+d*977),[name,rows]=(d===1&&!S.tut)?FIRST:d<=3?PICS[d-1]:genBoard(d,R);
+function makeBoard(d){const R=rnd(RUN.seed*31+d*977),SB=RUN.mode==='story'?CH1[RUN.story]:null,[name,rows]=SB?[SB[0],SB[4]]:(d===1&&!S.tut)?FIRST:d<=3?PICS[d-1]:genBoard(d,R);
  const grid=rows.map(r=>r.padEnd(N,'.').slice(0,N).split('').map(c=>c==='.'?null:c)),cnt={};grid.flat().forEach(c=>c&&(cnt[c]=(cnt[c]||0)+1));
  const big=Math.min(45,8+d*4),sh=[];
  for(const[c,k]of Object.entries(cnt)){let lf=k;while(lf>0){const a=Math.min(lf,Math.max(5,Math.round((.4+R()*.6)*big/5)*5));sh.push({c,ammo:a});lf-=a}}
  for(let i=sh.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]]}
  const K=d<=2?2:d<=4?3:4,cols=Array.from({length:K},()=>[]);sh.forEach((s,i)=>cols[i%K].push(s));
- let tier=pickTier(R);if(U('tier')){const t2=pickTier(R);if(t2[2]>tier[2])tier=t2}
+ let tier=pickTier(R);if(SB)tier=TIERS[0];else if(U('tier')){const t2=pickTier(R);if(t2[2]>tier[2])tier=t2}
  const cells=[];grid.forEach((row,a)=>row.forEach((v,b)=>v&&cells.push(a*N+b)));const gold=new Set(cells.sort(()=>R()-.5).slice(0,2*U('golden')));
  for(let k=0;k<U('rainbow');k++)cols[k%K].unshift({c:'x',ammo:12+8*U('painter')});
  const pal=Object.keys(cnt);
- return{d,name,grid,cols,belt:[],slots:Array(slotsN()).fill(null),done:false,t:0,tier,gold,shieldUsed:false,pal,creep:creepEvery(d),creepR:R}}
+ return{d,name,grid,cols,belt:[],slots:Array(slotsN()).fill(null),done:false,t:0,tier,gold,shieldUsed:false,pal,creep:SB?1e9:creepEvery(d),creepR:R,story:!!SB,orig:SB?grid.map(r=>r.slice()):null}}
 // premortem fix: pressure. From board 2 a new row of pixels pushes in from the top every few seconds; if it would push pixels off the bottom, the run ends.
 const creepEvery=d=>d<2?1e9:Math.max(6,17-d*1.3);
 
@@ -242,17 +253,17 @@ function startRun(mode='normal',seed,target){audio();RUN={mode,seed:seed??Math.f
  if(!S.tut)tut={step:0,t:0};startBoard()}
 function startBoard(){ev('board',RUN.depth);L=makeBoard(RUN.depth);parts=[];shots=[];pops=[];floats=[];combo=0;paused=false;ov.hidden=true;
  banner=[`BOARD ${RUN.depth} · ${L.tier[0]} x${L.tier[2]}`,L.tier[1],1.4];if(L.tier[2]>=3){if(!RM()){flash=.8;shake=8}[392,523,784].forEach((f,i)=>tone(f,.2,.07,'triangle',i*.12))}else tone(440+RUN.depth*20,.15,.05,'triangle')}
-function win(){L.done=true;ev('clear',RUN.depth);if(RUN.depth<=10||RUN.depth%5===0)track('board-'+RUN.depth);const bonus=Math.round(500*RUN.mult*RUN.depth);RUN.score+=bonus;if(U('interest'))RUN.score+=Math.round(RUN.score*.05*U('interest'));
+function win(){L.done=true;ev('clear',RUN.depth);if(RUN.mode==='story')return storyWin();if(RUN.depth<=10||RUN.depth%5===0)track('board-'+RUN.depth);const bonus=Math.round(500*RUN.mult*RUN.depth);RUN.score+=bonus;if(U('interest'))RUN.score+=Math.round(RUN.score*.05*U('interest'));
  RUN.depth++;RUN.mult=(RUN.mult+.5+U('greed'))*(1+.1*U('compound'));multPulse=1;shake=14;flash=1;buzz([20,40,20]);
  for(let k=0;k<70;k++)parts.push({x:180,y:250,vx:(Math.random()-.5)*600,vy:-Math.random()*600,c:Math.random()<.5?'#ffd23f':'#fff',t:-Math.random()*.3});[523,659,784,1047].forEach((f,i)=>tone(f,.28,.08,'triangle',i*.1));
  S.prog=(S.prog||0)+1;let earned=false;if(S.prog>=3){S.prog=0;S.packs++;earned=true}S.coins+=5*RUN.depth;if(!S.tut){S.tut=1;tut=null}save();
  setTimeout(()=>showOffer(offer(),earned,bonus),750)}
 function showOffer(keys,earned,bonus){const leg=keys.some(k=>UPS[k][2]===3);ev('offer',keys.join(','));if(leg)ev('legendary',keys.join(','));if(leg){if(!RM()){flash=.7;shake=8}[659,880,1175].forEach((f,i)=>tone(f,.2,.07,'triangle',i*.1))}
  const cost=50*(RUN.rerolls+1);
- show(`<h2>${leg?'Legendary!':'Board clear!'}</h2><p>${bonus?'+'+bonus.toLocaleString()+' · ':''}score <b style="color:var(--gold)">${RUN.score.toLocaleString()}</b> · mult x${RUN.mult.toFixed(2)}</p>${earned?'<p><b style="color:var(--gold)">Sticker pack earned!</b></p>':''}<p>Pick one power</p>
- ${keys.map(k=>`<button class="up" style="border-color:${RCOL[UPS[k][2]]};box-shadow:0 0 14px ${RCOL[UPS[k][2]]}" data-a="up" data-k="${k}">${UPS[k][0]}${U(k)?' Lv'+(U(k)+1):''}<em style="color:${RCOL[UPS[k][2]]}">${RNAME[UPS[k][2]]}</em><small>${UPS[k][1]}</small>${syn(k)?'<small>'+syn(k)+'</small>':''}</button>`).join('')}
+ show(`<h2>${leg?'Legendary!':'Board clear!'}</h2><p>${bonus?'+'+bonus.toLocaleString()+' · ':''}score <b style="color:var(--gold)">${RUN.score.toLocaleString()}</b> · mult x${RUN.mult.toFixed(2)}</p>${earned?'<p><b style="color:var(--gold)">Sticker pack earned!</b></p>':''}<p>Pick a parade member</p>
+ ${keys.map(k=>`<button class="up" style="border-color:${RCOL[UPS[k][2]]};box-shadow:0 0 14px ${RCOL[UPS[k][2]]}" data-a="up" data-k="${k}">${MEM[k][0]} · ${UPS[k][0]}${U(k)?' Lv'+(U(k)+1):''}${S.mem[k]?'':' <em style="color:#3ecf6e">NEW</em>'}<em style="color:${RCOL[UPS[k][2]]}">${RNAME[UPS[k][2]]}</em><small>${UPS[k][1]}</small>${syn(k)?'<small>'+syn(k)+'</small>':''}</button>`).join('')}
  ${(S.coins<cost&&!RUN.rrShort&&(RUN.rrShort=1,track('reroll-short')),'')}<button class="btn g" data-a="reroll" ${S.coins<cost?'disabled':''}>Reroll · ${cost} coins (you have ${S.coins})</button>`)}
-function lose(){L.done=true;ev('lose',left());if(!RUN.counted)track('end');tone(150,.4,.1,'sawtooth');shake=10;buzz([60,40,60]);
+function lose(){L.done=true;ev('lose',left());if(RUN.mode==='story')return storyLose();if(!RUN.counted)track('end');tone(150,.4,.1,'sawtooth');shake=10;buzz([60,40,60]);
  RUN.isNew=RUN.score>S.best;if(!RUN.counted){RUN.counted=1;S.runs++;for(const k in RUN.up)S.ups[k]=(S.ups[k]||0)+1}S.pops+=RUN.pops-(RUN.popsRec||0);RUN.popsRec=RUN.pops;
  S.bestCombo=Math.max(S.bestCombo,RUN.bestCombo);S.bestBoard=Math.max(S.bestBoard,RUN.depth);if(RUN.isNew)S.best=RUN.score;
  if(RUN.mode==='daily'){const d=todayStr();S.daily[d]=Math.max(S.daily[d]||0,RUN.score)}save();showEnd()}
@@ -314,17 +325,22 @@ function openPack(){audio();if(S.packs<=0)return home();S.packs--;const g=S.gold
 function album(){const have=Object.keys(S.stk).length;show(`<h2>Album</h2><p>${have}/${NST} stickers · finish a set for 1,000 coins</p>${SETS.map((st,si)=>`<p style="align-self:center;width:min(320px,100%);text-align:left"><b>${st[0]}</b> ${[0,1,2,3,4,5].filter(k=>S.stk[si*6+k]).length}/6</p><div class="stk">${[0,1,2,3,4,5].map(k=>{const i=si*6+k;return `<div title="${S.stk[i]?stName(i):'?'}"><canvas width="50" height="50" data-st="${i}" style="${S.stk[i]?'':'filter:brightness(0);opacity:.35'}"></canvas>${S.stk[i]>1?`<em>x${S.stk[i]}</em>`:''}</div>`}).join('')}</div>`).join('')}<button class="btn" data-a="home">Back</button>`,()=>ov.querySelectorAll('[data-st]').forEach(c=>drawSt(c,+c.dataset.st)))}
 const fmt=ms=>{const t=Math.max(0,Math.floor(ms/1000));return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(v=>String(v).padStart(2,'0')).join(':')};
 setInterval(()=>{const el=$('freeT');if(el)el.textContent=Date.now()>=S.nextFree?'ready!':'in '+fmt(S.nextFree-Date.now())},1000);
-function home(){RUN=null;L=null;paused=false;if(checkDaily())return;const nfree=Date.now()>=S.nextFree,have=Object.keys(S.stk).length,db=S.daily[todayStr()]||0;
- show(`<div class="logo">${[...'Paint Parade'].map(c=>`<span>${c===' '?'&nbsp;':c}</span>`).join('')}</div><p>Best ${S.best.toLocaleString()}</p>
- <button class="btn" data-a="play">Play</button>
- <button class="btn b" data-a="daily">Daily challenge<small>${db?'Today\'s best '+db.toLocaleString():'Same boards for everyone today'}</small></button>
+function home(){RUN=null;L=null;paused=false;if(checkDaily())return;track('home-open');const nfree=Date.now()>=S.nextFree,have=Object.keys(S.stk).length,db=S.daily[todayStr()]||0;
+ show(`<div class="logo sm">${[...'Plink! Paint Parade'].map(c=>`<span>${c===' '?'&nbsp;':c}</span>`).join('')}</div>
+ <canvas id="bs" width="640" height="400" aria-label="Plink's Bandstand. Tap Plink."></canvas>
+ <button class="btn" data-a="story">${S.ch1>=6?'Story · Chapter 1 done!':'Story · Chapter 1'}<small>${S.ch1>=6?'Chapter 2 coming soon · replay boards':'Hue Town · '+S.ch1+'/6 painted'}</small></button>
+ <button class="btn b" data-a="play">Parade Practice<small>Endless boards · best ${S.best.toLocaleString()}</small></button>
+ <div class="duo"><button class="btn y" data-a="members">Members ${memN()}/30</button><button class="btn y" data-a="shop">Shop</button></div>
+ <button class="btn g" data-a="daily">Daily challenge<small>${db?'Today\'s best '+db.toLocaleString():'Same boards for everyone today'}</small></button>
  <div class="hub">
   <div class="row"><b>Day ${S.dstreak} streak</b> · ${S.freezes} freeze${S.freezes===1?'':'s'}${cal()}</div>
   <div class="row">Free pack <b id="freeT">${nfree?'ready!':'in '+fmt(S.nextFree-Date.now())}</b>${nfree?'<button class="btn y" style="min-height:40px;margin-top:6px;width:100%;padding:6px" data-a="free">Claim free pack</button>':''}</div>
-  <div class="row">Next pack: clear ${3-S.prog} more board${3-S.prog===1?'':'s'}<div class="bar"><i style="width:${S.prog/3*100}%"></i></div></div></div>
+  <div class="row">Next pack: clear ${3-S.prog} more practice board${3-S.prog===1?'':'s'}<div class="bar"><i style="width:${S.prog/3*100}%"></i></div></div></div>
  ${S.packs>0?`<button class="btn y" data-a="pack">Open pack (${S.packs})</button>`:''}
  <div class="duo"><button class="btn g" data-a="album">Album ${have}/${NST}</button><button class="btn g" data-a="stats">Stats</button><button class="btn g" data-a="freeze" ${S.coins<300?'disabled':''}>Freeze · 300c</button><button class="btn g" data-a="settings">Settings</button></div>
- <p style="font-size:13px">${S.coins.toLocaleString()} coins</p>`)}
+ <p style="font-size:13px">${S.coins.toLocaleString()} coins</p>`,()=>{const c=$('bs');if(!PLH.t)Object.assign(PLH,{say:S.ch1?pick(HOMEL):'Hi! Help me paint Hue Town!',t:2.5,hop:1});
+  c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;if(Math.abs(px-.5)<.16&&py>.25&&py<.8){audio();Object.assign(PLH,{say:pick(HOMEL),t:2,hop:1});tone(880,.08,.05,'triangle');tone(1320,.1,.04,'triangle',.08)}});
+  const f=()=>{if(c.isConnected){bandstand(c);requestAnimationFrame(f)}};f()})}
 function stats(){const fav=Object.entries(S.ups).sort((a,b)=>b[1]-a[1])[0];
  show(`<h2>Stats</h2><table class="stats"><tr><td>Best score</td><td>${S.best.toLocaleString()}</td></tr><tr><td>Runs</td><td>${S.runs}</td></tr><tr><td>Furthest board</td><td>${S.bestBoard}</td></tr><tr><td>Best combo</td><td>${S.bestCombo}</td></tr><tr><td>Pixels popped</td><td>${S.pops.toLocaleString()}</td></tr><tr><td>Stickers</td><td>${Object.keys(S.stk).length}/${NST}</td></tr><tr><td>Daily streak</td><td>${S.dstreak} day${S.dstreak===1?'':'s'}</td></tr><tr><td>Favourite power</td><td>${fav?UPS[fav[0]][0]:'-'}</td></tr></table><button class="btn" data-a="home">Back</button>`)}
 const TG=[['snd','Sound'],['mus','Music'],['vib','Vibration'],['cb','Colour-blind marks'],['rm','Reduce motion']];
@@ -333,17 +349,145 @@ function settings(from){show(`<h2>Settings</h2>${TG.map(([k,n])=>`<button class=
 function howto(){show(`<h2>How to play</h2><div class="hub"><div class="row">Tap a blob at the bottom. It rides the belt around the picture and pops pixels of <b>its own colour</b> that face it.</div><div class="row">The number is its ammo. A blob that still has ammo after one lap waits in a <b>slot</b>. Tap it to send it again.</div><div class="row">If a blob comes back and every slot is full, the run ends. Pick the order wisely.</div><div class="row">Clear a board, pick a <b>power</b>, and push your score as far as you can.</div></div><button class="btn" data-a="${RUN?'pause':'home'}">Got it</button>`)}
 function pause(){if(!RUN||!L||L.done)return;paused=true;show(`<h2>Paused</h2><p>Board ${RUN.depth} · ${RUN.score.toLocaleString()}</p><button class="btn" data-a="resume">Resume</button><button class="btn g" data-a="psettings">Settings</button><button class="btn g" data-a="quit">End run</button>`)}
 
+/* ---------- Plink story (M1): Hue Town, parade members, Bandstand home, fake-door shop ---------- */
+// Canon: ip/PLINK.md + ip/PLINK_GAME_DESIGN.md. The Grey drained Hue Town; Plink marches to bring colour back.
+// Parade members = the 30 powers. acc: 0 none 1 top hat 2 bow 3 crown 4 leaf 5 glasses 6 band 7 antenna
+const MEM={slot:['Bun','p',1,'I always save a seat for you!'],burst:['Petal','r',4,'Flowers go BOOM. Nice boom.'],collect:['Scoop','w',2,'One of every colour, please!'],
+ wide:['Finn','b',0,'I swim wide. I pop wide!'],rainbow:['Dot','v',6,'Any colour? I can paint it!'],last:['Tock','n',7,'Tick tock. Last pixels are mine!'],
+ dbl:['Bibi','o',2,'Two pops are better than one.'],pierce:['Zip','y',7,'Zip! Right through!'],free:['Penny','g',2,'Free shots! My favourite word.'],
+ bomb:['Boomer','r',1,'Stand back. Big pop coming!'],chain:['Linky','g',6,'Pop one, pop them all!'],echo:['Coco','p',0,'Pop... pop... pop...'],
+ magnet:['Mags','b',5,'Come back, little blob!'],shield:['Shelly','g',3,'Do not worry. I got you.'],wind:['Gusty','w',4,'Whoosh! One more try!'],
+ cash:['Nickel','y',1,'Leftover paint? I take it!'],turbo:['Zoom','o',5,'Faster! FASTER!'],painter:['Prism','v',3,'I make the rainbow bigger.'],
+ greed:['Grabby','y',3,'More! More! More!'],thin:['Skate','b',6,'Careful... the ice is thin.'],glass:['Crystal','w',3,'Big points. Small room.'],
+ fever:['Blaze','r',6,'Ten pops? Now I am HOT!'],keeper:['Patch','n',0,'Keep the combo going!'],hot:['Chili','r',4,'Spicy streak!'],
+ over:['Revvy','o',7,'Full belt! Full power!'],golden:['Goldie','y',3,'Shiny pixels are the best.'],lucky:['Clover','g',4,'Seven is my lucky number.'],
+ compound:['Stack','n',1,'A little more every time.'],interest:['Sage','v',5,'Save now. Smile later.'],tier:['Dice','w',7,'Roll twice! Pick the best!']};
+const MKEYS=Object.keys(MEM);
+// Chapter 1: Hue Town. [place, resident key, Plink ask line, d (difficulty), rows]
+const CH1=[['Bakery','slot',"Bun's bakery is grey! Let's paint it!",1,['............','............','............','....pppp....','...pppppp...','..pppppppp..','..pppppppp..','...nnnnnn...','...nnnnnn...','....nnnn....','....nnnn....','............']],
+ ['Flower Shop','burst',"Petal's flowers lost their red!",1,['............','...r.rr.r...','...rrrrrr...','...rrrrrr...','....rrrr....','.....gg.....','..gg.gg.....','...gggg.gg..','.....gggg...','.....gg.....','..nnnnnnnn..','...nnnnnn...']],
+ ['Ice Cream Cart','collect','No colour, no ice cream! Help Scoop!',2,['............','.....pp.....','....pppp....','...pppppp...','...wwwwww...','..wwwwwwww..','..oooooooo..','...oooooo...','....oooo....','....oooo....','.....oo.....','.....oo.....']],
+ ['Fish Pond','wide','The pond is grey. Finn is sad!',2,['............','..b.....b...','bbbbbbbbbbbb','bbbooooobbbb','bboooooooboo','booowoooooob','boooooooooob','bboooooooboo','bbbooooobbbb','bbbbbbbbbbbb','..b...b...b.','............']],
+ ['Painter House','rainbow',"Dot's house! Even the roof is grey!",3,['.....rr.....','....rrrr....','...rrrrrr...','..rrrrrrrr..','.rrrrrrrrrr.','..yyyyyyyy..','..ybbyybby..','..ybbyybby..','..yyynnyyy..','..yyynnyyy..','gggggggggggg','gggggggggggg']],
+ ['Clock Tower','last','The Clock Tower! The Grey went up there!',3,['.....yy.....','....nnnn....','...nnnnnn...','...nwwwwn...','...wwbwww...','...wwbbbw...','...nwwwwn...','...nnnnnn...','...nrrrrn...','...nrnnrn...','..nnrnnrnn..','.vvvvvvvvvv.']]];
+const GREYC={};{const mix=(h,t)=>{const a=parseInt(h.slice(1),16),g=[141,135,152];return'#'+[16,8,0].map((s,i)=>Math.round(((a>>s)&255)*(1-t)+g[i]*t).toString(16).padStart(2,'0')).join('')};for(const k in COL)GREYC[k]=mix(COL[k],.5);GREYC.dim=k=>mix(COL[k],.82)}
+S.mem=S.mem||{};S.team=S.team||[];S.ch1=S.ch1||0;for(const k in (S.ups||{}))if(MEM[k])S.mem[k]=1;
+const memN=()=>MKEYS.filter(k=>S.mem[k]).length;
+function joinMember(k){if(!MEM[k]||S.mem[k])return false;S.mem[k]=1;if(S.team.length<3&&!S.team.includes(k))S.team.push(k);save();return true}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function drawPic(c,rows,mode,foot){const x=c.getContext('2d'),s=c.width/12;x.clearRect(0,0,c.width,c.height);x.fillStyle=mode==='color'?'#4a4560':'#5d5868';x.fillRect(0,0,c.width,c.height);
+ rows.forEach((r,i)=>[...r].forEach((ch,j)=>{if(ch==='.')return;x.fillStyle=mode==='color'?COL[ch]:mode==='lock'?'#6e6978':GREYC.dim(ch);x.fillRect(j*s+.5,i*s+.5,s-1,s-1)}));
+ if(foot){x.fillStyle='rgba(40,36,48,.75)';for(let k=0;k<4;k++){const fx=s*(1.5+k*2.6),fy=s*(10.6-(k%2)*1.2);x.beginPath();x.ellipse(fx,fy,s*.42,s*.62,.3,0,7);x.fill();x.beginPath();x.arc(fx+s*.1,fy-s*.95,s*.22,0,7);x.fill()}}}
+function drawMember(c,k,locked){const x=c.getContext('2d'),W=c.width,r=W*.33,m=MEM[k],col=locked?'#4b4658':COL[m[1]],t=performance.now()/1000;x.clearRect(0,0,W,W);x.save();x.translate(W/2,W*.56);
+ x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(0,r*.95,r*.85,r*.22,0,0,7);x.fill();
+ x.fillStyle=col;x.strokeStyle='#2c1832';x.lineWidth=W*.03;x.beginPath();x.moveTo(-r,r*.2);x.bezierCurveTo(-r,-r*1.2,r,-r*1.2,r,r*.2);x.bezierCurveTo(r,r*.95,-r,r*.95,-r,r*.2);x.closePath();x.fill();x.stroke();
+ if(locked){x.fillStyle='#8d8798';x.font=`700 ${Math.round(r)}px Fredoka,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('?',0,0);x.restore();return}
+ x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.arc(-r*.4,-r*.45,r*.22,0,7);x.fill();
+ [-.32,.32].forEach(d=>{x.fillStyle='#fff';x.beginPath();x.ellipse(d*r,-r*.12,r*.17,r*.2,0,0,7);x.fill();x.fillStyle='#1d1a2b';x.beginPath();x.arc(d*r+r*.03,-r*.08,r*.09,0,7);x.fill()});
+ x.strokeStyle='#1d1a2b';x.lineWidth=W*.025;x.beginPath();x.arc(0,r*.18,r*.16,.3,Math.PI-.3);x.stroke();
+ const a=m[2];x.lineWidth=W*.025;x.strokeStyle='#2c1832';
+ if(a===1){x.fillStyle='#3a2340';x.fillRect(-r*.35,-r*1.45,r*.7,r*.6);x.fillRect(-r*.55,-r*.9,r*1.1,r*.14);x.fillStyle='#ffd23f';x.fillRect(-r*.35,-r*1.02,r*.7,r*.12)}
+ else if(a===2){x.fillStyle='#ff4d5e';x.beginPath();x.moveTo(r*.25,-r*.85);x.lineTo(r*.75,-r*1.1);x.lineTo(r*.75,-r*.6);x.closePath();x.moveTo(r*.25,-r*.85);x.lineTo(-r*.25,-r*1.1);x.lineTo(-r*.25,-r*.6);x.closePath();x.fill();x.stroke()}
+ else if(a===3){x.fillStyle='#ffc400';x.beginPath();x.moveTo(-r*.45,-r*.78);x.lineTo(-r*.45,-r*1.2);x.lineTo(-r*.22,-r*.98);x.lineTo(0,-r*1.3);x.lineTo(r*.22,-r*.98);x.lineTo(r*.45,-r*1.2);x.lineTo(r*.45,-r*.78);x.closePath();x.fill();x.stroke()}
+ else if(a===4){x.fillStyle='#3ecf6e';x.beginPath();x.ellipse(r*.15,-r*1.05,r*.18,r*.36,.6,0,7);x.fill();x.stroke()}
+ else if(a===5){x.strokeStyle='#1d1a2b';x.beginPath();x.arc(-r*.32,-r*.12,r*.24,0,7);x.moveTo(r*.56,-r*.12);x.arc(r*.32,-r*.12,r*.24,0,7);x.moveTo(-r*.08,-r*.12);x.lineTo(r*.08,-r*.12);x.stroke()}
+ else if(a===6){x.fillStyle='#fff';x.fillRect(-r*.93,-r*.6,r*1.86,r*.16);x.fillStyle='#ff4d5e';x.fillRect(-r*.93,-r*.55,r*1.86,r*.06)}
+ else if(a===7){x.beginPath();x.moveTo(0,-r*.85);x.lineTo(r*.1+Math.sin(t*4)*r*.08,-r*1.35);x.stroke();x.fillStyle='#ffd23f';x.beginPath();x.arc(r*.1+Math.sin(t*4)*r*.08,-r*1.4,r*.13,0,7);x.fill();x.stroke()}
+ x.restore()}
+
+// ---- intro scene (story-start) ----
+function intro(){track('story-start');let page=0,t0=performance.now();const town=[CH1[0][4],CH1[1][4],CH1[4][4]];
+ const draw=()=>{const c=$('isc');if(!c)return;const x=c.getContext('2d'),W=c.width,H=c.height,t=(performance.now()-t0)/1000;x.fillStyle=page?'#2c2236':'#ffe9d2';x.fillRect(0,0,W,H);
+  if(page===0){const drain=Math.min(1,Math.max(0,(t-1.6)/1.4));town.forEach((rows,i)=>{const s=7,ox=18+i*100,oy=40;rows.forEach((r,a)=>[...r].forEach((ch,b)=>{if(ch==='.')return;x.fillStyle=drain>=1?GREYC.dim(ch):COL[ch];if(drain>0&&drain<1&&(a*12+b)%10<drain*10)x.fillStyle=GREYC.dim(ch);x.fillRect(ox+b*s,oy+a*s,s-1,s-1)}))});
+   if(drain>=1){x.fillStyle='rgba(40,36,48,.8)';for(let k=0;k<7;k++){const fx=20+k*45,fy=150+(k%2)*10;x.beginPath();x.ellipse(fx,fy,6,9,.3,0,7);x.fill()}}}
+  else{plinkDraw(W/2,H*.58,52,x,{say:'',t:0,hop:Math.max(0,1-t*2)},W)}
+  if(document.body.contains(c))requestAnimationFrame(draw)};
+ const pages=[["Hue Town loves colour.","Then one night... the Grey came. All colour: gone!"],["I am Plink!","Drum major of the Paint Parade. Help me paint the town again!"]];
+ const render=()=>{t0=performance.now();show(`<canvas id="isc" width="320" height="200" style="width:min(320px,100%);border-radius:16px;height:auto"></canvas><h2>${pages[page][0]}</h2><p>${pages[page][1]}</p>
+  <button class="btn" data-x="next">${page?"Let's parade!":'Next'}</button>${page?'':'<button class="btn g" data-x="skip">Skip</button>'}`);requestAnimationFrame(draw);
+  ov.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>{audio();if(b.dataset.x==='next'&&page===0){page=1;render();tone(660,.08,.05,'triangle')}else startStory(0,true)}))};
+ render()}
+
+// ---- chapter 1 map ----
+function storyMap(){const done=S.ch1;show(`<h2>Chapter 1</h2><p>Hue Town · ${done}/6 painted</p><div class="bar" style="width:min(300px,100%)"><i style="width:${done/6*100}%"></i></div>
+ <div class="map">${CH1.map((b,i)=>`<button class="spot${i>done?' lock':''}" data-a="sb" data-b="${i}" ${i>done?'disabled':''}><canvas width="96" height="96" data-pic="${i}"></canvas><b>${i+1}. ${b[0]}</b><small>${i<done?MEM[b[1]][0]+' joined!':i===done?'Help '+MEM[b[1]][0]:'Locked'}</small></button>`).join('')}</div>
+ ${done>=6?'<p>Grey footprints lead out of town... Chapter 2 soon!</p>':''}<button class="btn g" data-a="home">Back to the Bandstand</button>`,
+ ()=>ov.querySelectorAll('[data-pic]').forEach(c=>{const i=+c.dataset.pic;drawPic(c,CH1[i][4],i<done?'color':i===done?'grey':'lock',i===done)}))}
+function boardIntro(i){const b=CH1[i],m=MEM[b[1]];show(`<canvas id="bi" width="180" height="180" style="width:150px;height:150px;border-radius:14px"></canvas><h2>${b[0]}</h2>
+ <div class="say"><canvas id="bp" width="64" height="64"></canvas><span>${esc(b[2])}</span></div><button class="btn" data-a="go" data-b="${i}">Paint it!</button><button class="btn g" data-a="map">Map</button>`,
+ ()=>{drawPic($('bi'),b[4],'grey',true);plinkDraw(32,38,20,$('bp').getContext('2d'),{say:'',t:0,hop:0},64)})}
+function startStory(i,fromIntro){audio();const b=CH1[i];RUN={mode:'story',story:i,seed:4242+i*101,target:0,depth:b[3],score:0,mult:1,pops:0,bestCombo:0,up:{},windUsed:false,revived:false,rerolls:0,coins0:S.coins};
+ S.team.forEach(k=>{if(S.mem[k])RUN.up[k]=1});RUN.rng=rnd(RUN.seed+17);disp=0;track('run-story');if(!S.tut)tut={step:0,t:0};startBoard();
+ L.orig=L.grid.map(r=>r.slice());banner=[`${b[0].toUpperCase()}`,'#ff9f1c',1.6];setTimeout(()=>plinkSay(b[2].length>28?pick(["Let's paint it!",'Pop the grey!']):b[2],2.6),fromIntro?400:200)}
+function storyWin(){const i=RUN.story,b=CH1[i],k=b[1],m=MEM[k];track('ch1-board-'+(i+1));if(i===0)track('board-1');shake=14;flash=1;buzz([20,40,20]);
+ for(let q=0;q<70;q++)parts.push({x:180,y:250,vx:(Math.random()-.5)*600,vy:-Math.random()*600,c:Math.random()<.5?'#ffd23f':'#fff',t:-Math.random()*.3});[523,659,784,1047].forEach((f,j)=>tone(f,.28,.08,'triangle',j*.1));
+ const first=i>=S.ch1;if(first)S.ch1=i+1;const nw=joinMember(k);S.coins+=first?50:10;if(!S.tut){S.tut=1;tut=null}save();plinkSay(pick(['YES! Colour is back!','So clean!','Parade time!']),2);
+ setTimeout(()=>show(`<h2>${b[0]} painted!</h2><canvas id="wp" width="180" height="180" style="width:140px;height:140px;border-radius:14px"></canvas>
+  <div class="say"><canvas id="wm" width="72" height="72"></canvas><span><b>${m[0]}</b>${nw?' joins the parade!':' says thank you!'}<br>"${esc(m[3])}"</span></div>
+  <p style="font-size:13px">${UPS[k][0]}: ${UPS[k][1]}</p><p style="font-size:13px">+${first?50:10} coins</p>
+  <button class="btn" data-a="${i===5&&first?'chend':'map'}">${i===5&&first?'Next':'Back to map'}</button>${i<5?`<button class="btn b" data-a="go" data-b="${i+1}">Next: ${CH1[i+1][0]}</button>`:''}`,
+  ()=>{drawPic($('wp'),b[4],'color');const c=$('wm'),f=()=>{if(c.isConnected){drawMember(c,k);requestAnimationFrame(f)}};f()}),1100)}
+function storyLose(){track('ch1-fail-'+(RUN.story+1));tone(150,.4,.1,'sawtooth');shake=10;buzz([60,40,60]);const i=RUN.story;
+ setTimeout(()=>show(`<h2>${RUN.quit?'Parade stopped':'Out of space!'}</h2><p>The Grey wins this time...</p><div class="say"><canvas id="lp" width="64" height="64"></canvas><span>One more parade! We can do it!</span></div>
+  <button class="btn" data-a="go" data-b="${i}">Try again</button><button class="btn b" data-a="members">Change my team</button><button class="btn g" data-a="map">Map</button>`,
+  ()=>plinkDraw(32,38,20,$('lp').getContext('2d'),{say:'',t:1,hop:0},64)),RUN.quit?0:600)}
+function chapterEnd(){track('ch1-done');show(`<canvas id="ce" width="320" height="180" style="width:min(320px,100%);height:auto;border-radius:16px"></canvas><h2>Hue Town has colour again!</h2>
+ <p>But look... grey footprints. They go out of town. Who is the Grey?</p><p><b style="color:var(--gold)">Chapter 2: Coming soon</b></p>
+ <button class="btn y" data-a="want" data-k="ch2">I want Chapter 2!</button><button class="btn g" data-a="starter">Next</button>`,()=>{const c=$('ce'),x=c.getContext('2d');x.fillStyle='#ffe9d2';x.fillRect(0,0,320,180);
+  CH1.forEach((b,i)=>{const s=4;b[4].forEach((r,a)=>[...r].forEach((ch,j)=>{if(ch!=='.'){x.fillStyle=COL[ch];x.fillRect(8+i*52+j*s,20+a*s,s-1,s-1)}}))});
+  x.fillStyle='rgba(60,55,70,.85)';for(let k=0;k<8;k++){x.beginPath();x.ellipse(30+k*38,150-(k%2)*10,6,9,.4,0,7);x.fill()}})}
+
+// ---- members ----
+function members(){const n=memN();show(`<h2>Parade members</h2><p>${n}/30 joined · Team: ${S.team.filter(k=>S.mem[k]).length}/3 (they help in story boards)</p>
+ <div class="mem">${MKEYS.map(k=>`<button data-a="mem" data-k="${k}" class="${S.team.includes(k)&&S.mem[k]?'on':''}"><canvas width="64" height="64" data-m="${k}"></canvas><small>${S.mem[k]?MEM[k][0]:'???'}</small></button>`).join('')}</div>
+ <p style="font-size:13px">Meet members in the story and in Parade Practice.</p><button class="btn g" data-a="home">Back</button>`,()=>ov.querySelectorAll('[data-m]').forEach(c=>drawMember(c,c.dataset.m,!S.mem[c.dataset.m])))}
+function member(k){track('member-view');const m=MEM[k],own=S.mem[k],inT=S.team.includes(k);const ch=CH1.findIndex(b=>b[1]===k);
+ show(`<canvas id="mv" width="160" height="160" style="width:140px;height:140px"></canvas><h2>${own?m[0]:'???'}</h2>${own?`<p>"${esc(m[3])}"</p>`:''}
+ <div class="row" style="width:min(300px,100%)"><b>${UPS[k][0]}</b><br>${UPS[k][1]}</div>
+ ${own?`<button class="btn${inT?' g':''}" data-a="team" data-k="${k}">${inT?'Take out of my team':'Put in my team'}</button>`:`<p>${ch>=0?'Meet them in Chapter 1: '+CH1[ch][0]+'.':'Find them in Parade Practice (pick their card).'}</p><button class="btn y" data-a="want" data-k="${k}">I want ${'this member'}!</button>`}
+ <button class="btn g" data-a="members">Back</button>`,()=>{const c=$('mv'),f=()=>{if(c.isConnected){drawMember(c,k,!own);requestAnimationFrame(f)}};f()})}
+
+// ---- shop (fake door: nothing is sold yet, honest "coming soon"; records intent only) ----
+const OFFERS=[['starter','Starter Pack','$0.99','1',"Plink's Gold Hat + 1,000 coins"],['pass','Chapter 2 Pass','$2.99','3','Play Chapter 2 first + a secret Grey scene'],['support','Supporter Pack','$4.99','5','A thank-you song from Plink + a gold badge']];
+function shop(only){if(!only)track('shop-open');const list=only?OFFERS.filter(o=>o[0]===only):OFFERS;list.forEach(o=>track('offer-view-'+o[0]));
+ show(`<h2>${only?'Thank you for playing!':'Shop'}</h2><p>${only?'A gift idea for Chapter 1 heroes:':'Coming soon. Tap what you want, and we make it first!'}</p>
+ ${list.map(o=>`<button class="up" style="border-color:#ffd23f" data-a="offer" data-o="${o[0]}">${o[1]}<em style="color:#ffd23f">${o[2]}</em><small>${o[4]}</small></button>`).join('')}
+ <p style="font-size:12px;opacity:.75">Nothing costs money now. No payment is taken.</p><button class="btn g" data-a="home">${only?'Back to the Bandstand':'Back'}</button>`)}
+function offerTap(id){const o=OFFERS.find(x=>x[0]===id);if(!o)return;track('offer-tap-'+id);track('buy-intent-'+id);track('price-'+o[3]+'-tap');
+ show(`<h2>Thank you!</h2><p><b>${o[1]}</b> is coming soon.</p><div class="say"><canvas id="sp" width="64" height="64"></canvas><span>You want it? Then we make it! Watch this spot!</span></div><button class="btn" data-a="home">OK</button>`,
+ ()=>plinkDraw(32,38,20,$('sp').getContext('2d'),{say:'',t:1,hop:0},64))}
+
+// ---- Plink's Bandstand (home) ----
+const PLH={say:'',t:0,hop:0},HOMEL=['Pop it!','Every colour gets its turn!','Who is the Grey?','I love a big parade!','My hat is the best hat.','Hi! Ready to paint?','Tap tap! Hee hee!','One more parade?'];
+function bandstand(c){const x=c.getContext('2d'),W=c.width,H=c.height,t=performance.now()/1000;x.clearRect(0,0,W,H);
+ const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#ffe9d2');sky.addColorStop(1,'#ffc9a0');x.fillStyle=sky;x.fillRect(0,0,W,H);
+ x.fillStyle='#f3a56f';x.beginPath();x.ellipse(W/2,H*.86,W*.46,H*.12,0,0,7);x.fill();
+ x.fillStyle='#5b4a63';x.beginPath();x.ellipse(W/2,H*.8,W*.2,H*.07,0,0,7);x.fill();x.fillStyle='#7d6a86';x.fillRect(W*.3,H*.72,W*.4,H*.08);
+ x.fillStyle='#ff4d5e';x.beginPath();x.moveTo(W*.26,H*.2);x.lineTo(W*.5,H*.04);x.lineTo(W*.74,H*.2);x.closePath();x.fill();
+ for(let i=0;i<6;i++){x.fillStyle=['#ff4d5e','#ff9f1c','#ffd23f','#3ecf6e','#3a86ff','#9b6bff'][i];x.beginPath();x.arc(W*.27+i*W*.092,H*.21,W*.03,0,Math.PI);x.fill()}
+ x.fillStyle='#5b4a63';x.fillRect(W*.29,H*.2,W*.015,H*.53);x.fillRect(W*.695,H*.2,W*.015,H*.53);
+ const own=MKEYS.filter(k=>S.mem[k]),n=own.length,m=document.createElement('canvas');m.width=m.height=48;
+ own.slice(0,12).forEach((k,i)=>{const a=t*.5+i/Math.min(n,12)*Math.PI*2,mx=W/2+Math.cos(a)*W*.4,my=H*.84+Math.sin(a)*H*.1,hop=Math.abs(Math.sin(t*5+i))*5;if(Math.sin(a)<0){drawMember(m,k);x.drawImage(m,mx-18,my-34-hop,36,36)}});
+ plinkDraw(W/2,H*.56,W*.1,x,PLH,W);
+ own.slice(0,12).forEach((k,i)=>{const a=t*.5+i/Math.min(n,12)*Math.PI*2,mx=W/2+Math.cos(a)*W*.4,my=H*.84+Math.sin(a)*H*.1,hop=Math.abs(Math.sin(t*5+i))*5;if(Math.sin(a)>=0){drawMember(m,k);x.drawImage(m,mx-18,my-34-hop,36,36)}});
+ if(!n){x.fillStyle='#7a5a6e';x.font='600 13px Inter,sans-serif';x.textAlign='center';x.fillText('Paint Hue Town to fill the parade!',W/2,H*.97)}}
+
 /* ---------- input ---------- */
 function show(h,after){ov.innerHTML=h;ov.hidden=false;ov.scrollTop=0;after&&after()}
 let resetArm=false;
 ov.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;audio();const a=b.dataset.a;tone(600,.05,.03,'triangle');
  if(a==='play'||a==='again'){if(a==='again'&&RUN&&RUN.target)startRun('challenge',RUN.seed,RUN.target);else if(a==='again'&&RUN&&RUN.mode==='daily')startDaily();else startRun()}
  else if(a==='daily')startDaily();
- else if(a==='up'){RUN.up[b.dataset.k]=(RUN.up[b.dataset.k]||0)+1;startBoard()}
+ else if(a==='up'){const k=b.dataset.k,nw=joinMember(k);RUN.up[k]=(RUN.up[k]||0)+1;startBoard();if(nw)setTimeout(()=>plinkSay(MEM[k][0]+' joins the parade!',2.2),300)}
  else if(a==='reroll'){const c=50*(RUN.rerolls+1);if(S.coins>=c){track('reroll-use');S.coins-=c;RUN.rerolls++;save();showOffer(offer(),false,0)}}
  else if(a==='revive'){if(S.coins>=200){track('revive-use');S.coins-=200;save();RUN.revived=true;RUN.quit=0;if(RUN.overflow){RUN.overflow=0;L.grid[N-1]=Array(N).fill(null);L.grid[N-2]=Array(N).fill(null);L.creep=creepEvery(L.d)*1.5}else L.slots.push(null);L.done=false;ov.hidden=true}}
  else if(a==='share')share();else if(a==='card')shareCard();else if(a==='install'){try{deferredInstall&&deferredInstall.prompt();track('install-click')}catch(e){}}else if(a==='back')showEnd();
  else if(a==='copy'){const t=$('st').value;try{navigator.clipboard.writeText(t).then(()=>$('cp').textContent='Copied!',()=>{$('st').select();$('cp').textContent='Select the text and copy it.'})}catch(e){$('st').select()}}
+ else if(a==='story')S.ch1===0&&!S.storyIntro?(S.storyIntro=1,save(),intro()):storyMap();else if(a==='map')storyMap();else if(a==='sb')boardIntro(+b.dataset.b);else if(a==='go')startStory(+b.dataset.b);else if(a==='chend')chapterEnd();
+ else if(a==='members')members();else if(a==='mem')member(b.dataset.k);else if(a==='team'){const k=b.dataset.k,i=S.team.indexOf(k);if(i>=0)S.team.splice(i,1);else{if(S.team.length>=3)S.team.shift();S.team.push(k)}save();member(k)}
+ else if(a==='want'){const k=b.dataset.k;track(k==='ch2'?'ch2-want':'member-want');b.disabled=true;b.textContent=k==='ch2'?'Thank you! Chapter 2 is coming.':'Thank you! We will tell you.'}
+ else if(a==='shop')shop();else if(a==='starter'){if(!S.starterSeen){S.starterSeen=1;save();shop('starter')}else home()}else if(a==='offer')offerTap(b.dataset.o);
  else if(a==='home')home();else if(a==='pack')openPack();else if(a==='album')album();else if(a==='stats')stats();
  else if(a==='free'){S.packs++;S.nextFree=Date.now()+8*3600e3;save();openPack()}
  else if(a==='freeze'){if(S.coins>=300){S.coins-=300;S.freezes++;save()}home()}
@@ -377,22 +521,22 @@ function blob(x,y,r,c,ammo,sq=0){const sx=1+sq*.35,sy=1-sq*.25;ctx.save();ctx.tr
 function outline(t,x,y,size,fill,align='center'){ctx.font=`700 ${size}px Fredoka,sans-serif`;ctx.textAlign=align;ctx.lineWidth=Math.max(3,size/6);ctx.strokeStyle='#3a2340';ctx.strokeText(t,x,y);ctx.fillStyle=fill;ctx.fillText(t,x,y)}
 
 // ---- Plink: the parade leader (IP character). Lives in the header, reacts to play. Canon: ip/PLINK.md
-let PL={say:'',t:0,hop:0};const pick=a=>a[Math.floor(Math.random()*a.length)];
+let PL={say:'',t:0,hop:0};const PLm=PL;const pick=a=>a[Math.floor(Math.random()*a.length)];
 function plinkSay(s,d=1.6){PL.say=s;PL.t=d;PL.hop=1}
 function plinkOn(k,v){if(k==='board')plinkSay(v<=1?pick(["Let's parade!","Pop it!","Ready? Go!"]):pick([`Board ${v}! Let's go!`,'Here we go!','Next parade!']));
  else if(k==='combo')plinkSay(v>=50?pick(['WOW!!','Unstoppable!',"I can't look!"]):v>=20?pick(['On fire!','Keep going!','Pop pop pop!']):pick(['Nice!','Yes!']),1.2);
  else if(k==='clear')plinkSay(pick(['YES! Pop it!','Parade time!','So clean!']),1.8);
  else if(k==='lose')plinkSay('One more parade!',3)}
-function plinkDraw(x,y,R){const t=performance.now()/1000;PL.hop*=.9;const by=y-Math.abs(Math.sin(t*3))*2-PL.hop*6;ctx.save();ctx.translate(x,by);
+function plinkDraw(x,y,R,c2,st,BW=352){const ctx=c2||CTX,PL=st||PLm;const t=performance.now()/1000;PL.hop*=.9;const by=y-Math.abs(Math.sin(t*3))*2-PL.hop*6;ctx.save();ctx.translate(x,by);
  const g=ctx.createLinearGradient(-R,-R,R,R);['#ff7ac6','#ff4d5e','#ff9f1c','#ffd23f','#3ecf6e','#3a86ff'].forEach((c,i)=>g.addColorStop(i/5,c));
  ctx.fillStyle=g;ctx.strokeStyle='#3a2340';ctx.lineWidth=R*.12;ctx.beginPath();ctx.moveTo(-R,0);ctx.bezierCurveTo(-R,-R*1.15,R,-R*1.15,R,0);ctx.bezierCurveTo(R,R*.6,R*.75,R*.95,R*.5,R*.95);ctx.bezierCurveTo(R*.4,R*1.2,R*.2,R*1.2,R*.15,R*.95);ctx.bezierCurveTo(-R*.1,R,-R*.3,R,-R*.4,R*.92);ctx.bezierCurveTo(-R*.5,R*1.1,-R*.66,R*1.05,-R*.68,R*.85);ctx.bezierCurveTo(-R*.92,R*.7,-R,R*.4,-R,0);ctx.closePath();ctx.fill();ctx.stroke();
  const talk=PL.t>0;[-.33,.33].forEach(dx=>{ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(dx*R,-R*.18,R*.2,R*.23,0,0,7);ctx.fill();ctx.fillStyle='#3a2340';ctx.beginPath();ctx.arc(dx*R+R*.04,-R*.15,R*.1,0,7);ctx.fill()});
  ctx.fillStyle='#3a2340';ctx.beginPath();if(talk){const o=.3+.25*Math.abs(Math.sin(t*14));ctx.ellipse(0,R*.25,R*.2,R*o,0,0,7);ctx.fill()}else{ctx.lineWidth=R*.08;ctx.arc(0,R*.12,R*.16,.3,Math.PI-.3);ctx.stroke()}
  ctx.rotate(.18);ctx.fillStyle='#4a4560';ctx.beginPath();ctx.roundRect(-R*.32,-R*1.38,R*.64,R*.6,R*.1);ctx.fill();ctx.fillStyle='#ffd23f';ctx.fillRect(-R*.32,-R*.88,R*.64,R*.1);
  ['#ff4d5e','#ff9f1c','#3ecf6e','#3a86ff'].forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(-R*.2+i*R*.11,-R*1.55-(i%2)*R*.12,R*.13,R*.13)});ctx.restore();
- if(PL.t>0){PL.t-=1/60;ctx.globalAlpha=Math.min(1,PL.t*4);ctx.font='700 14px Fredoka,sans-serif';const w=ctx.measureText(PL.say).width+18,bx=Math.min(x-12,352-w),byy=y+R+8;
+ if(PL.t>0){PL.t-=1/60;if(PL.say){ctx.globalAlpha=Math.min(1,PL.t*4);ctx.font='700 14px Fredoka,sans-serif';const w=ctx.measureText(PL.say).width+18,bx=Math.max(4,Math.min(x-12,BW-w-4)),byy=y+R+8;
   ctx.fillStyle='#fff';ctx.strokeStyle='#3a2340';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(bx,byy,w,24,12);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x-4,byy+1);ctx.lineTo(x+2,byy-6);ctx.lineTo(x+8,byy+1);ctx.fill();
-  ctx.fillStyle='#3a2340';ctx.textAlign='left';ctx.fillText(PL.say,bx+9,byy+17);ctx.globalAlpha=1}}
+  ctx.fillStyle='#3a2340';ctx.textAlign='left';ctx.fillText(PL.say,bx+9,byy+17);ctx.globalAlpha=1}}}
 function draw(){const W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*sc)/2,oy=(H-640*sc)/2,rm=RM();if(rm){shake=0}
  ctx.setTransform(1,0,0,1,0,0);const th=TH();ctx.fillStyle=patFor(th);ctx.fillRect(0,0,W,H);
  const sx=(Math.random()-.5)*shake,sy=(Math.random()-.5)*shake;shake*=.88;ctx.setTransform(sc,0,0,sc,ox+sx*sc,oy+sy*sc);
@@ -405,14 +549,15 @@ function draw(){const W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*
  disp+=(RUN.score-disp)*.2;if(Math.abs(RUN.score-disp)<1)disp=RUN.score;
  outline(Math.round(disp).toLocaleString(),180,44,30,'#fff');
  multPulse*=.92;outline(`x${RUN.mult.toFixed(1)}`,344,40,18+multPulse*8,'#ff4d5e','right');
- ctx.fillStyle='#3a2340';ctx.font='600 12px Inter,sans-serif';ctx.textAlign='right';ctx.fillText(`Board ${RUN.depth}`,344,58);
+ ctx.fillStyle='#3a2340';ctx.font='600 12px Inter,sans-serif';ctx.textAlign='right';ctx.fillText(RUN.mode==='story'?CH1[RUN.story][0]:`Board ${RUN.depth}`,344,58);
  if(RUN.target){ctx.textAlign='left';ctx.fillStyle=RUN.score>RUN.target?'#23944a':'#c2185b';ctx.fillText(RUN.score>RUN.target?'Beaten!':'Beat '+RUN.target.toLocaleString(),60,58)}else if(RUN.mode==='daily'){ctx.textAlign='left';ctx.fillStyle='#1f5fc4';ctx.fillText('Daily',60,58)}
  if(comboT>0&&combo>1){ctx.fillStyle='rgba(58,35,64,.15)';ctx.fillRect(120,52,120,4);ctx.fillStyle='#ff9f1c';ctx.fillRect(120,52,120*Math.max(0,comboT/(.45+.3*U('keeper'))),4)}
  // belt
  ctx.strokeStyle=th.belt;ctx.lineWidth=26;ctx.lineJoin='round';ctx.strokeRect(BL,BT,BS,BS);ctx.setLineDash([10,14]);ctx.lineDashOffset=-L.t*SPEED*(1+.3*U('turbo'));ctx.strokeStyle=th.dash;ctx.lineWidth=4;ctx.strokeRect(BL,BT,BS,BS);ctx.setLineDash([]);
  ctx.fillStyle=tierCol(L.tier);ctx.fillRect(X0-8,Y0-8,N*CELL+16,N*CELL+16);ctx.fillStyle=th.board;ctx.fillRect(X0-4,Y0-4,N*CELL+8,N*CELL+8);
  const now=performance.now();
- L.grid.forEach((r,i)=>r.forEach((c,j)=>{if(!c)return;const x=X0+j*CELL,y=Y0+i*CELL;ctx.fillStyle=COL[c];ctx.fillRect(x+1,y+1,CELL-2,CELL-2);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x+1,y+1,CELL-2,4);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(x+1,y+CELL-5,CELL-2,4);
+ if(L.orig)L.orig.forEach((r,i)=>r.forEach((c,j)=>{if(!c||L.grid[i][j])return;ctx.fillStyle=COL[c];ctx.fillRect(X0+j*CELL,Y0+i*CELL,CELL,CELL)}));
+ L.grid.forEach((r,i)=>r.forEach((c,j)=>{if(!c)return;const x=X0+j*CELL,y=Y0+i*CELL;ctx.fillStyle=L.orig?GREYC[c]:COL[c];ctx.fillRect(x+1,y+1,CELL-2,CELL-2);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x+1,y+1,CELL-2,4);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(x+1,y+CELL-5,CELL-2,4);
   if(S.cb){ctx.fillStyle='rgba(0,0,0,.45)';ctx.font='700 11px sans-serif';ctx.textAlign='center';ctx.fillText(SYM[c],x+CELL/2,y+CELL/2+4)}
   if(L.gold.has(i*N+j)){ctx.strokeStyle=`hsl(45,100%,${55+20*Math.sin(now/150)}%)`;ctx.lineWidth=3;ctx.strokeRect(x+2,y+2,CELL-4,CELL-4)}}));
  pops=pops.filter(p=>{p.t+=1/60;const s=CELL*(1+p.t*4);ctx.globalAlpha=Math.max(0,1-p.t*5);ctx.fillStyle=p.c;ctx.fillRect(p.x-s/2,p.y-s/2,s,s);ctx.globalAlpha=1;return p.t<.2});
@@ -420,7 +565,7 @@ function draw(){const W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*
  parts=parts.filter(p=>{p.t+=1/60;p.vy+=500/60;p.x+=p.vx/60;p.y+=p.vy/60;if(p.t>0){ctx.globalAlpha=Math.max(0,Math.min(1,1-p.t*1.4));ctx.fillStyle=p.c;ctx.fillRect(p.x-3,p.y-3,6,6);ctx.globalAlpha=1}return p.t<.8});
  L.belt.forEach(b=>{const p=posAt(b.s);blob(p.x,p.y,14,b.c,b.ammo,b.sq)});
  floats=floats.filter(f=>{f.t+=1/60;ctx.globalAlpha=Math.max(0,1-f.t);if(f.big)outline(f.v,f.x,f.y-f.t*40,20,'#ffd23f');else{ctx.fillStyle='#fff';ctx.font='700 13px Fredoka,sans-serif';ctx.textAlign='center';ctx.fillText(f.v,f.x,f.y-f.t*40)}ctx.globalAlpha=1;return f.t<1});
- if(L.d>=2&&!L.done){const f=Math.max(0,Math.min(1,L.creep/creepEvery(L.d))),warn=L.creep<2.5;ctx.fillStyle='rgba(58,35,64,.25)';ctx.fillRect(X0,Y0-14,N*CELL,5);ctx.fillStyle=warn?(Math.floor(now/120)%2?'#ff4d5e':'#ffd23f'):'#ff9f1c';ctx.fillRect(X0,Y0-14,N*CELL*f,5);if(L.grid[N-1].some(Boolean)&&warn){ctx.fillStyle=`rgba(255,77,94,${.25+.2*Math.sin(now/80)})`;ctx.fillRect(X0,Y0+(N-1)*CELL,N*CELL,CELL)}}
+ if(L.d>=2&&!L.done&&!L.story){const f=Math.max(0,Math.min(1,L.creep/creepEvery(L.d))),warn=L.creep<2.5;ctx.fillStyle='rgba(58,35,64,.25)';ctx.fillRect(X0,Y0-14,N*CELL,5);ctx.fillStyle=warn?(Math.floor(now/120)%2?'#ff4d5e':'#ffd23f'):'#ff9f1c';ctx.fillRect(X0,Y0-14,N*CELL*f,5);if(L.grid[N-1].some(Boolean)&&warn){ctx.fillStyle=`rgba(255,77,94,${.25+.2*Math.sin(now/80)})`;ctx.fillRect(X0,Y0+(N-1)*CELL,N*CELL,CELL)}}
  {const n3=left();if(n3>0&&n3<=3&&!L.done&&!L.plinkLast){L.plinkLast=1;plinkSay(pick(['Last one...','Pop it!!','So close!']),1.4)}}
  const n=left();if(n>0&&n<=10&&!L.done){const pu=.5+.5*Math.sin(now/120);ctx.fillStyle=`rgba(0,0,0,${.2+pu*.08})`;ctx.fillRect(0,0,360,BT-14);ctx.fillRect(0,BT+BS+14,360,640-BT-BS-14);outline(`LAST ${n}!`,180,BT+BS/2+12,34+pu*4,'#ff4d5e')}
  if(combo>=5&&comboT>0)outline(`${combo} combo`,180,BT+36,22,'#fff');
@@ -447,13 +592,13 @@ function draw(){const W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
 function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d))}
 const ro=new ResizeObserver(size);ro.observe(cv);size();
-window.__g=()=>({L,RUN,S});
+window.__g=()=>({L,RUN,S,colRect,slotRect,target});
 const REC=/rec/.test(location.hash);const EV=window.__ev=[];const ev=(k,v)=>{plinkOn(k,v);if(REC)EV.push({t:performance.now()/1000,k,v,score:RUN?RUN.score:0,depth:RUN?RUN.depth:0})};
-if(REC){document.body.classList.add('rec');S.tut=1;S.snd=0;S.mus=0;window.__bot={send:(i)=>{if(L&&!L.done&&L.cols[i]&&L.cols[i].length&&send(L.cols[i][0]))L.cols[i].shift()},slot:(i)=>{if(L&&!L.done&&L.slots[i]&&send(L.slots[i]))L.slots[i]=null},up:(k)=>{RUN.up[k]=(RUN.up[k]||0)+1;startBoard();ev('pick',k)},start:(mode,seed)=>startRun(mode||'normal',seed),exposed:()=>{const e={};for(let i=0;i<N;i++)for(const sd of [0,1,2,3]){const t=target(sd,i);if(t){const c=L.grid[t[0]][t[1]];e[c]=(e[c]||0)+1}}return e},left}}
+if(REC){document.body.classList.add('rec');S.tut=1;S.snd=0;S.mus=0;window.__bot={send:(i)=>{if(L&&!L.done&&L.cols[i]&&L.cols[i].length&&send(L.cols[i][0]))L.cols[i].shift()},slot:(i)=>{if(L&&!L.done&&L.slots[i]&&send(L.slots[i]))L.slots[i]=null},up:(k)=>{RUN.up[k]=(RUN.up[k]||0)+1;startBoard();ev('pick',k)},start:(mode,seed)=>startRun(mode||'normal',seed),story:(i)=>startStory(i||0),exposed:()=>{const e={};for(let i=0;i<N;i++)for(const sd of [0,1,2,3]){const t=target(sd,i);if(t){const c=L.grid[t[0]][t[1]];e[c]=(e[c]||0)+1}}return e},left}}
 // challenge links: #c-SEED-SCORE
 function route(){const m=location.hash.match(/^#c-(\d+)-(\d+)$/);if(m){track('chal-open');show(`<h2>You've been challenged!</h2><p>A friend scored</p><div class="big">${Number(m[2]).toLocaleString()}</div><p>You get the exact same boards. Beat it.</p><button class="btn" data-a="chal">Accept challenge</button><button class="btn g" data-a="home">Not now</button>`);ov.querySelector('[data-a=chal]').addEventListener('click',()=>startRun('challenge',Number(m[1]),Number(m[2])));return true}return false}
 addEventListener('hashchange',route);
-if(!route()){if(!S.runs&&!S.played){S.played=1;save();track('instant');startRun()}else home()}requestAnimationFrame(loop);
+if(!route()){if(REC)home();else if(!S.runs&&!S.played){S.played=1;S.storyIntro=1;save();track('instant');intro()}else home()}requestAnimationFrame(loop);
 }
 </script>
 </body>

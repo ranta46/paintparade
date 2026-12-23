@@ -62,6 +62,7 @@ While YouTube stays at 0, the YouTube post is its own createScheduledPost (not s
 If any change gets views, keep it and tell the owner. If all 4 fail (still 0), report to the owner in Japanese that the channel itself is limited and ask them to check YouTube Studio (Content > Restrictions column, and Settings > Channel > Feature eligibility / phone verification).
 
 ## Experiments running
+- 2026-12-23 NEW GAME SCREENS (Plink story M1): intro (Hue Town goes grey, "I am Plink!"), Chapter 1 map, grey picture boards that turn to colour as you pop (record with __bot.story(0..5) in #rec), resident joins card, Plink's Bandstand home, 30 parade members. Clips should show the grey->colour repaint and Plink's story; game name now "Plink! Paint Parade".
 - 2026-12-23 FLASH format (Volume Dec 21 2026 "flash the payoff, then cut back", ~15x): `python3 plink.py <rec> <out> flash-fail|flash-reveal <secs> "<ALL CAPS HOOK>" <first_board> <n_boards> [seed]` then loudnorm.
   1.5 s payoff (GAME OVER / last pixel) + quiet Plink line, "10 SECONDS EARLIER" card, calm boast, run, payoff. Tests: 12-23 21:40 flash-fail 28.6 s, 12-24 12:20 flash-reveal 14.6 s. Judge at 48 h: TT vs calm opens (54/53/35) and loud (255/168); IG skip vs 67-75%.
 - 2026-12-23 FUNNEL end card (views -> visits): every plink.py clip ends with 2.6 s "PAINT PARADE / search: paint parade game / address" + Plink "Search Paint Parade!" (ENDCARD=0 to disable). Captions add 'or search "paint parade game"'. Judge: works.pp new + src-* 12-24..12-26 vs +2/day.
