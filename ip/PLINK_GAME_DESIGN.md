@@ -1,5 +1,6 @@
 # Plink! Paint Parade - rebuild design v1 (2026-12-22)
 TITLE (decided 2026-12-23): "Plink! Paint Parade" (keeps the Paint Parade name already used on all social accounts, puts the character first). Use it on the title screen, <title>, share text, og tags and the portal copy.
+MONEY (2026-12-23, owner): implement TremenVR/UNIT_ECONOMICS.md - shared monetization events, the offer ladder (rewarded ads -> starter pack -> chapter pass -> cosmetics -> season pass -> supporter), honest "Coming soon" fake-door offers that record buy-intent with the price, and cohort retention keys. Every Sunday run, report the ad-spend checklist values (D1, D7, offer-tap rate, intent by price) in Japanese.
 Strategy: /TremenVR/GAME_IP_STRATEGY.md. Character: ip/PLINK.md (Claude may evolve it from data, even a redesign).
 Owner's order: the game is now built AROUND Plink; Plink's story drives revenue (IAP + ads). Same URL.
 
