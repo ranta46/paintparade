@@ -27,6 +27,7 @@ canvas{position:absolute;left:0;top:0;display:block;touch-action:none}
 .offer{border:2px solid #f0d2a8;border-radius:16px;padding:10px;margin:8px 0;text-align:left;font-size:15px}
 .offer b{font-size:17px}.offer .btn{margin-top:6px;font-size:15px;padding:9px}
 .cap{position:absolute;left:20px;right:20px;text-align:center;font-size:23px;font-weight:700;text-shadow:0 2px 6px #000;line-height:1.3}
+.knock{animation:knock 2.4s infinite}@keyframes knock{0%,80%,100%{transform:rotate(0)}84%{transform:rotate(-6deg)}88%{transform:rotate(6deg)}92%{transform:rotate(-4deg)}}
 .tip{position:absolute;left:0;right:0;text-align:center;font-size:15px;opacity:.9;text-shadow:0 1px 4px #000,0 0 8px #000}
 </style>
 </head>
@@ -38,7 +39,8 @@ canvas{position:absolute;left:0;top:0;display:block;touch-action:none}
 function track(ev){try{if(!/^https?:/.test(location.href)||/localhost|127\.0\.0\.1/.test(location.hostname))return;fetch('https://abacus.jasoncameron.dev/hit/tremenvr-play/rl.v1.'+ev.replace(/[^A-Za-z0-9_.-]/g,'.'),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
 // ---------- save ----------
 let S={};try{S=JSON.parse(localStorage.getItem('rl1')||'{}')||{}}catch(e){S={}}
-S.done=S.done||[];S.stars=S.stars||0;S.intents=S.intents||{};
+S.done=S.done||[];S.stars=S.stars||0;S.intents=S.intents||{};S.bond=S.bond||{};
+const TODAY=new Date().toLocaleDateString('en-CA');
 function save(){try{localStorage.setItem('rl1',JSON.stringify(S))}catch(e){}}
 (function(){const t=new Date().toLocaleDateString('en-CA');
  if(!S.first){S.first=t;track('open');try{const s=new URLSearchParams(location.search).get('s');if(s&&/^[a-z0-9-]{1,12}$/.test(s))track('src-'+s)}catch(e){}}
@@ -122,6 +124,7 @@ const FR=[
  {id:'cake',name:'Rice Cake',col:[250,244,236],joke:'Rice Cake goes puff, puff!'},
  {id:'bell',name:'Bell',col:[240,196,70],joke:'Bell rings: ding, ding!'},
  {id:'teapot',name:'Teapot',col:[110,170,140],joke:'Teapot sings a little toot.'}];
+const MEM=['Mug makes cocoa for everyone.','Mitten waves to every new friend.','Cookie shares a crumb with each friend.','Teacup and Teapot are best friends now.','At night, Snow Globe shows the town in snow.','Scarf hugs anyone who is cold.','Teddy sleeps next to Ranta every night.','Rice Cake puffs up when it is happy.','Bell rings when a new friend comes.','Teapot sings a song before bed.'];
 // draw friend k centred at x, feet at y, size s (~body height), warm 0..1
 function drawFriend(k,x,y,s,warm=1,opt={}){const f=FR[k],c=mix(ICY,f.col,warm),cold=warm<.5,sh=cold?Math.sin(T*40+k)*1.6:0,bob=opt.hop?-Math.abs(Math.sin(T*6))*s*.15:0;
  if(warm>.3)glow(x,y-s*.5,s*1.1,[255,190,110],.28*warm);
@@ -181,13 +184,14 @@ const rot=(m,r)=>{for(let i=0;i<r;i++)m=((m<<1)|(m>>3))&15;return m};
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const LV=[{c:3,r:3,len:3,wrong:1,seed:11},{c:3,r:3,len:5,wrong:2,seed:5},{c:3,r:4,len:6,wrong:3,seed:21},{c:4,r:4,len:7,wrong:4,seed:8},{c:4,r:4,len:9,wrong:5,seed:42},
  {c:4,r:5,len:9,wrong:6,seed:7,snow:2},{c:4,r:5,len:11,wrong:7,seed:13,snow:2,candle:1},{c:5,r:5,len:11,wrong:8,seed:3,snow:3,candle:1},{c:5,r:6,len:13,wrong:9,seed:99,snow:3,candle:1},{c:5,r:6,len:15,wrong:11,seed:77,snow:4,candle:1}];
-function makeLevel(n){const L=LV[n],R=rng(L.seed*7919+n),C=L.c,RW=L.r;let path=null;
+function makeLevel(n,L0){const L=L0||LV[n],R=rng(L.seed*7919+n),C=L.c,RW=L.r;let path=null;if(L0)n=99;
  for(let tries=0;tries<400&&!path;tries++){const c0=Math.floor(R()*C),c1=n===0?c0:Math.floor(R()*C);const seen=new Set(),p=[];let steps=0;
   const dfs=(x,y)=>{if(++steps>4000)return false;p.push([x,y]);seen.add(x+','+y);if(x===c1&&y===RW-1&&p.length>=L.len&&p.length<=L.len+3)return true;
    if(p.length<L.len+3){const ds=[0,1,2,3].sort(()=>R()-.5);for(const d of ds){const nx=x+DX[d],ny=y+DY[d];if(nx<0||ny<0||nx>=C||ny>=RW||seen.has(nx+','+ny))continue;if(dfs(nx,ny))return true}}
    p.pop();seen.delete(x+','+y);return false};
   if(n===0){path=[[c0,0],[c0,1],[c0,2]];break}
   if(dfs(c0,0))path=p.slice()}
+ if(!path)return L0?makeLevel(4):null;
  const cells=[];for(let y=0;y<RW;y++)for(let x=0;x<C;x++)cells.push({x,y,base:0,r:0,fixed:false,kind:'pipe',sol:-1,path:-1});
  const at=(x,y)=>cells[y*C+x];
  path.forEach(([x,y],i)=>{const inD=i===0?0:dirTo(path[i-1],[x,y]),outD=i===path.length-1?2:dirTo(path[i+1],[x,y]);const m=(1<<inD)|(1<<outD);const base=(m===5||m===10)?5:3;let r=0;while(rot(base,r)!==m)r++;const c=at(x,y);c.base=base;c.r=r;c.sol=m;c.path=i});
@@ -196,6 +200,7 @@ function makeLevel(n){const L=LV[n],R=rng(L.seed*7919+n),C=L.c,RW=L.r;let path=n
  const pc=cells.filter(c=>c.path>=0);if(L.candle){const c=pc[Math.floor(pc.length/2)];if(c.base===5){c.kind='candle';c.fixed=true}}
  const cand=pc.filter(c=>!c.fixed).sort(()=>R()-.5);if(n===0)cand.sort((a,b)=>(b.path===1)-(a.path===1));for(let i=0;i<Math.min(L.wrong,cand.length);i++){const c=cand[i];const opts=[1,2,3].map(k=>(c.r+k)%4).filter(r=>rot(c.base,r)!==c.sol);c.r=opts[Math.floor(R()*opts.length)]}
  for(const c of cells)c.a=c.r*Math.PI/2;
+ if(L0)n=L0.k;
  return{n,C,RW,cells,at,c0:path[0][0],c1:path[path.length-1][0],path,won:false,winT:0,taps:0,hints:0}}
 function dirTo(a,b){/* direction from b to a */for(let d=0;d<4;d++)if(b[0]+DX[d]===a[0]&&b[1]+DY[d]===a[1])return d;return 0}
 const mask=c=>c.kind==='snow'?0:rot(c.base,c.r);
@@ -204,16 +209,22 @@ function placeGrid(){const cs=Math.floor(Math.min(64,340/P.C,(H-340)/P.RW));GEO=
 function light(){const lit=new Set(),q=[];const s=P.at(P.c0,0);if(mask(s)&1){lit.add(s);q.push(s)}
  while(q.length){const c=q.shift(),m=mask(c);for(let d=0;d<4;d++)if(m&(1<<d)){const nx=c.x+DX[d],ny=c.y+DY[d];if(nx<0||ny<0||nx>=P.C||ny>=P.RW)continue;const n=P.at(nx,ny);if(!lit.has(n)&&(mask(n)&(1<<OPP[d]))){lit.add(n);q.push(n)}}}
  P.lit=lit;const e=P.at(P.c1,P.RW-1);return lit.has(e)&&(mask(e)&4)}
-function startPuzzle(n){P=makeLevel(n);placeGrid();let g=0;while(light()&&g++<20){const c=P.cells.find(c=>c.path>=0&&!c.fixed);c.r=(c.r+1)%4}go('puzzle');P.t0=T;track('puzzle-'+(n+1)+'-start');puzzleUI()}
-function puzzleUI(){ui(`<div class="top"><button class="btn s g" data-a="home">&#8962; Home</button><span class="pill">Friend ${P.n+1} / 10</span><button class="btn s" data-a="hint">&#128161; Hint</button></div>
- <div class="tip" style="top:${GEO.y0+GEO.cs*P.RW+GEO.cs*1.55+8}px">${P.n===0?'Tap a tile to turn it.':'Turn the tiles. Send the light to '+FR[P.n].name+'.'}</div>`)}
+function startPuzzle(n,daily){P=daily?makeLevel(0,daily):makeLevel(n);if(daily){P.n=daily.k;P.daily=1}placeGrid();let g=0;while(light()&&g++<20){const c=P.cells.find(c=>c.path>=0&&!c.fixed);c.r=(c.r+1)%4}go('puzzle');P.t0=T;track(daily?'door-start':'puzzle-'+(n+1)+'-start');puzzleUI()}
+// ---------- M2: daily visitor at the door + daily gift (no decay, no streaks) ----------
+function dayHash(){let h=7;for(const ch of TODAY)h=(h*31+ch.charCodeAt(0))>>>0;return h}
+function doorReady(){return S.done.length>0&&S.doorDay!==TODAY&&(S.first!==TODAY||S.done.length===10)}
+function giftReady(){return S.done.length>0&&S.giftDay!==TODAY}
+function doorFriend(){return S.done[dayHash()%S.done.length]}
+function startDoor(){track('door-open');const h=dayHash(),k=doorFriend();startPuzzle(k,{k,c:4,r:5,len:8+h%3,wrong:6,snow:1+h%2,candle:h%2,seed:h%100000})}
+function puzzleUI(){ui(`<div class="top"><button class="btn s g" data-a="home">&#8962; Home</button><span class="pill">${P.daily?'Visitor':'Friend '+(P.n+1)+' / 10'}</span><button class="btn s" data-a="hint">&#128161; Hint</button></div>
+ <div class="tip" style="top:${GEO.y0+GEO.cs*P.RW+GEO.cs*1.55+8}px">${P.daily?FR[P.n].name+' played in the snow. Warm it up!':P.n===0?'Tap a tile to turn it.':'Turn the tiles. Send the light to '+FR[P.n].name+'.'}</div>`)}
 function tapPuzzle(x,y){if(P.won)return;const{cs,x0,y0}=GEO;const i=Math.floor((x-x0)/cs),j=Math.floor((y-y0)/cs);if(i<0||j<0||i>=P.C||j>=P.RW)return;const c=P.at(i,j);if(c.fixed){tone(200,.1,.06);return}
  c.r=(c.r+1)%4;P.taps++;tick();if(light())win()}
 function hint(){track('hint-want');const wrong=P.cells.filter(c=>c.path>=0&&!c.fixed&&rot(c.base,c.r)!==c.sol).sort((a,b)=>a.path-b.path);
  if(P.hints<1&&wrong.length){P.hints++;const c=wrong[0];while(rot(c.base,c.r)!==c.sol)c.r=(c.r+1)%4;c.hintT=T;ting();if(light())win();return}
  track('ad-want-hint');modal(`<h2>More hints?</h2><p>Soon you can watch a short video to get more hints.</p><p style="font-size:14px;opacity:.7">This is not ready yet. Thank you for telling us you want it!</p><button class="btn" data-a="close">OK</button>`)}
-function win(){P.won=true;P.winT=T;const n=P.n;const first=!S.done.includes(n);if(first){S.done.push(n);S.stars+=3;track('puzzle-'+(n+1)+'-done');if(n===0)track('core-done')}save();ui('');tone(660,.2,.08,'triangle');setTimeout(ting,900);setTimeout(melody,1700);setTimeout(()=>winCard(first),2800)}
-function winCard(first){const n=P.n,f=FR[n];modal(`<h2>${f.name} is warm!</h2><p>${f.joke}</p>${first?`<p><b>+3 &#11088;</b> &nbsp;${f.name} moves into your Lantern House.</p>`:''}
+function win(){P.won=true;P.winT=T;const n=P.n;const first=!P.daily&&!S.done.includes(n);if(P.daily){S.doorDay=TODAY;S.stars+=2;S.bond[n]=Math.min(5,(S.bond[n]||0)+1);track('door-done')}if(first){S.done.push(n);S.stars+=3;track('puzzle-'+(n+1)+'-done');if(n===0)track('core-done')}save();ui('');tone(660,.2,.08,'triangle');setTimeout(ting,900);setTimeout(melody,1700);setTimeout(()=>winCard(first),2800)}
+function winCard(first){const n=P.n,f=FR[n];if(P.daily){modal(`<h2>${f.name} is warm again!</h2><p>${f.joke}</p><p><b>+2 &#11088;</b> &nbsp;&#10084; ${S.bond[n]} / 5</p><p style="font-size:15px">Tomorrow another friend will knock.</p><button class="btn" data-a="home">Go home</button>`,H*.5);return}modal(`<h2>${f.name} is warm!</h2><p>${f.joke}</p>${first?`<p><b>+3 &#11088;</b> &nbsp;${f.name} moves into your Lantern House.</p>`:''}
  <button class="btn" data-a="after">${first?'Go home':'OK'}</button>`,H*.52)}
 function drawPuzzle(){sky(.4);snowFall(25,.5);const{cs,x0,y0}=GEO,n=P.n,wt=P.won?Math.min(1,(T-P.winT)/2.4):0;
  // board
@@ -247,7 +258,23 @@ const SLOT=i=>{const row=i<5?0:1,col=i%5;return[45+col*75,(H<700?222:240)+row*(H
 let hop={},hug=0,bounce=0,press=null;
 function houseUI(){const next=nextFriend();ui(`<div class="top"><span class="pill">&#11088; ${S.stars}</span><span class="pill">Friends ${S.done.length} / 10</span><button class="btn s g" data-a="shop">&#127873; Shop</button></div>
  <div style="position:absolute;left:30px;right:30px;bottom:${H<700?18:34}px">${next>=0?`<button class="btn" style="width:100%" data-a="play">Help ${FR[next].name} &#10140;</button>`:`<button class="btn" style="width:100%" data-a="more">More friends?</button>`}
- <div style="display:flex;gap:10px;margin-top:10px"><button class="btn s g" style="flex:1" data-a="story">&#128214; Story</button>${S.done.length?`<button class="btn s g" style="flex:1" data-a="replay">&#128260; Play again</button>`:''}</div></div>`)}
+ <div style="display:flex;gap:8px;margin-top:10px"><button class="btn s g" style="flex:1" data-a="story">&#128214; Story</button>${S.done.length?`<button class="btn s g" style="flex:1" data-a="replay">&#128260; Again</button><button class="btn s g" style="flex:1" data-a="share">&#128247; Share</button>`:''}</div></div>
+ ${giftMode?`<div class="tip" style="top:${SLOT(9)[1]+26}px;font-size:18px;opacity:1">Tap a friend to give the gift.</div>`:''}
+ ${giftReady()&&!giftMode?`<button class="btn s knock" style="position:absolute;left:10px;top:${houseFY()-58}px;width:104px" data-a="gift">&#127873; Gift</button>`:''}
+ ${doorReady()?`<button class="btn s knock" style="position:absolute;right:10px;top:${houseFY()-58}px;width:104px" data-a="door">&#128682; Knock!</button>`:''}
+ ${!giftReady()&&!doorReady()&&S.giftDay===TODAY?`<div class="tip" style="top:${houseFY()+14}px">Tomorrow: a new gift and a visitor.</div>`:''}`)}
+function houseFY(){return H*(H<700?.78:.74)}
+let giftMode=false,shareFx=null;
+function giveGift(i){giftMode=false;S.giftDay=TODAY;const b=S.bond[i]=Math.min(5,(S.bond[i]||0)+1);save();track('gift-give');if(b===3)track('bond-3');if(b===5)track('bond-5');
+ shareFx={t:T,k:i};hop[i]=T+1.1;setTimeout(ting,700);houseUI();
+ setTimeout(()=>{const f=FR[i];modal(`<h2>${f.name} feels loved!</h2><p style="font-size:26px;color:#e0505a">${'&#10084;'.repeat(b)}<span style="opacity:.25">${'&#10084;'.repeat(5-b)}</span></p>${b===3?`<p><b>New!</b> ${MEM[i]}</p>`:b===5?`<p><b>Best friends!</b> ${f.name} and Ranta.</p>`:''}<p style="font-size:15px">Come back tomorrow for a new gift.</p><button class="btn" data-a="home">OK</button>`,H*.2)},1900)}
+function shareHouse(){track('share-tap');const w=1080,h=1350,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+ const q=cv.width/W,y0=40,y1=houseFY()+28,sc=Math.min(w/W,(h-260)/(y1-y0)),dw=W*sc,dh=(y1-y0)*sc;x.fillStyle='#4a2c30';x.fillRect(0,0,w,h);x.drawImage(cv,0,y0*q,cv.width,(y1-y0)*q,(w-dw)/2,(h-260-dh)/2,dw,dh);
+ x.fillStyle='#fff6e6';x.fillRect(0,h-260,w,260);x.fillStyle='#3a2428';x.textAlign='center';x.font='700 64px Trebuchet MS,sans-serif';x.fillText('My Lantern House: '+S.done.length+' friends',w/2,h-160);
+ x.font='40px Trebuchet MS,sans-serif';x.fillText('Play: ranta46.github.io/paintparade/ranta',w/2,h-80);
+ c.toBlob(bl=>{if(!bl)return;const file=new File([bl],'lantern-house.png',{type:'image/png'});const text="Ranta's Lantern House - "+S.done.length+" friends are warm now.",url='https://ranta46.github.io/paintparade/ranta/?s=share';
+  if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text,url}).then(()=>track('share-done')).catch(()=>{})}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='lantern-house.png';document.body.appendChild(a);a.click();a.remove();track('share-done');modal(`<h2>Saved!</h2><p>Your Lantern House picture is saved. Show it to a friend!</p><button class="btn" data-a="home">OK</button>`)}},'image/png')}
 function nextFriend(){for(let i=0;i<10;i++)if(!S.done.includes(i))return i;return -1}
 function drawHouse(){const lit=S.done.length/10;
  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,rgb(mix([70,46,60],[150,92,70],lit)));g.addColorStop(1,rgb(mix([40,26,40],[96,56,46],lit)));ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
@@ -257,14 +284,21 @@ function drawHouse(){const lit=S.done.length/10;
  ctx.fillStyle='#fff4e0';ctx.font='700 21px Trebuchet MS,sans-serif';ctx.textAlign='center';ctx.fillText("Ranta's Lantern House",195,wy+wh+26);
  // shelves + friends
  for(let i=0;i<10;i++){const[x,y]=SLOT(i);if(i%5===0){ctx.fillStyle='#5b3a2c';rr(12,y+2,366,12,5);ctx.fill()}
-  if(S.done.includes(i)){const h=hop[i]&&T-hop[i]<.6;drawFriend(i,x,y+(h?-Math.sin((T-hop[i])/.6*Math.PI)*22:0),48,1,{mood:h?'grin':undefined})}
+  if(S.done.includes(i)){const h=hop[i]&&T-hop[i]>0&&T-hop[i]<.6;drawFriend(i,x,y+(h?-Math.sin((T-hop[i])/.6*Math.PI)*22:0),48,1,{mood:h?'grin':undefined});
+   const b=S.bond[i]||0;for(let j=0;j<b;j++)heart(x-(b-1)*5+j*10,y+11,4,'#ff7a86');
+   if(giftMode){ctx.strokeStyle=`rgba(255,230,140,${.5+.4*Math.sin(T*6)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-24,31,0,7);ctx.stroke()}}
   else{ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(x,y-24,20,0,7);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(255,255,255,.3)';ctx.font='700 18px sans-serif';ctx.fillText('?',x,y-18)}}
  // floor + Ranta
  const fy=H*(H<700?.78:.74);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(0,fy,W,H-fy);
  const hg=Math.min(1,hug),b=bounce>0?Math.sin((1-bounce)*Math.PI*2)*(bounce)*30:0;
  const s=.3+.18*hg,y=fy+10-Math.abs(Math.sin(T*1.6))*6-b+hg*60;
- drawRanta(195,y,s,{mouth:hg>.3||bounce>0?'grin':'smile',blink:bounce>0?0:blinkAt(),flame:1+.2*hg+.15*Math.max(0,bounce),squash:bounce>0?1+Math.sin(bounce*20)*.08:1,looky:hg*.5})}
-function tapHouse(x,y){const fy=H*(H<700?.78:.74);if(Math.abs(x-195)<70&&y>fy-170&&y<fy+20){bounce=1;boing();return}
+ let sf=1;if(shareFx){const t=T-shareFx.t;if(t>3){shareFx=null}else{sf=t<.3?1-.68*t/.3:t<.9?.32:Math.min(1.35,.32+(t-.9)*3);const[sx,sy]=SLOT(shareFx.k);
+   if(t>.3&&t<.9){const u=(t-.3)/.6;glow(195+(sx-195)*u,y-110*s/.3+(sy-24-(y-110*s/.3))*u-Math.sin(u*Math.PI)*60,26,[255,236,170],1)}
+   if(t>.9)for(let j=0;j<4;j++){const u=((t-.9)*.8+j*.25)%1;ctx.globalAlpha=1-u;heart(sx+Math.sin(j*2+t*3)*14,sy-40-u*60,6,'#ff6f7d');ctx.globalAlpha=1}}}
+ if(giftReady()&&!giftMode){const gx=60,gy=fy-70+Math.sin(T*2)*3;glow(gx,gy,40,[255,200,120],.5);ctx.fillStyle='#e0505a';rr(gx-16,gy-14,32,26,5);ctx.fill();ctx.fillStyle='#ffd98a';ctx.fillRect(gx-3,gy-14,6,26);ctx.fillRect(gx-16,gy-4,32,5);ctx.beginPath();ctx.ellipse(gx-7,gy-17,7,4,-.4,0,7);ctx.ellipse(gx+7,gy-17,7,4,.4,0,7);ctx.fill()}
+ drawRanta(195,y,s,{mouth:hg>.3||bounce>0||(shareFx&&T-shareFx.t>.9)?'grin':shareFx?'line':'smile',blink:bounce>0?0:blinkAt(),flame:sf*(1+.2*hg+.15*Math.max(0,bounce)),squash:bounce>0?1+Math.sin(bounce*20)*.08:1,looky:hg*.5})}
+function heart(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y+r);ctx.bezierCurveTo(x-r*1.6,y-r*.2,x-r*.7,y-r*1.4,x,y-r*.5);ctx.bezierCurveTo(x+r*.7,y-r*1.4,x+r*1.6,y-r*.2,x,y+r);ctx.fill()}
+function tapHouse(x,y){const fy=H*(H<700?.78:.74);if(giftMode){for(let i=0;i<10;i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<34&&y>sy-60&&y<sy+14){giveGift(i);return}}return}if(Math.abs(x-195)<70&&y>fy-170&&y<fy+20){bounce=1;boing();return}
  for(let i=0;i<10;i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<32&&y>sy-56&&y<sy+6){hop[i]=T;tone(880+i*60,.3,.08,'triangle');return}}}
 // ---------- TITLE ----------
 function titleUI(){ui(`<div class="cap" style="top:${H*.1}px;font-size:34px">Ranta's<br>Lantern House</div><div class="tip" style="bottom:${H*.1}px;font-size:20px;opacity:1">Tap to start</div>`)}
@@ -278,7 +312,7 @@ function shop(only){track('shop-open');const list=only?OFFERS.filter(o=>o.id===o
 // ---------- actions ----------
 let afterClose=null;
 function act(a,el){
- if(a==='home'){go('house');houseUI()}
+ if(a==='home'){giftMode=false;go('house');houseUI()}
  else if(a==='hint')hint();
  else if(a==='close'){if(scene==='puzzle'&&!P.won)puzzleUI();else{go('house');houseUI()}}
  else if(a==='after'){const n=P.n;if(n===4&&!S.ch1){startStory('ch1end','ch1');return}go('house');houseUI();if(S.done.length===10&&!S.allSeen){S.allSeen=1;save();setTimeout(moreFriends,600)}}
@@ -288,6 +322,9 @@ function act(a,el){
  else if(a==='extra'){if(!S.extra){S.extra=1;save()}track('extra-want');modal(`<h2>Thank you!</h2><p>New friends are coming soon. Come back tomorrow and see Ranta!</p><button class="btn" data-a="home">OK</button>`)}
  else if(a==='story'){startStory(S.ch1?'ch1end':'intro','house')}
  else if(a==='shop')shop();
+ else if(a==='gift'){giftMode=true;track('gift-open');houseUI()}
+ else if(a==='door')startDoor();
+ else if(a==='share')shareHouse();
  else if(a.startsWith('want-')){const id=a.slice(5),o=OFFERS.find(x=>x.id===id);track('offer-tap-'+id);track('buy-intent-'+id);track('price-'+o.tier+'-tap');S.intents[id]=1;save();shop(el.closest('.card').querySelectorAll('.offer').length===1?id:undefined)}}
 function moreFriends(){modal(`<h2>All 10 friends are home!</h2><p>Hoshi is looking for the gray bag. Chapter 2 is coming soon.</p><button class="btn" data-a="extra">I want more friends now!</button><button class="btn g" data-a="home">Back to the house</button>`)}
 function storyNext(){ST.i++;if(ST.i<STORIES[ST.id].length){sceneT=0;storyUI();return}
@@ -311,7 +348,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;sceneT+
  if(scene==='title')drawTitle();else if(scene==='story')drawStory();else if(scene==='puzzle')drawPuzzle();else drawHouse();
  requestAnimationFrame(loop)}
 // test hook (read-only state for the automated play-through)
-window.__rl={H:()=>H,scene:()=>scene,P:()=>P,GEO:()=>GEO,K:()=>K,S:()=>S,mask,rot};
+window.__rl={doorReady,giftReady,H:()=>H,scene:()=>scene,P:()=>P,GEO:()=>GEO,K:()=>K,S:()=>S,mask,rot};
 if(S.intro){go('house');houseUI()}else titleUI();
 requestAnimationFrame(loop);
 </script>
