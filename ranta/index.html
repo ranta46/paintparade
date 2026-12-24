@@ -353,6 +353,7 @@ let scene='title',sceneT=0;function go(s){scene=s;sceneT=0}
 let tapped=!!S.tap1;function firstTap(){audio();if(!S.tap1){S.tap1=1;save();track('first-tap')}}
 // ---------- STORY scenes ----------
 const STORIES={
+ intro2:[{d:'dark',t:'One night, all the town\'s lights went out.'},{d:'cold',t:'Now everything is cold. But Ranta can help!'}],
  intro:[{d:'lit',t:'This is a little town in winter.'},{d:'dark',t:'One night, all the lights went out.'},{d:'cold',t:'Now everything is cold. Brrr...'},{d:'ranta',t:'But Ranta has a little light.'}],
  ch2start:[{d:'trail',t:'Hoshi found little lights in the snow.'},{d:'trail2',t:'They make a path. Where does it go?'}],
  ch2end:[{d:'tower',t:'The path goes to the old clock tower.'},{d:'shadow',t:'Someone is up there, with the gray bag.'},{d:'shadow2',t:'Is it... crying?'}],
@@ -776,7 +777,7 @@ function visitUI(){const v=VISIT,left=S.visited&&S.visited[v.h],mine=!!S.intro;u
  <div style="position:absolute;left:30px;right:30px;bottom:${H<700?18:34}px"><div style="text-align:center;font-weight:700;font-size:${H<700?15:17}px;margin-bottom:${H<700?6:12}px;text-shadow:0 1px 4px #000,0 0 8px #000">${left?'Your light is here. Thank you!':v.n+' little friends live here. Say hi!'}</div>${left?'':`<button class="btn knock" style="width:100%" data-a="visitlight">&#10024; Leave a little light</button>`}<button class="btn${left?'':' g'}" style="width:100%;margin-top:10px" data-a="visitplay">${mine?'Go to my house':'Make my own house'} &#10140;</button></div>`)}
 function visitLight(){const v=VISIT;if(!v||(S.visited&&S.visited[v.h]))return;S.visited=S.visited||{};S.visited[v.h]=1;S.stars+=1;save();track('visit-light');track('lights-'+v.h);
  shareFx={t:T,k:v.n-1};setTimeout(ting,700);ui('');setTimeout(()=>{if(scene==='visit')modal(`<h2>Your light is on its way!</h2><p>Your friend will see it.<br>When you share light, it comes back.</p><p><b>+1 &#11088;</b></p><button class="btn" data-a="visitui">OK</button>`,H*.2)},1900)}
-function visitPlay(){track(S.intro?'visit-home':'visit-play');VISIT=null;GUEST=null;shareFx=null;try{history.replaceState(null,'',location.pathname)}catch(e){}if(!S.intro)startStory('intro','p0');else{go('house');houseUI()}}
+function visitPlay(){track(S.intro?'visit-home':'visit-play');VISIT=null;GUEST=null;shareFx=null;try{history.replaceState(null,'',location.pathname)}catch(e){}if(!S.intro)startStory('intro2','p0');else{go('house');houseUI()}}
 function inviteLink(){track('visit-send-tap');S.visSent=1;save();const d=(S.deco.rug?1:0)|(S.deco.lights?2:0)|(S.deco.tree?4:0)|(S.deco.jar?8:0),n=Math.max(1,Math.min(65,S.done.length));
  const url='https://ranta46.github.io/paintparade/ranta/?s=visit&v='+n+'&d='+d+'&h='+S.hid,text='Come and see my Lantern House! '+n+' little friends live here.';
  const ok=how=>modal(`<h2>Your door is open!</h2><p>${how}</p><p>When a friend leaves a little light, it comes back to you.</p><button class="btn" data-a="home">OK</button>`,H*.2);
@@ -830,8 +831,24 @@ function heart(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y+r);ctx.be
 function tapHouse(x,y){const fy=H*(H<700?.78:.74);if(giftMode){for(let i=0;i<total();i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<34&&y>sy-60&&y<sy+14){giveGift(i);return}}return}if(walkBack()&&Math.abs(x-246)<26&&Math.abs(y-(fy-28))<26){walkClaim();return}if(!walking()&&Math.abs(x-195)<70&&y>fy-170&&y<fy+20){react('house');return}
  for(let i=0;i<total();i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<32&&y>sy-56&&y<sy+6){hop[i]=T;tone(880+i*60,.3,.08,'triangle');return}}}
 // ---------- TITLE ----------
-function titleUI(){ui(`<div class="cap" style="top:${H*.1}px;font-size:34px">Ranta's<br>Lantern House</div><div class="tip" style="bottom:${H*.1}px;font-size:20px;opacity:1">Tap to start</div>`)}
-function drawTitle(){sky(.5);snowFall(40);const a=Math.min(1,sceneT/.8);drawRanta(195,H*.68,.5,{flame:.6+.5*a,mouth:'smile',blink:blinkAt(),looky:.2});drawFriend(0,80,H*.8,48,0);drawFriend(1,315,H*.8,48,0);if(GIFTIN!==null){drawJar(318,H*.6,1.5);ctx.fillStyle='#fff4e0';ctx.font='700 16px Trebuchet MS,sans-serif';ctx.textAlign='center';ctx.fillText('For you!',318,H*.6+22)}}
+let TS=null;// title share: new players warm Mug with one tap (first 10 seconds = the whole game in one beat)
+function titleUI(){const hook=GIFTIN===null&&!S.intro;if(hook&&!TS)track('title-v2');ui(`<div class="cap" style="top:${H*.07}px;font-size:34px">Ranta's<br>Lantern House</div>`+(hook?`<div id="tcap" class="tip" style="bottom:${H*.07}px;opacity:1"><span style="background:rgba(27,20,48,.85);padding:10px 20px;border-radius:22px;font-size:19px">${TS?'Thank you! The light came back.':'Mug is cold! Tap Ranta &#9757;'}</span></div>`:`<div class="tip" style="bottom:${H*.1}px;font-size:20px;opacity:1">Tap to start</div>`))}
+function titleTap(){if(!TS){TS={t:T};track('title-share');tone(523,.3,.1,'triangle');tone(784,.4,.08,'triangle',.85);tone(1047,.5,.07,'triangle',1.5);return}if(T-TS.t>.6){startStory('intro2','p0')}}
+function drawTitle(){sky(.5);snowFall(40);const a=Math.min(1,sceneT/.8);
+ if(GIFTIN!==null||S.intro){drawRanta(195,H*.68,.5,{flame:.6+.5*a,mouth:'smile',blink:blinkAt(),looky:.2});drawFriend(0,80,H*.8,48,0);drawFriend(1,315,H*.8,48,0);if(GIFTIN!==null){drawJar(318,H*.6,1.5);ctx.fillStyle='#fff4e0';ctx.font='700 16px Trebuchet MS,sans-serif';ctx.textAlign='center';ctx.fillText('For you!',318,H*.6+22)}return}
+ const rx=130,ry=H*.74,rs=.42,mx=285,my=H*.8,fx=rx,fy=ry-rs*330;const u=TS?T-TS.t:-1;
+ // light goes to Mug (0-.8s), Mug warms (.8-1.4s), light comes back bigger (1.5-2.2s)
+ const fl=u<0?.75:u<.8?.75-.43*(u/.8):u<1.5?.32:u<2.2?.32+1.03*((u-1.5)/.7):1.35-.25*Math.min(1,(u-2.2)/1.5);
+ const warm=u<.8?0:Math.min(1,(u-.8)/.6);
+ if(u<0){const p=(T*1.4)%1;ctx.strokeStyle=`rgba(255,220,150,${1-p})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(rx,ry-rs*170,60+p*40,0,7);ctx.stroke()}
+ drawRanta(rx,ry,rs,{flame:fl,mouth:u>1.4?'smile':u>=0?'o':'line',blink:blinkAt(),lookx:.6,looky:.1,squash:u>=0&&u<.25?1-.12*Math.sin(u/.25*Math.PI):1});
+ drawFriend(0,mx,my,82,warm,{hop:u>1.4&&u<2.6});
+ const arc=(k)=>{const x=fx+(mx-fx)*k,y=fy+(my-50-fy)*k-Math.sin(k*Math.PI)*70;return[x,y]};
+ if(u>=0&&u<.8){const[x,y]=arc(u/.8);glow(x,y,30,[255,200,110],.95);ctx.fillStyle='#fff4d0';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill()}
+ if(u>=1.5&&u<2.2){const[x,y]=arc(1-(u-1.5)/.7);glow(x,y,38,[255,210,120],.95);ctx.fillStyle='#fff4d0';ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill()}
+ if(u>=.8&&u<1.6)glow(mx,my-30,90*(u-.8),[255,200,110],.5*(1.6-u));
+ if(u>1.4&&!TS.ui){TS.ui=1;titleUI()}
+ if(u>3.4&&scene==='title')startStory('intro2','p0')}
 // ---------- modal / shop ----------
 function modal(html,top){const t=top??H*.18;ui(`<div style="position:absolute;inset:0;background:rgba(10,6,20,.45)"></div><div class="card" style="top:${t}px;max-height:${H-t-12}px;overflow-y:auto">${html}</div>`)}
 const OFFERS=[{id:'starter',name:'Starter Pack',what:'A cozy house set + 100 stars',price:'0.99',tier:1},{id:'giftpass',name:'Gift a Chapter',what:'Give the next chapter to a friend. They play it free.',price:'1.99',tier:2},{id:'pass',name:'Chapter Pass',what:'Play the next chapter first + a special Ranta scene',price:'2.99',tier:3},{id:'support',name:'Thank-you Pack',what:'Ranta and friends say thank you, with a cozy house light',price:'4.99',tier:5}];
@@ -945,7 +962,7 @@ function act(a,el){
  else if(a==='sharepic')shareHouse();
  else if(a==='clip')makeClip();
  else if(a==='send')sendLight();
- else if(a==='giftok'){if(!S.gotGift){S.gotGift=1;S.stars+=5;S.deco.jar=1;S.giftFrom=GIFTIN;save();track('gift-recv');ting()}GIFTIN=null;try{history.replaceState(null,'',location.pathname)}catch(e){}if(!S.intro)startStory('intro','p0');else{go('house');houseUI()}}
+ else if(a==='giftok'){if(!S.gotGift){S.gotGift=1;S.stars+=5;S.deco.jar=1;S.giftFrom=GIFTIN;save();track('gift-recv');ting()}GIFTIN=null;try{history.replaceState(null,'',location.pathname)}catch(e){}if(!S.intro)startStory('intro2','p0');else{go('house');houseUI()}}
  else if(a.startsWith('want-')){const id=a.slice(5),o=OFFERS.find(x=>x.id===id);track('offer-tap-'+id);track('buy-intent-'+id);track('price-'+o.tier+'-tap');S.intents[id]=1;save();shop(el.closest('.card').querySelectorAll('.offer').length===1?id:undefined)}}
 function moreFriends(){if(S.ch2&&!S.ch3s){modal(`<h2>All 15 friends are home!</h2><p>Who is in the clock tower? Chapter 3 is here!</p><button class="btn" data-a="ch3">Play Chapter 3</button><button class="btn g" data-a="home">Back to the house</button>`);return}
  if(S.ch12){track('ch13-offer-view');modal(`<h2>All 65 friends are home!</h2><p>Whose big footprints are in the snow? Chapter 13 is coming soon.</p><button class="btn" data-a="ch13pass">Play Chapter 13 first</button><button class="btn g" data-a="extra">I want Chapter 13 now!</button><button class="btn s g" style="width:100%" data-a="voteend">&#128499; Who should Ranta help next?</button><button class="btn s g" style="width:100%" data-a="endclip">&#127916; Make a movie of my house</button><button class="btn s g" style="width:100%" data-a="home">Back to the house</button>`,H*.12);return}
@@ -980,7 +997,7 @@ function storyNext(){ST.i++;if(ST.i<STORIES[ST.id].length){sceneT=0;storyUI();re
 // ---------- input ----------
 function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/K,(e.clientY-r.top)/K]}
 cv.addEventListener('pointerdown',e=>{firstTap();const[x,y]=pt(e);
-if(scene==='title'){if(GIFTIN!==null){giftIn();return}if(!S.intro)startStory('intro','p0');else{go('house');houseUI()}}
+if(scene==='title'){if(GIFTIN!==null){giftIn();return}if(!S.intro)titleTap();else{go('house');houseUI()}}
  else if(scene==='story'){if(sceneT>.35)storyNext()}
  else if(scene==='puzzle')tapPuzzle(x,y);
  else if(scene==='house'){tapHouse(x,y);press={x,y,t:T}}
