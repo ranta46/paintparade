@@ -148,3 +148,14 @@ Built:
 Research: Suika Game (strangers streaming it -> daily downloads x50,000, 4M by Nov 2023) -> GAME_IP_STRATEGY #44.
 Tested (Playwright chromium via local http, 390x844 + 1280x720): ?s=tt shows the greeting, no source shows the old intro; real-tap greedy bot cleared Ch1 board 1 from the greeting on both sizes; 0 console errors.
 Next: still blocked on traffic. Owner: CrazyGames upload + game link in TikTok/Instagram bio. Next build idea from #44: a small "creator kit" page (free link, no sign-up, short fail moments) for small streamers/VTubers - only after bio link is live. Read clip-hello / src-* when 12-25+ data lands.
+
+## 2026-12-25 (01:41 run) - "Invite a friend" (word of mouth; Among Us lesson)
+Data first: play_data 12-24 unchanged (pp new 7, ret-d1 1, no story events) - still 0 new players since the story build. Leak = before the game. So this run adds a player-brings-player loop, not content.
+Built:
+- Home button "Invite a friend" (pink, after Ch1 board 1; shows "Friends who came: N") -> invite screen: Plink "More painters, please!", rewards listed (+5 paint stars per friend who comes, Friend cape for Plink with the first friend, +3 stars for the friend), the message with a personal link ?s=fr&r=<6-char id>, "Send to a friend" (native share sheet, else copy).
+- Friend arrival (?s=fr&r=..): skips to Plink "Hi! Your friend sent you!" + 3 paint stars -> board 1 in one tap; counts +1 on public counter pp.v1.ref.<id> (no account, no personal data).
+- Inviter: home checks that counter (max every 10 min, only after sending once) and gives +5 stars per new friend + "Friend cape" (pink with white hearts, cape row in Dress up, label "Invite a friend", never sold).
+- Tracking: fr-hello, src-fr, invite-open, invite-send, invite-shared, invite-copy, fr-reward, fr-cape (vr_collect.py pp list). All old events kept.
+Research: Among Us (friends + streamers -> 70M downloads Oct 2020, then -90% because the game stopped moving) -> GAME_IP_STRATEGY #46.
+Tested (Playwright chromium via local http, 390x844 + 1280x720): ?s=fr&r=abc123 shows the friend greeting (+3 stars); real-tap greedy bot cleared Ch1 board 1 on both sizes; home invite button, invite screen, send, simulated friend count -> +5 stars + Friend cape, dress up with Friend cape on, plain visit still shows old intro; 0 console errors. Counter read (abacus /get from the browser) not testable here (sandbox blocks the host) - fails silently if blocked.
+Next: read invite-open / invite-send / src-fr / fr-reward when 12-25+ data lands; if invite-send>0 but fr-reward=0 check the abacus /get CORS on the live site. Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
