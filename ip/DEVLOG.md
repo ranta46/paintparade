@@ -206,3 +206,16 @@ Built:
 Research: LINE stickers -> LINE Friends ($270M+/year stickers by 2016) -> GAME_IP_STRATEGY #60.
 Tested (Playwright chromium via local http, 390x844 + 1280x720): ?s=stk greeting; bot cleared Ch1 board 1 on both sizes; home tile, sticker screen (3 locked after board 1), all-unlocked screen, send -> save link, 720 card looked at; 0 console errors.
 Next: read stk-send / pic-share / invite-send / home-tile-* when 12-25+ data lands; fix the biggest funnel leak first. Later: paid sticker pack per chapter (demand event only until owner says go). Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
+
+## 2026-12-25 (07:41 run) - Chapter 5 "Misty Hills" (story progress; Hello Kitty Island Adventure lesson)
+Data first: no 12-25 play_data yet; pp 12-24 unchanged (new 7, ret-d1 1, no story events). Leak = before the game (owner levers). The last 7 runs added share loops; this run moves Plink's STORY forward instead (the owner's revenue base + new cliffhanger beat for clips).
+Built:
+- Chapter 4 end now opens Chapter 5 ("Chapter 5 is open: Misty Hills!", yellow "Follow it into the fog!"). Old ch5-want fake door replaced; demand moves to "I want Chapter 6!" (ch6-want).
+- ch5Intro: grey misty hills, grey footprints up to a grey stage; Plink "The fog took the grey blob up here. It knows my name. I must know why!".
+- 6 boards (12x12 pictures, difficulty 4,4,5,5,5,5): Fog Road/Zip, Windmill/Stack, Book Tree/Sage (the last 3 members no chapter gave), Moon Pond/Finn, Music Box/Tock, First Stage/Dot (old friends come back; owned ones give shards).
+- chapter5End: on the first parade stage the grey look-alike puts down a tiny grey hat like Plink's, says "You forgot me." and walks into the hills; Plink "My old hat?! Who ARE you?!"; "Chapter 6: Coming soon" + I want Chapter 6!.
+- Map tabs show "Ch. 1..5" when there are 5 chapters; home Story button covers Ch5 / "Chapter 6 coming soon"; offer "Chapter 6 Pass" (was Chapter 5 Pass; still a fake door, early access only - story is never sold); note 14 + notes screen no longer promise Chapter 5.
+- Tracking: ch5-start, ch5-board-1..6, ch5-fail-1..6, ch5-done, ch6-want (vr_collect.py pp list). All old events kept.
+Research: Hello Kitty Island Adventure (permanent story chapters + timed events, PC peak 8,393 CCU) -> GAME_IP_STRATEGY #63.
+Tested (Playwright chromium via local http, 390x844 + 1280x720): ?s=tt greeting -> real-tap greedy bot cleared Ch1 board 1 on both sizes; with ch1-4 done: Ch4 end -> Ch5 intro -> map -> Fog Road intro -> bot cleared Ch5 board 1 (Zip joins) on both sizes; Ch5 end + I want Chapter 6; full Ch5 map; home; 0 console errors; screenshots looked at (tiny hat redrawn to read as a hat). Portal build ok.
+Next: read 12-25+ data (story events, home-tile-*, share events) and fix the biggest leak; if still 0 new players, keep story/characters moving at low cost. Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
