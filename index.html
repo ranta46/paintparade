@@ -656,6 +656,11 @@ function intro(){track('story-start');const clip=/^(tt|tiktok|ig|yt|th|bs|sv|x|f
   ov.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>{audio();if(b.dataset.x==='next'&&page===0){page=1;render();tone(660,.08,.05,'triangle')}else startStory(0,true)}))};
  render()}
 
+// 12-25 cold open (Apple 'start play at launch' + Google Play 'first ten minutes', GAME_IP_STRATEGY #64/#65): a new player lands ON board 1 - the picture is in colour, the Grey drains it in 2 s, Plink says hi, TAP ring. 0 taps before play (was 2 story pages).
+function coldStart(){track('story-start');track('cold-start');const src=S.src||'',clip=/^(tt|tiktok|ig|yt|th|bs|sv|x|fb|pin)$/.test(src);if(src==='stk')track('stk-hello');if(clip)track('clip-hello');if(src==='fr')track('fr-hello');if(src==='pic')track('pic-hello');
+ startStory(0,'cold');banner=null;RUN.cold=performance.now();PL.say='';const hi=clip?'Hi! You saw me in a video!':src==='fr'?'Hi! Your friend sent you! +3 stars':src==='pic'?'Hi! Your friend painted this!':src==='stk'?'Hi! You got my sticker!':"Hi! I'm Plink!";
+ setTimeout(()=>{if(RUN.mode==='story')plinkSay(hi,2.4)},300);setTimeout(()=>{if(RUN.mode==='story'&&RUN.story===0&&L&&!L.done)plinkSay('Help me paint it back!',3.4)},2800)}
+
 // ---- chapter 1 map ----
 function storyMap(c){c=c??curCh();if(!chOpen(c))c=0;const C=CHS[c],CB=C.b,done=S[C.k]||0;show(`<div class="duo" style="grid-template-columns:repeat(${CHS.length},minmax(0,1fr))">${CHS.map((X,j)=>`<button class="btn ${j===c?'':'g'}" style="min-height:40px;padding:6px;font-size:14px" data-a="map" data-c="${j}" ${chOpen(j)?'':'disabled'}>${CHS.length>4?'Ch. ':'Chapter '}${j+1}</button>`).join('')}</div><h2>Chapter ${c+1}</h2><p>${C.name} · ${done}/6 painted</p><div class="bar" style="width:min(300px,100%)"><i style="width:${done/6*100}%"></i></div>
  <div class="map">${CB.map((b,i)=>`<button class="spot${i>done?' lock':''}" data-a="sb" data-c="${c}" data-b="${i}" ${i>done?'disabled':''}><canvas width="96" height="96" data-pic="${i}"></canvas><b>${i+1}. ${b[0]}</b><small>${i<done?MEM[b[1]][0]+' joined!':i===done?'Help '+MEM[b[1]][0]:'Locked'}</small></button>`).join('')}</div>
@@ -666,7 +671,7 @@ function boardIntro(i,c=0){const b=CHX(c).b[i],m=MEM[b[1]];show(`<canvas id="bi"
  ()=>{drawPic($('bi'),b[4],'grey',true);plinkDraw(32,38,20,$('bp').getContext('2d'),{say:'',t:0,hop:0},64)})}
 function startStory(i,fromIntro,c=0){audio();const b=CHX(c).b[i];RUN={mode:'story',chap:c,story:i,seed:4242+c*7001+i*101,target:0,depth:b[3],score:0,mult:1,pops:0,bestCombo:0,up:{},windUsed:false,revived:false,rerolls:0,coins0:S.coins};
  S.team.forEach(k=>{if(S.mem[k])RUN.up[k]=Math.min(lvl(k),UPS[k][3])});RUN.rng=rnd(RUN.seed+17);disp=0;track('run-story');if(!S.tut)tut={step:0,t:0};startBoard();
- L.orig=L.grid.map(r=>r.slice());banner=[`${b[0].toUpperCase()}`,'#ff9f1c',1.6];setTimeout(()=>plinkSay(b[2].length>28?pick(["Let's paint it!",'Pop the grey!']):b[2],2.6),fromIntro?400:200)}
+ L.orig=L.grid.map(r=>r.slice());banner=[`${b[0].toUpperCase()}`,'#ff9f1c',1.6];if(fromIntro!=='cold')setTimeout(()=>plinkSay(b[2].length>28?pick(["Let's paint it!",'Pop the grey!']):b[2],2.6),fromIntro?400:200)}
 function storyWin(){const i=RUN.story,c=RUN.chap||0,C=CHX(c),b=C.b[i],k=b[1],m=MEM[k];track(C.k+'-board-'+(i+1));if(i===0&&c===0)track('board-1');shake=14;flash=1;buzz([20,40,20]);
  for(let q=0;q<70;q++)parts.push({x:180,y:250,vx:(Math.random()-.5)*600,vy:-Math.random()*600,c:Math.random()<.5?'#ffd23f':'#fff',t:-Math.random()*.3});[523,659,784,1047].forEach((f,j)=>tone(f,.28,.08,'triangle',j*.1));
  const first=i>=(S[C.k]||0);if(first)S[C.k]=i+1;S.stars=(S.stars||0)+(first?3:1);const nw=joinMember(k);if(!nw)giveShard(k,2);S.team.forEach(t=>{if(S.mem[t])giveShard(t,1)});S.coins+=first?50:10;if(!S.tut){S.tut=1;tut=null}save();plinkSay(pick(['YES! Colour is back!','So clean!','Parade time!']),2);
@@ -969,6 +974,9 @@ function draw(){const W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*
  L.grid.forEach((r,i)=>r.forEach((c,j)=>{if(!c)return;const x=X0+j*CELL,y=Y0+i*CELL;ctx.fillStyle=L.orig?GREYC[c]:COL[c];ctx.fillRect(x+1,y+1,CELL-2,CELL-2);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x+1,y+1,CELL-2,4);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(x+1,y+CELL-5,CELL-2,4);
   if(S.cb){ctx.fillStyle='rgba(0,0,0,.45)';ctx.font='700 11px sans-serif';ctx.textAlign='center';ctx.fillText(SYM[c],x+CELL/2,y+CELL/2+4)}
   if(L.gold.has(i*N+j)){ctx.strokeStyle=`hsl(45,100%,${55+20*Math.sin(now/150)}%)`;ctx.lineWidth=3;ctx.strokeRect(x+2,y+2,CELL-4,CELL-4)}}));
+ if(RUN.cold&&L.orig){const d=(now-RUN.cold)/1000;if(d>3.2)RUN.cold=0;else{L.grid.forEach((r,i)=>r.forEach((c,j)=>{if(!c)return;const th=1+(i+j)/(2*N)*1.2,a=d<th?1:Math.max(0,1-(d-th)/.35);if(a<=0)return;ctx.globalAlpha=a;ctx.fillStyle=COL[c];ctx.fillRect(X0+j*CELL+1,Y0+i*CELL+1,CELL-2,CELL-2)}));ctx.globalAlpha=1;
+  if(d>1.1){ctx.fillStyle='rgba(58,48,66,.75)';const n=Math.min(9,Math.floor((d-1.1)/.18));for(let k=0;k<n;k++){const fx=X0+CELL*.8+k*(N*CELL-CELL*1.6)/8,fy=Y0+N*CELL*.72+(k%2?-CELL*.5:CELL*.5);ctx.beginPath();ctx.ellipse(fx,fy,CELL*.32,CELL*.46,.4,0,7);ctx.fill()}}
+  ctx.globalAlpha=Math.max(0,Math.min(1,d*4,(3.2-d)*3));ctx.fillStyle='rgba(30,16,36,.78)';ctx.fillRect(X0-4,Y0+N*CELL-42,N*CELL+8,44);ctx.font='700 22px Fredoka,sans-serif';ctx.textAlign='center';ctx.fillStyle=d<1.2?'#ffd23f':'#e2dce8';ctx.fillText(d<1.2?'Hue Town loves colour!':'Then the Grey came...',180,Y0+N*CELL-12);ctx.globalAlpha=1}}
  pops=pops.filter(p=>{p.t+=1/60;const s=CELL*(1+p.t*4);ctx.globalAlpha=Math.max(0,1-p.t*5);ctx.fillStyle=p.c;ctx.fillRect(p.x-s/2,p.y-s/2,s,s);ctx.globalAlpha=1;return p.t<.2});
  shots=shots.filter(s=>{s.t+=1/60;ctx.strokeStyle=s.c;ctx.lineWidth=4;ctx.globalAlpha=Math.max(0,1-s.t*7);ctx.beginPath();ctx.moveTo(s.x0,s.y0);ctx.lineTo(s.x1,s.y1);ctx.stroke();ctx.globalAlpha=1;return s.t<.14});
  parts=parts.filter(p=>{p.t+=1/60;p.vy+=500/60;p.x+=p.vx/60;p.y+=p.vy/60;if(p.t>0){ctx.globalAlpha=Math.max(0,Math.min(1,1-p.t*1.4));ctx.fillStyle=p.c;ctx.fillRect(p.x-3,p.y-3,6,6);ctx.globalAlpha=1}return p.t<.8});
@@ -1007,7 +1015,7 @@ if(REC){document.body.classList.add('rec');S.tut=1;S.snd=0;S.mus=0;window.__bot=
 // challenge links: #c-SEED-SCORE
 function route(){const m=location.hash.match(/^#c-(\d+)-(\d+)$/);if(m){track('chal-open');show(`<h2>You've been challenged!</h2><p>A friend scored</p><div class="big">${Number(m[2]).toLocaleString()}</div><p>You get the exact same boards. Beat it.</p><button class="btn" data-a="chal">Accept challenge</button><button class="btn g" data-a="home">Not now</button>`);ov.querySelector('[data-a=chal]').addEventListener('click',()=>startRun('challenge',Number(m[1]),Number(m[2])));return true}return false}
 addEventListener('hashchange',route);
-if(!route()){if(REC)home();else if(!S.runs&&!S.played){S.played=1;S.storyIntro=1;save();track('instant');intro()}else home()}requestAnimationFrame(loop);
+if(!route()){if(REC)home();else if(!S.runs&&!S.played){S.played=1;S.storyIntro=1;save();track('instant');coldStart()}else home()}requestAnimationFrame(loop);
 }
 </script>
 </body>
