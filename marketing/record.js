@@ -1,6 +1,6 @@
 // Records real gameplay of Paint Parade with a simple bot and logs game events with timestamps.
 //   node record.js <out_dir> <seconds> [mode normal|daily|story] [seed]
-// 12-24: seed 12..17 = Chapter 3 Echo Park boards 1..6 (12-24 night). seed 6..11 = Chapter 2 Market Street boards 1..6 (12-24 PM). mode story plays Plink's Chapter 1 (Hue Town grey pictures -> colour) board 0..5 in order, holds each 'joins the parade' card ~2.6 s, logs {k:'story', v:i}
+// 12-24: seed 18..23 = Chapter 4 Sunny Harbor boards 1..6 (12-24 late night). seed 12..17 = Chapter 3 Echo Park boards 1..6 (12-24 night). seed 6..11 = Chapter 2 Market Street boards 1..6 (12-24 PM). mode story plays Plink's Chapter 1 (Hue Town grey pictures -> colour) board 0..5 in order, holds each 'joins the parade' card ~2.6 s, logs {k:'story', v:i}
 // Output: <out_dir>/session.webm + <out_dir>/events.json  (event t = seconds from video start)
 const {chromium} = require('playwright');
 const fs = require('fs'), path = require('path');

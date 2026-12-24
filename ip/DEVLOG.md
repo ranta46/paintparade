@@ -72,3 +72,14 @@ Research: Pou (one blob you dress up, 500M Play installs by 2017; IAP criticism)
 Tested (Playwright chromium, 390x844 + 1280x720): greedy bot cleared Ch1 board 1 (stars 3) on both sizes; dress screen buy/use all 3 slots, pack fake door, home with outfit, outfit Plink on a story board; save in localStorage; 0 console errors.
 Data: newest play_data still 12-23 (no story events) - no leak to fix yet.
 Next: read the story funnel when 12-24+ data lands and fix the biggest leak; then Chapter 4 (who is the grey look-alike?) or a weekly "Plink news" beat for clips.
+
+## 2026-12-24 (late night) - M3 step 4: Chapter 4 "Sunny Harbor"
+Built:
+- Chapter 3 end now opens Chapter 4 ("Follow the grey blob!") instead of "Coming soon"; Story button "NEW! Follow the grey look-alike". Intro: foggy harbor, grey lighthouse, grey drum beats ringing from the stage (ch4-start).
+- 6 new grey-picture boards (difficulty 4-5, hardest last): Lighthouse (Zoom), Boat Dock (Bibi), Candy Stand (Grabby), Fish Tank (Crystal), Fireworks Boat (Boomer), Drum Stage (Patch) (ch4-board-N, ch4-fail-N). Map has 4 tabs. 24 of 30 members now join through the story.
+- Cliffhanger (ch4-done): the grey look-alike sits alone on the drum stage, says "...Plink?" and fades into fog; Plink: "It knows my NAME?!" -> "I want Chapter 5!" (ch5-want). Shop fake door is now "Chapter 5 Pass $2.99" (same event ids). Story stays free.
+- record.js: `story 18..23` records Chapter 4. vr_collect.py pp list: ch4-start, ch4-board-1..6, ch4-fail-1..6, ch4-done, ch5-want.
+Research: MAG Interactive talk (Homescapes/Merge Mansion/Lily's Garden): story = ad hooks + reason to wait for the next update; cliffhanger right after the hardest task -> GAME_IP_STRATEGY #28.
+Tested (Playwright chromium, 390x844 + 1280x720): Ch1 board 1 cleared by bot on both sizes; greedy bot cleared all 6 Ch4 boards first try (390x844); home, Ch4 intro, 4-tab map, Ch4 board, Ch3 end, Ch4 end, done map screenshots; 0 console errors.
+Data: newest play_data is still 12-23 (pre-story) - no leak to fix yet.
+Next: read the story funnel when 12-24+ data lands (story-start -> tap1 -> ch1-board-1 -> ch1-done -> ret-d1) and fix the biggest leak first; content is now ahead of players (4 chapters), so the next runs should favour onboarding/leak fixes and a weekly "Plink news" beat over Chapter 5.
