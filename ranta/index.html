@@ -39,7 +39,7 @@ canvas{position:absolute;left:0;top:0;display:block;touch-action:none}
 function track(ev){try{if(!/^https?:/.test(location.href)||/localhost|127\.0\.0\.1/.test(location.hostname))return;fetch('https://abacus.jasoncameron.dev/hit/tremenvr-play/rl.v1.'+ev.replace(/[^A-Za-z0-9_.-]/g,'.'),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
 // ---------- save ----------
 let S={};try{S=JSON.parse(localStorage.getItem('rl1')||'{}')||{}}catch(e){S={}}
-S.done=S.done||[];S.stars=S.stars||0;S.intents=S.intents||{};S.bond=S.bond||{};
+S.done=S.done||[];S.stars=S.stars||0;S.intents=S.intents||{};S.bond=S.bond||{};S.deco=S.deco||{};
 const TODAY=new Date().toLocaleDateString('en-CA');
 function save(){try{localStorage.setItem('rl1',JSON.stringify(S))}catch(e){}}
 (function(){const t=new Date().toLocaleDateString('en-CA');
@@ -123,8 +123,13 @@ const FR=[
  {id:'teddy',name:'Teddy',col:[196,140,96],joke:'Teddy is soft and warm now.'},
  {id:'cake',name:'Rice Cake',col:[250,244,236],joke:'Rice Cake goes puff, puff!'},
  {id:'bell',name:'Bell',col:[240,196,70],joke:'Bell rings: ding, ding!'},
- {id:'teapot',name:'Teapot',col:[110,170,140],joke:'Teapot sings a little toot.'}];
-const MEM=['Mug makes cocoa for everyone.','Mitten waves to every new friend.','Cookie shares a crumb with each friend.','Teacup and Teapot are best friends now.','At night, Snow Globe shows the town in snow.','Scarf hugs anyone who is cold.','Teddy sleeps next to Ranta every night.','Rice Cake puffs up when it is happy.','Bell rings when a new friend comes.','Teapot sings a song before bed.'];
+ {id:'teapot',name:'Teapot',col:[110,170,140],joke:'Teapot sings a little toot.'},
+ {id:'sock',name:'Sock',col:[110,190,130],joke:'Sock wiggles its toes. Hee hee!'},
+ {id:'bauble',name:'Bauble',col:[215,85,140],joke:'Bauble shines like a little moon.'},
+ {id:'bun',name:'Bun',col:[250,236,214],joke:'Bun is soft and warm. Puff!'},
+ {id:'slipper',name:'Slipper',col:[175,135,220],joke:'Slipper does a little dance.'},
+ {id:'musicbox',name:'Music Box',col:[205,125,80],joke:'Music Box plays a soft song.'}];
+const MEM=['Mug makes cocoa for everyone.','Mitten waves to every new friend.','Cookie shares a crumb with each friend.','Teacup and Teapot are best friends now.','At night, Snow Globe shows the town in snow.','Scarf hugs anyone who is cold.','Teddy sleeps next to Ranta every night.','Rice Cake puffs up when it is happy.','Bell rings when a new friend comes.','Teapot sings a song before bed.','Sock keeps everyone\'s feet warm.','Bauble hangs by the window at night.','Bun naps on the warm shelf.','Slipper walks with Ranta every morning.','Music Box plays a song when Ranta sleeps.'];
 // draw friend k centred at x, feet at y, size s (~body height), warm 0..1
 function drawFriend(k,x,y,s,warm=1,opt={}){const f=FR[k],c=mix(ICY,f.col,warm),cold=warm<.5,sh=cold?Math.sin(T*40+k)*1.6:0,bob=opt.hop?-Math.abs(Math.sin(T*6))*s*.15:0;
  if(warm>.3)glow(x,y-s*.5,s*1.1,[255,190,110],.28*warm);
@@ -145,6 +150,17 @@ function drawFriend(k,x,y,s,warm=1,opt={}){const f=FR[k],c=mix(ICY,f.col,warm),c
  case'cake':{const p=warm>.6?1+Math.sin(T*5)*.05:1;ctx.beginPath();ctx.ellipse(0,-s*.33*p,s*.5/p,s*.33*p,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=rgb(mix(ICY,[120,190,110],warm));ctx.beginPath();ctx.ellipse(s*.05,-s*.68*p,s*.16,s*.07,-.4,0,7);ctx.fill();ctx.stroke();fy=-s*.36;break}
  case'bell':ctx.beginPath();ctx.moveTo(-s*.45,-s*.12);ctx.quadraticCurveTo(-s*.32,-s*.3,-s*.32,-s*.6);ctx.quadraticCurveTo(-s*.3,-s*.95,0,-s*.95);ctx.quadraticCurveTo(s*.3,-s*.95,s*.32,-s*.6);ctx.quadraticCurveTo(s*.32,-s*.3,s*.45,-s*.12);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle=rgb(d);ctx.beginPath();ctx.arc(0,-s*.07,s*.08,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=rgb(mix(ICY,[200,40,50],warm));ctx.beginPath();ctx.ellipse(0,-s*.98,s*.14,s*.07,0,0,7);ctx.fill();ctx.stroke();fy=-s*.52;break;
+ case'sock':ctx.beginPath();ctx.moveTo(-s*.3,-s);ctx.lineTo(s*.12,-s);ctx.lineTo(s*.12,-s*.42);ctx.quadraticCurveTo(s*.55,-s*.42,s*.55,-s*.2);ctx.quadraticCurveTo(s*.55,0,s*.2,0);ctx.lineTo(-s*.1,0);ctx.quadraticCurveTo(-s*.3,0,-s*.3,-s*.25);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff';rr(-s*.34,-s*1.02,s*.5,s*.2,s*.06);ctx.fill();ctx.stroke();ctx.fillStyle=rgb(d);ctx.beginPath();ctx.ellipse(s*.38,-s*.12,s*.12,s*.09,0,0,7);ctx.fill();fy=-s*.6;fs=s*.5;ctx.translate(-s*.09,0);break;
+ case'bauble':ctx.beginPath();ctx.moveTo(0,-s*.9);ctx.arc(0,-s*1,s*.07,Math.PI/2,Math.PI*2.5);ctx.stroke();ctx.fillStyle=rgb(mix(ICY,[240,200,80],warm));rr(-s*.13,-s*.92,s*.26,s*.14,s*.03);ctx.fill();ctx.stroke();
+  ctx.fillStyle=rgb(c);ctx.beginPath();ctx.arc(0,-s*.4,s*.4,0,7);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=s*.06;ctx.beginPath();ctx.arc(0,-s*.4,s*.29,3.6,4.4);ctx.stroke();fy=-s*.4;fs=s*.55;break;
+ case'bun':ctx.beginPath();ctx.moveTo(-s*.5,0);ctx.quadraticCurveTo(-s*.55,-s*.7,0,-s*.75);ctx.quadraticCurveTo(s*.55,-s*.7,s*.5,0);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.lineWidth=Math.max(1.5,s*.035);ctx.beginPath();for(const a of[-.5,-.2,.2,.5]){ctx.moveTo(0,-s*.74);ctx.quadraticCurveTo(a*s*.3,-s*.66,a*s*.45,-s*.58)}ctx.stroke();fy=-s*.33;fs=s*.6;break;
+ case'slipper':ctx.beginPath();ctx.moveTo(-s*.55,-s*.05);ctx.quadraticCurveTo(-s*.6,-s*.5,-s*.2,-s*.52);ctx.lineTo(s*.2,-s*.5);ctx.quadraticCurveTo(s*.6,-s*.42,s*.58,-s*.05);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=rgb(d);ctx.beginPath();ctx.ellipse(0,-s*.03,s*.58,s*.06,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=rgb(mix(ICY,[255,245,250],warm));ctx.beginPath();ctx.arc(s*.38,-s*.56,s*.13,0,7);ctx.fill();ctx.stroke();fy=-s*.28;fs=s*.5;ctx.translate(-s*.08,0);break;
+ case'musicbox':ctx.fillStyle=rgb(d);rr(-s*.46,-s*.9,s*.92,s*.22,s*.06);ctx.fill();ctx.stroke();ctx.fillStyle=rgb(c);rr(-s*.42,-s*.7,s*.84,s*.7,s*.08);ctx.fill();ctx.stroke();
+  ctx.fillStyle=rgb(mix(ICY,[240,200,80],warm));ctx.beginPath();ctx.arc(s*.42+s*.08,-s*.35,s*.06,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(s*.5,-s*.35);ctx.lineTo(s*.62,-s*.35+Math.sin(warm>.6?T*4:0)*s*.12);ctx.stroke();
+  if(warm>.6){ctx.fillStyle=INK;for(let i=0;i<2;i++){const u=(T*.6+i*.5)%1;ctx.globalAlpha=1-u;ctx.beginPath();ctx.ellipse(-s*.25+i*s*.4,-s*(1+u*.5),s*.06,s*.045,-.4,0,7);ctx.fill();ctx.fillRect(-s*.25+i*s*.4+s*.045,-s*(1.2+u*.5),s*.025,s*.2);ctx.globalAlpha=1}}fy=-s*.36;fs=s*.55;break;
  case'teapot':ctx.beginPath();ctx.moveTo(s*.32,-s*.45);ctx.quadraticCurveTo(s*.6,-s*.5,s*.66,-s*.78);ctx.stroke();ctx.beginPath();ctx.arc(-s*.42,-s*.45,s*.13,1.7,4.6);ctx.stroke();
   ctx.beginPath();ctx.ellipse(0,-s*.4,s*.42,s*.38,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=rgb(d);ctx.beginPath();ctx.ellipse(0,-s*.79,s*.22,s*.07,0,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(0,-s*.88,s*.05,0,7);ctx.fill();ctx.stroke();fy=-s*.42;break;}
  face(0,fy,fs,{mood:opt.mood||(cold?'cold':'smile'),shiver:cold,blink:blinkAt(k*.7)});
@@ -165,6 +181,8 @@ let tapped=!!S.tap1;function firstTap(){audio();if(!S.tap1){S.tap1=1;save();trac
 // ---------- STORY scenes ----------
 const STORIES={
  intro:[{d:'lit',t:'This is a little town in winter.'},{d:'dark',t:'One night, all the lights went out.'},{d:'cold',t:'Now everything is cold. Brrr...'},{d:'ranta',t:'But Ranta has a little light.'}],
+ ch2start:[{d:'trail',t:'Hoshi found little lights in the snow.'},{d:'trail2',t:'They make a path. Where does it go?'}],
+ ch2end:[{d:'tower',t:'The path goes to the old clock tower.'},{d:'shadow',t:'Someone is up there, with the gray bag.'},{d:'shadow2',t:'Is it... crying?'}],
  ch1end:[{d:'hoshi',t:'Hoshi saw something in the sky.'},{d:'bag',t:'A big gray bag. It is full of little lights!'},{d:'q',t:'Who took the town\'s lights?'}]};
 let ST=null;
 function startStory(id,next){ST={id,i:0,next};go('story');storyUI()}
@@ -176,6 +194,16 @@ function drawStory(){const p=STORIES[ST.id][ST.i];
  else if(p.d==='hoshi'){sky(.6);drawHoshi(195,H*.4,48,1);snowFall(20)}
  else if(p.d==='bag'){sky(.8);const x=195+Math.sin(T*.7)*30,y=H*.38;ctx.fillStyle='#6b6880';ctx.beginPath();ctx.ellipse(x,y,90,70,0,0,7);ctx.fill();ctx.fillRect(x-20,y-90,40,30);
   for(let i=0;i<9;i++){const a=i*.7+T;glow(x+Math.cos(a)*50,y-55+Math.sin(a*2)*8,14,[255,200,110],.9)}drawHoshi(70,H*.7,24,.9)}
+ else if(p.d==='trail'||p.d==='trail2'){sky(.8);ctx.fillStyle='#e8eef8';ctx.fillRect(0,H*.62,W,H*.38);const n=p.d==='trail'?6:11;
+  for(let i=0;i<n;i++){const u=i/10,x=195+Math.sin(u*5)*120*(1-u),y=H*.95-u*H*.33;glow(x,y,18*(1-u*.6),[255,200,110],.6+.3*Math.sin(T*3+i));ctx.fillStyle='#fff1c4';ctx.beginPath();ctx.arc(x,y,4*(1-u*.5),0,7);ctx.fill()}
+  drawHoshi(p.d==='trail'?250:300,H*.3,30,1);if(p.d==='trail2')drawRanta(95,H*.95,.26,{mouth:'line',lookx:.6,looky:-.4,blink:blinkAt()});snowFall(25)}
+ else if(p.d==='tower'||p.d==='shadow'||p.d==='shadow2'){sky(.9);const z=p.d==='tower'?1:1.6,tx=195,ty=p.d==='tower'?H*.3:H*.24;ctx.save();ctx.translate(tx,ty);ctx.scale(z,z);
+  ctx.fillStyle='#2a2240';ctx.fillRect(-50,40,100,H);ctx.beginPath();ctx.moveTo(-64,40);ctx.lineTo(0,-30);ctx.lineTo(64,40);ctx.fill();ctx.fillStyle='#d8d2e8';ctx.beginPath();ctx.arc(0,90,30,0,7);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,90);ctx.lineTo(0,70);ctx.moveTo(0,90);ctx.lineTo(14,96);ctx.stroke();
+  if(p.d!=='tower'){ctx.fillStyle='#6b6880';ctx.beginPath();ctx.ellipse(34,28,26,20,0,0,7);ctx.fill();for(let i=0;i<4;i++)glow(26+i*6,14,6,[255,200,110],.9);
+   ctx.fillStyle='#14101f';ctx.beginPath();ctx.ellipse(-18,30,22,18,0,0,7);ctx.fill();const bl=blinkAt(1.3);ctx.fillStyle='#fff';for(const sd of[-1,1]){ctx.beginPath();ctx.ellipse(-18+sd*8,26,3.5,4*(1-bl)+.5,0,0,7);ctx.fill()}
+   if(p.d==='shadow2'){const u=(T*.7)%1;ctx.fillStyle=`rgba(170,200,255,${1-u})`;ctx.beginPath();ctx.arc(-10,32+u*16,2.4,0,7);ctx.fill()}}
+  ctx.restore();if(p.d==='tower'){for(let i=0;i<8;i++){const u=i/8;glow(60+u*120,H*.95-u*H*.4,10,[255,200,110],.8)}drawRanta(70,H*.96,.24,{mouth:'line',looky:-.6,lookx:.4,blink:blinkAt()});drawHoshi(310,H*.62,18,1)}
+  else drawRanta(300,H*.93,.28,{mouth:'o',looky:-.7,lookx:-.4,blink:blinkAt(),flame:p.d==='shadow2'?.8:1});snowFall(30)}
  else{sky(.8);ctx.fillStyle='rgba(255,255,255,.08)';ctx.font='900 160px serif';ctx.textAlign='center';ctx.fillText('?',195,H*.55);drawRanta(195,H*.85,.3,{mouth:'o',blink:blinkAt()});drawHoshi(300,H*.62,20,1)}}
 // ---------- PUZZLE: light paths ----------
 // openings bitmask: 1=up 2=right 4=down 8=left
@@ -183,7 +211,8 @@ const DX=[0,1,0,-1],DY=[-1,0,1,0],OPP=[2,3,0,1];
 const rot=(m,r)=>{for(let i=0;i<r;i++)m=((m<<1)|(m>>3))&15;return m};
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const LV=[{c:3,r:3,len:3,wrong:1,seed:11},{c:3,r:3,len:5,wrong:2,seed:5},{c:3,r:4,len:6,wrong:3,seed:21},{c:4,r:4,len:7,wrong:4,seed:8},{c:4,r:4,len:9,wrong:5,seed:42},
- {c:4,r:5,len:9,wrong:6,seed:7,snow:2},{c:4,r:5,len:11,wrong:7,seed:13,snow:2,candle:1},{c:5,r:5,len:11,wrong:8,seed:3,snow:3,candle:1},{c:5,r:6,len:13,wrong:9,seed:99,snow:3,candle:1},{c:5,r:6,len:15,wrong:11,seed:77,snow:4,candle:1}];
+ {c:4,r:5,len:9,wrong:6,seed:7,snow:2},{c:4,r:5,len:11,wrong:7,seed:13,snow:2,candle:1},{c:5,r:5,len:11,wrong:8,seed:3,snow:3,candle:1},{c:5,r:6,len:13,wrong:9,seed:99,snow:3,candle:1},{c:5,r:6,len:15,wrong:11,seed:77,snow:4,candle:1},
+ {c:4,r:4,len:7,wrong:3,seed:31,ice:1},{c:4,r:5,len:9,wrong:5,seed:17,ice:2,snow:2},{c:5,r:5,len:11,wrong:7,seed:23,ice:2,snow:2,candle:1},{c:5,r:6,len:13,wrong:9,seed:61,ice:3,snow:3,candle:1},{c:5,r:6,len:16,wrong:11,seed:88,ice:4,snow:3,candle:1}];
 function makeLevel(n,L0){const L=L0||LV[n],R=rng(L.seed*7919+n),C=L.c,RW=L.r;let path=null;if(L0)n=99;
  for(let tries=0;tries<400&&!path;tries++){const c0=Math.floor(R()*C),c1=n===0?c0:Math.floor(R()*C);const seen=new Set(),p=[];let steps=0;
   const dfs=(x,y)=>{if(++steps>4000)return false;p.push([x,y]);seen.add(x+','+y);if(x===c1&&y===RW-1&&p.length>=L.len&&p.length<=L.len+3)return true;
@@ -198,30 +227,31 @@ function makeLevel(n,L0){const L=L0||LV[n],R=rng(L.seed*7919+n),C=L.c,RW=L.r;let
  for(const c of cells)if(c.path<0){const v=R();c.base=v<.4?5:v<.8?3:7;c.r=Math.floor(R()*4)}
  let snow=L.snow||0;const off=cells.filter(c=>c.path<0).sort(()=>R()-.5);for(let i=0;i<snow&&i<off.length;i++){off[i].kind='snow';off[i].fixed=true;off[i].base=0}
  const pc=cells.filter(c=>c.path>=0);if(L.candle){const c=pc[Math.floor(pc.length/2)];if(c.base===5){c.kind='candle';c.fixed=true}}
- const cand=pc.filter(c=>!c.fixed).sort(()=>R()-.5);if(n===0)cand.sort((a,b)=>(b.path===1)-(a.path===1));for(let i=0;i<Math.min(L.wrong,cand.length);i++){const c=cand[i];const opts=[1,2,3].map(k=>(c.r+k)%4).filter(r=>rot(c.base,r)!==c.sol);c.r=opts[Math.floor(R()*opts.length)]}
+ const cand=pc.filter(c=>!c.fixed).sort(()=>R()-.5);if(L.ice){const ic=pc.filter(c=>!c.fixed&&c.path>0).sort(()=>R()-.5);for(let i=0;i<L.ice&&i<ic.length;i++)ic[i].ice=1}if(n===0)cand.sort((a,b)=>(b.path===1)-(a.path===1));for(let i=0;i<Math.min(L.wrong,cand.length);i++){const c=cand[i];const opts=[1,2,3].map(k=>(c.r+k)%4).filter(r=>rot(c.base,r)!==c.sol);c.r=opts[Math.floor(R()*opts.length)]}
  for(const c of cells)c.a=c.r*Math.PI/2;
  if(L0)n=L0.k;
  return{n,C,RW,cells,at,c0:path[0][0],c1:path[path.length-1][0],path,won:false,winT:0,taps:0,hints:0}}
 function dirTo(a,b){/* direction from b to a */for(let d=0;d<4;d++)if(b[0]+DX[d]===a[0]&&b[1]+DY[d]===a[1])return d;return 0}
-const mask=c=>c.kind==='snow'?0:rot(c.base,c.r);
+const mask=c=>c.kind==='snow'||c.ice?0:rot(c.base,c.r);
 let P=null,GEO={};
 function placeGrid(){const cs=Math.floor(Math.min(64,340/P.C,(H-340)/P.RW));GEO={cs,x0:Math.round((W-cs*P.C)/2),y0:Math.round(Math.max(170,(H-cs*P.RW)/2-10))}}
 function light(){const lit=new Set(),q=[];const s=P.at(P.c0,0);if(mask(s)&1){lit.add(s);q.push(s)}
  while(q.length){const c=q.shift(),m=mask(c);for(let d=0;d<4;d++)if(m&(1<<d)){const nx=c.x+DX[d],ny=c.y+DY[d];if(nx<0||ny<0||nx>=P.C||ny>=P.RW)continue;const n=P.at(nx,ny);if(!lit.has(n)&&(mask(n)&(1<<OPP[d]))){lit.add(n);q.push(n)}}}
  P.lit=lit;const e=P.at(P.c1,P.RW-1);return lit.has(e)&&(mask(e)&4)}
-function startPuzzle(n,daily){P=daily?makeLevel(0,daily):makeLevel(n);if(daily){P.n=daily.k;P.daily=1}placeGrid();let g=0;while(light()&&g++<20){const c=P.cells.find(c=>c.path>=0&&!c.fixed);c.r=(c.r+1)%4}go('puzzle');P.t0=T;track(daily?'door-start':'puzzle-'+(n+1)+'-start');puzzleUI()}
+function startPuzzle(n,daily){P=daily?makeLevel(0,daily):makeLevel(n);if(daily){P.n=daily.k;P.daily=1}placeGrid();let g=0;while(light()&&g++<20){const c=P.cells.find(c=>c.path>=0&&!c.fixed&&!c.ice);c.r=(c.r+1)%4}go('puzzle');P.t0=T;track(daily?'door-start':'puzzle-'+(n+1)+'-start');puzzleUI()}
 // ---------- M2: daily visitor at the door + daily gift (no decay, no streaks) ----------
 function dayHash(){let h=7;for(const ch of TODAY)h=(h*31+ch.charCodeAt(0))>>>0;return h}
 function doorReady(){return S.done.length>0&&S.doorDay!==TODAY&&(S.first!==TODAY||S.done.length===10)}
 function giftReady(){return S.done.length>0&&S.giftDay!==TODAY}
 function doorFriend(){return S.done[dayHash()%S.done.length]}
 function startDoor(){track('door-open');const h=dayHash(),k=doorFriend();startPuzzle(k,{k,c:4,r:5,len:8+h%3,wrong:6,snow:1+h%2,candle:h%2,seed:h%100000})}
-function puzzleUI(){ui(`<div class="top"><button class="btn s g" data-a="home">&#8962; Home</button><span class="pill">${P.daily?'Visitor':'Friend '+(P.n+1)+' / 10'}</span><button class="btn s" data-a="hint">&#128161; Hint</button></div>
- <div class="tip" style="top:${GEO.y0+GEO.cs*P.RW+GEO.cs*1.55+8}px">${P.daily?FR[P.n].name+' played in the snow. Warm it up!':P.n===0?'Tap a tile to turn it.':'Turn the tiles. Send the light to '+FR[P.n].name+'.'}</div>`)}
+function puzzleUI(){ui(`<div class="top"><button class="btn s g" data-a="home">&#8962; Home</button><span class="pill">${P.daily?'Visitor':'Friend '+(P.n+1)+' / '+(P.n<10?10:15)}</span><button class="btn s" data-a="hint">&#128161; Hint</button></div>
+ <div class="tip" style="top:${GEO.y0+GEO.cs*P.RW+GEO.cs*1.55+8}px">${P.daily?FR[P.n].name+' played in the snow. Warm it up!':P.n===0?'Tap a tile to turn it.':P.n===10?'Ice! Tap the ice to melt it.':'Turn the tiles. Send the light to '+FR[P.n].name+'.'}</div>`)}
 function tapPuzzle(x,y){if(P.won)return;const{cs,x0,y0}=GEO;const i=Math.floor((x-x0)/cs),j=Math.floor((y-y0)/cs);if(i<0||j<0||i>=P.C||j>=P.RW)return;const c=P.at(i,j);if(c.fixed){tone(200,.1,.06);return}
+ if(c.ice){c.ice=0;c.meltT=T;P.taps++;tone(1400,.15,.06,'triangle');tone(1900,.2,.05,'triangle',.06);if(!S.melt){S.melt=1;save();track('ice-melt')}if(light())win();return}
  c.r=(c.r+1)%4;P.taps++;tick();if(light())win()}
-function hint(){track('hint-want');const wrong=P.cells.filter(c=>c.path>=0&&!c.fixed&&rot(c.base,c.r)!==c.sol).sort((a,b)=>a.path-b.path);
- if(P.hints<1&&wrong.length){P.hints++;const c=wrong[0];while(rot(c.base,c.r)!==c.sol)c.r=(c.r+1)%4;c.hintT=T;ting();if(light())win();return}
+function hint(){track('hint-want');const wrong=P.cells.filter(c=>c.path>=0&&!c.fixed&&(c.ice||rot(c.base,c.r)!==c.sol)).sort((a,b)=>a.path-b.path);
+ if(P.hints<1&&wrong.length){P.hints++;const c=wrong[0];c.ice=0;while(rot(c.base,c.r)!==c.sol)c.r=(c.r+1)%4;c.hintT=T;ting();if(light())win();return}
  track('ad-want-hint');modal(`<h2>More hints?</h2><p>Soon you can watch a short video to get more hints.</p><p style="font-size:14px;opacity:.7">This is not ready yet. Thank you for telling us you want it!</p><button class="btn" data-a="close">OK</button>`)}
 function win(){P.won=true;P.winT=T;const n=P.n;const first=!P.daily&&!S.done.includes(n);if(P.daily){S.doorDay=TODAY;S.stars+=2;S.bond[n]=Math.min(5,(S.bond[n]||0)+1);track('door-done')}if(first){S.done.push(n);S.stars+=3;track('puzzle-'+(n+1)+'-done');if(n===0)track('core-done')}save();ui('');tone(660,.2,.08,'triangle');setTimeout(ting,900);setTimeout(melody,1700);setTimeout(()=>winCard(first),2800)}
 function winCard(first){const n=P.n,f=FR[n];if(P.daily){modal(`<h2>${f.name} is warm again!</h2><p>${f.joke}</p><p><b>+2 &#11088;</b> &nbsp;&#10084; ${S.bond[n]} / 5</p><p style="font-size:15px">Tomorrow another friend will knock.</p><button class="btn" data-a="home">Go home</button>`,H*.5);return}modal(`<h2>${f.name} is warm!</h2><p>${f.joke}</p>${first?`<p><b>+3 &#11088;</b> &nbsp;${f.name} moves into your Lantern House.</p>`:''}
@@ -241,6 +271,8 @@ function drawPuzzle(){sky(.4);snowFall(25,.5);const{cs,x0,y0}=GEO,n=P.n,wt=P.won
   for(let d=0;d<4;d++)if(c.base&(1<<d)){ctx.moveTo(0,0);ctx.lineTo(DX[d]*cs/2,DY[d]*cs/2)}ctx.stroke();
   ctx.fillStyle=lit?'#fff1c4':'#8e86b4';ctx.beginPath();ctx.arc(0,0,cs*.13,0,7);ctx.fill();ctx.restore();
   if(c.kind==='candle'){ctx.fillStyle='#fff6e6';rr(cx+cs*.18,cy-cs*.05,cs*.12,cs*.3,3);ctx.fill();glow(cx+cs*.24,cy-cs*.14,cs*.3,[255,190,90],.8);ctx.fillStyle='#ffb347';ctx.beginPath();ctx.ellipse(cx+cs*.24,cy-cs*.13,cs*.04,cs*.08,0,0,7);ctx.fill()}
+  if(c.ice){ctx.fillStyle='rgba(200,230,255,.72)';rr(cx-cs/2+3,cy-cs/2+3,cs-6,cs-6,cs*.2);ctx.fill();ctx.strokeStyle='#eaf6ff';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=cs*.06;ctx.beginPath();ctx.moveTo(cx-cs*.25,cy-cs*.05);ctx.lineTo(cx-cs*.05,cy-cs*.25);ctx.moveTo(cx-cs*.2,cy+cs*.12);ctx.lineTo(cx+cs*.12,cy-cs*.2);ctx.stroke()}
+  if(c.meltT&&T-c.meltT<.5){const u=(T-c.meltT)/.5;ctx.fillStyle=`rgba(220,240,255,${1-u})`;for(let k=0;k<6;k++){const a=k*1.05;ctx.beginPath();ctx.arc(cx+Math.cos(a)*cs*.5*u,cy+Math.sin(a)*cs*.5*u,cs*.06,0,7);ctx.fill()}}
   if(c.hintT&&T-c.hintT<1.5){ctx.strokeStyle=`rgba(255,255,200,${1-(T-c.hintT)/1.5})`;ctx.lineWidth=4;rr(cx-cs/2+2,cy-cs/2+2,cs-4,cs-4,cs*.2);ctx.stroke()}
   if(n===0&&!P.won&&c.path===1&&P.taps===0){const p=(T*2)%1;ctx.fillStyle=`rgba(255,255,255,${.9-p*.6})`;ctx.beginPath();ctx.arc(cx+cs*.25,cy+cs*.3+p*6,cs*.14,0,7);ctx.fill();ctx.strokeStyle=`rgba(255,255,255,${.8-p*.8})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,cs*(.3+p*.3),0,7);ctx.stroke()}}
  // spark travelling along the path on win (THE SHARE)
@@ -254,12 +286,13 @@ function drawPuzzle(){sky(.4);snowFall(25,.5);const{cs,x0,y0}=GEO,n=P.n,wt=P.won
  drawFriend(n,fx,gy+cs*.4+fs,fs,warm,{hop:warm>=1,mood:warm>=1?'grin':undefined});
  if(P.won&&wt>.75){ctx.globalAlpha=Math.min(1,(wt-.75)*4);ctx.fillStyle='#fff4d0';ctx.font='700 30px Trebuchet MS,sans-serif';ctx.textAlign='center';ctx.fillText('Glow on.',W/2,y0-cs*.6-rs*560);ctx.globalAlpha=1}}
 // ---------- HOUSE ----------
-const SLOT=i=>{const row=i<5?0:1,col=i%5;return[45+col*75,(H<700?222:240)+row*(H<700?96:105)]};
+const SLOT=i=>{const row=Math.floor(i/5),col=i%5,t=S.ch2s;return[45+col*75,(H<700?(t?196:222):(t?230:240))+row*(H<700?(t?74:96):(t?92:105))]};
+const FSZ=()=>S.ch2s&&H<700?40:48;
 let hop={},hug=0,bounce=0,press=null;
-function houseUI(){const next=nextFriend();ui(`<div class="top"><span class="pill">&#11088; ${S.stars}</span><span class="pill">Friends ${S.done.length} / 10</span><button class="btn s g" data-a="shop">&#127873; Shop</button></div>
- <div style="position:absolute;left:30px;right:30px;bottom:${H<700?18:34}px">${next>=0?`<button class="btn" style="width:100%" data-a="play">Help ${FR[next].name} &#10140;</button>`:`<button class="btn" style="width:100%" data-a="more">More friends?</button>`}
+function houseUI(){const next=nextFriend();ui(`<div class="top"><span class="pill">&#11088; ${S.stars}</span><span class="pill">Friends ${S.done.length} / ${total()}</span><button class="btn s g" data-a="deco">&#11088; Shop</button></div>
+ <div style="position:absolute;left:30px;right:30px;bottom:${H<700?18:34}px">${next>=0?`<button class="btn" style="width:100%" data-a="play">Help ${FR[next].name} &#10140;</button>`:(S.done.length>=10&&!S.ch2s?`<button class="btn knock" style="width:100%" data-a="ch2">Chapter 2: The little lights &#10140;</button>`:`<button class="btn" style="width:100%" data-a="more">More friends?</button>`)}
  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn s g" style="flex:1" data-a="story">&#128214; Story</button>${S.done.length?`<button class="btn s g" style="flex:1" data-a="replay">&#128260; Again</button><button class="btn s g" style="flex:1" data-a="share">&#128247; Share</button>`:''}</div></div>
- ${giftMode?`<div class="tip" style="top:${SLOT(9)[1]+26}px;font-size:18px;opacity:1">Tap a friend to give the gift.</div>`:''}
+ ${giftMode?`<div class="tip" style="top:${SLOT(total()-1)[1]+20}px;font-size:18px;opacity:1">Tap a friend to give the gift.</div>`:''}
  ${giftReady()&&!giftMode?`<button class="btn s knock" style="position:absolute;left:10px;top:${houseFY()-58}px;width:104px" data-a="gift">&#127873; Gift</button>`:''}
  ${doorReady()?`<button class="btn s knock" style="position:absolute;right:10px;top:${houseFY()-58}px;width:104px" data-a="door">&#128682; Knock!</button>`:''}
  ${!giftReady()&&!doorReady()&&S.giftDay===TODAY?`<div class="tip" style="top:${houseFY()+14}px">Tomorrow: a new gift and a visitor.</div>`:''}`)}
@@ -275,21 +308,26 @@ function shareHouse(){track('share-tap');const w=1080,h=1350,c=document.createEl
  c.toBlob(bl=>{if(!bl)return;const file=new File([bl],'lantern-house.png',{type:'image/png'});const text="Ranta's Lantern House - "+S.done.length+" friends are warm now.",url='https://ranta46.github.io/paintparade/ranta/?s=share';
   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text,url}).then(()=>track('share-done')).catch(()=>{})}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='lantern-house.png';document.body.appendChild(a);a.click();a.remove();track('share-done');modal(`<h2>Saved!</h2><p>Your Lantern House picture is saved. Show it to a friend!</p><button class="btn" data-a="home">OK</button>`)}},'image/png')}
-function nextFriend(){for(let i=0;i<10;i++)if(!S.done.includes(i))return i;return -1}
-function drawHouse(){const lit=S.done.length/10;
+function total(){return S.ch2s?15:10}
+function nextFriend(){for(let i=0;i<total();i++)if(!S.done.includes(i))return i;return -1}
+function drawHouse(){const lit=Math.min(1,S.done.length/10);
  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,rgb(mix([70,46,60],[150,92,70],lit)));g.addColorStop(1,rgb(mix([40,26,40],[96,56,46],lit)));ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  // window
  const wy=56,wh=H<700?64:84;ctx.fillStyle='#1d1838';rr(120,wy,150,wh,14);ctx.fill();ctx.save();ctx.beginPath();rr(120,wy,150,wh,14);ctx.clip();for(let i=0;i<12;i++){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(120+(i*37+T*6)%150,wy+((i*29)+T*14)%wh,1.8,0,7);ctx.fill()}ctx.restore();
  ctx.strokeStyle='#5b3a2c';ctx.lineWidth=8;rr(120,wy,150,wh,14);ctx.stroke();ctx.beginPath();ctx.moveTo(195,wy);ctx.lineTo(195,wy+wh);ctx.stroke();
+ if(S.deco.tree){const tx=62,tb=wy+wh+4;glow(tx,tb-40,50,[255,200,120],.3);ctx.fillStyle='#7a4a30';ctx.fillRect(tx-5,tb-12,10,12);ctx.fillStyle='#3f8a5a';ctx.strokeStyle=INK;ctx.lineWidth=3;for(let k=0;k<3;k++){const w=30-k*7,yy=tb-12-k*20;ctx.beginPath();ctx.moveTo(tx-w,yy);ctx.lineTo(tx,yy-30);ctx.lineTo(tx+w,yy);ctx.closePath();ctx.fill();ctx.stroke()}drawHoshi(tx,tb-76,8,1);
+  for(let k=0;k<5;k++){ctx.fillStyle=['#ff6f7d','#ffd27a','#8fd0ff'][k%3];ctx.beginPath();ctx.arc(tx-16+k*8,tb-18-(k%2)*16-(k>2?20:0),2.6,0,7);ctx.fill()}}
+ if(S.deco.lights){ctx.strokeStyle='#3a2a2a';ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<=13;k++){const x=10+k*28.5,y=48+Math.sin(k*Math.PI)*0+((k%2)?10:0);k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();for(let k=0;k<=13;k++){const x=10+k*28.5,y=52+((k%2)?10:0),c=[[255,120,130],[255,214,120],[140,210,255],[170,240,160]][k%4],on=.6+.4*Math.sin(T*3+k);glow(x,y+4,14,c,.6*on);ctx.fillStyle=rgb(c);ctx.beginPath();ctx.ellipse(x,y+4,3.5,5,0,0,7);ctx.fill()}}
  ctx.fillStyle='#fff4e0';ctx.font='700 21px Trebuchet MS,sans-serif';ctx.textAlign='center';ctx.fillText("Ranta's Lantern House",195,wy+wh+26);
  // shelves + friends
- for(let i=0;i<10;i++){const[x,y]=SLOT(i);if(i%5===0){ctx.fillStyle='#5b3a2c';rr(12,y+2,366,12,5);ctx.fill()}
-  if(S.done.includes(i)){const h=hop[i]&&T-hop[i]>0&&T-hop[i]<.6;drawFriend(i,x,y+(h?-Math.sin((T-hop[i])/.6*Math.PI)*22:0),48,1,{mood:h?'grin':undefined});
+ for(let i=0;i<total();i++){const[x,y]=SLOT(i);if(i%5===0){ctx.fillStyle='#5b3a2c';rr(12,y+2,366,12,5);ctx.fill()}
+  if(S.done.includes(i)){const h=hop[i]&&T-hop[i]>0&&T-hop[i]<.6;drawFriend(i,x,y+(h?-Math.sin((T-hop[i])/.6*Math.PI)*22:0),FSZ(),1,{mood:h?'grin':undefined});
    const b=S.bond[i]||0;for(let j=0;j<b;j++)heart(x-(b-1)*5+j*10,y+11,4,'#ff7a86');
    if(giftMode){ctx.strokeStyle=`rgba(255,230,140,${.5+.4*Math.sin(T*6)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-24,31,0,7);ctx.stroke()}}
   else{ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(x,y-24,20,0,7);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(255,255,255,.3)';ctx.font='700 18px sans-serif';ctx.fillText('?',x,y-18)}}
  // floor + Ranta
  const fy=H*(H<700?.78:.74);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(0,fy,W,H-fy);
+ if(S.deco.rug){ctx.fillStyle='#c0484f';ctx.beginPath();ctx.ellipse(195,fy+12,118,20,0,0,7);ctx.fill();ctx.strokeStyle='#ffd98a';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.ellipse(195,fy+12,104,14,0,0,7);ctx.stroke();ctx.setLineDash([])}
  const hg=Math.min(1,hug),b=bounce>0?Math.sin((1-bounce)*Math.PI*2)*(bounce)*30:0;
  const s=.3+.18*hg,y=fy+10-Math.abs(Math.sin(T*1.6))*6-b+hg*60;
  let sf=1;if(shareFx){const t=T-shareFx.t;if(t>3){shareFx=null}else{sf=t<.3?1-.68*t/.3:t<.9?.32:Math.min(1.35,.32+(t-.9)*3);const[sx,sy]=SLOT(shareFx.k);
@@ -298,38 +336,47 @@ function drawHouse(){const lit=S.done.length/10;
  if(giftReady()&&!giftMode){const gx=60,gy=fy-70+Math.sin(T*2)*3;glow(gx,gy,40,[255,200,120],.5);ctx.fillStyle='#e0505a';rr(gx-16,gy-14,32,26,5);ctx.fill();ctx.fillStyle='#ffd98a';ctx.fillRect(gx-3,gy-14,6,26);ctx.fillRect(gx-16,gy-4,32,5);ctx.beginPath();ctx.ellipse(gx-7,gy-17,7,4,-.4,0,7);ctx.ellipse(gx+7,gy-17,7,4,.4,0,7);ctx.fill()}
  drawRanta(195,y,s,{mouth:hg>.3||bounce>0||(shareFx&&T-shareFx.t>.9)?'grin':shareFx?'line':'smile',blink:bounce>0?0:blinkAt(),flame:sf*(1+.2*hg+.15*Math.max(0,bounce)),squash:bounce>0?1+Math.sin(bounce*20)*.08:1,looky:hg*.5})}
 function heart(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y+r);ctx.bezierCurveTo(x-r*1.6,y-r*.2,x-r*.7,y-r*1.4,x,y-r*.5);ctx.bezierCurveTo(x+r*.7,y-r*1.4,x+r*1.6,y-r*.2,x,y+r);ctx.fill()}
-function tapHouse(x,y){const fy=H*(H<700?.78:.74);if(giftMode){for(let i=0;i<10;i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<34&&y>sy-60&&y<sy+14){giveGift(i);return}}return}if(Math.abs(x-195)<70&&y>fy-170&&y<fy+20){bounce=1;boing();return}
- for(let i=0;i<10;i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<32&&y>sy-56&&y<sy+6){hop[i]=T;tone(880+i*60,.3,.08,'triangle');return}}}
+function tapHouse(x,y){const fy=H*(H<700?.78:.74);if(giftMode){for(let i=0;i<total();i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<34&&y>sy-60&&y<sy+14){giveGift(i);return}}return}if(Math.abs(x-195)<70&&y>fy-170&&y<fy+20){bounce=1;boing();return}
+ for(let i=0;i<total();i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<32&&y>sy-56&&y<sy+6){hop[i]=T;tone(880+i*60,.3,.08,'triangle');return}}}
 // ---------- TITLE ----------
 function titleUI(){ui(`<div class="cap" style="top:${H*.1}px;font-size:34px">Ranta's<br>Lantern House</div><div class="tip" style="bottom:${H*.1}px;font-size:20px;opacity:1">Tap to start</div>`)}
 function drawTitle(){sky(.5);snowFall(40);const a=Math.min(1,sceneT/.8);drawRanta(195,H*.68,.5,{flame:.6+.5*a,mouth:'smile',blink:blinkAt(),looky:.2});drawFriend(0,80,H*.8,48,0);drawFriend(1,315,H*.8,48,0)}
 // ---------- modal / shop ----------
 function modal(html,top){ui(`<div style="position:absolute;inset:0;background:rgba(10,6,20,.45)"></div><div class="card" style="top:${top??H*.18}px">${html}</div>`)}
-const OFFERS=[{id:'starter',name:'Starter Pack',what:'A red scarf for Ranta + 100 stars',price:'0.99',tier:1},{id:'pass',name:'Chapter Pass',what:'Play the next chapter first + a special Ranta scene',price:'2.99',tier:3},{id:'support',name:'Thank-you Pack',what:'Ranta and friends say thank you, with a cozy house light',price:'4.99',tier:5}];
-function shop(only){track('shop-open');const list=only?OFFERS.filter(o=>o.id===only):OFFERS;list.forEach(o=>track('offer-view-'+o.id));
+const OFFERS=[{id:'starter',name:'Starter Pack',what:'A cozy house set + 100 stars',price:'0.99',tier:1},{id:'pass',name:'Chapter Pass',what:'Play the next chapter first + a special Ranta scene',price:'2.99',tier:3},{id:'support',name:'Thank-you Pack',what:'Ranta and friends say thank you, with a cozy house light',price:'4.99',tier:5}];
+function shop(only){track(only?'offer-pop':'paid-shop-open');const list=only?OFFERS.filter(o=>o.id===only):OFFERS;list.forEach(o=>track('offer-view-'+o.id));
  modal(`<h2>${only?'A gift for you?':'Shop'}</h2><p style="font-size:14px">Coming soon. Tap to tell us what you want first!</p>${list.map(o=>`<div class="offer"><b>${o.name}</b> &middot; $${o.price}<br>${o.what}${S.intents[o.id]?'<br><i>Thank you! We will tell you when it is ready.</i>':`<button class="btn s" style="width:100%" data-a="want-${o.id}">I want this (coming soon)</button>`}</div>`).join('')}
  <button class="btn g" data-a="close">Close</button>`,H*.1)}
+const DECO=[{id:'rug',name:'Warm rug',cost:10},{id:'lights',name:'String lights',cost:20},{id:'tree',name:'Little tree',cost:30}];
+function deco(){track('shop-open');modal(`<h2>Star Shop</h2><p style="font-size:15px">Make the Lantern House cozy. You have <b>${S.stars} &#11088;</b></p>${DECO.map(d=>`<div class="offer"><b>${d.name}</b> &middot; ${d.cost} &#11088;${S.deco[d.id]?'<br><i>In your house!</i>':S.stars>=d.cost?`<button class="btn s" style="width:100%" data-a="buy-${d.id}">Get it</button>`:`<br><span style="opacity:.6">Help more friends to get stars.</span>`}</div>`).join('')}
+ <button class="btn s g" style="width:100%" data-a="shop">More (coming soon)</button><button class="btn g" data-a="close">Close</button>`,H*.08)}
 // ---------- actions ----------
 let afterClose=null;
 function act(a,el){
  if(a==='home'){giftMode=false;go('house');houseUI()}
  else if(a==='hint')hint();
  else if(a==='close'){if(scene==='puzzle'&&!P.won)puzzleUI();else{go('house');houseUI()}}
- else if(a==='after'){const n=P.n;if(n===4&&!S.ch1){startStory('ch1end','ch1');return}go('house');houseUI();if(S.done.length===10&&!S.allSeen){S.allSeen=1;save();setTimeout(moreFriends,600)}}
+ else if(a==='after'){const n=P.n;if(n===4&&!S.ch1){startStory('ch1end','ch1');return}if(n===14&&!S.ch2&&S.done.length>=15){startStory('ch2end','ch2');return}go('house');houseUI();if(S.done.length===10&&!S.allSeen&&!S.ch2s){S.allSeen=1;save();setTimeout(moreFriends,600)}}
  else if(a==='play'){const k=nextFriend();if(k>=0)startPuzzle(k)}
  else if(a==='replay'){startPuzzle(S.done[Math.floor(Math.random()*S.done.length)])}
  else if(a==='more')moreFriends();
+ else if(a==='ch2'){S.ch2s=1;save();track('ch2-start');startStory('ch2start','ch2s')}
+ else if(a==='deco'){deco()}
+ else if(a.startsWith('buy-')){const d=DECO.find(x=>x.id===a.slice(4));if(d&&!S.deco[d.id]&&S.stars>=d.cost){S.stars-=d.cost;S.deco[d.id]=1;save();track('deco-buy-'+d.id);ting();go('house');houseUI()}}
  else if(a==='extra'){if(!S.extra){S.extra=1;save()}track('extra-want');modal(`<h2>Thank you!</h2><p>New friends are coming soon. Come back tomorrow and see Ranta!</p><button class="btn" data-a="home">OK</button>`)}
- else if(a==='story'){startStory(S.ch1?'ch1end':'intro','house')}
+ else if(a==='story'){startStory(S.ch2?'ch2end':S.ch2s?'ch2start':S.ch1?'ch1end':'intro','house')}
  else if(a==='shop')shop();
  else if(a==='gift'){giftMode=true;track('gift-open');houseUI()}
  else if(a==='door')startDoor();
  else if(a==='share')shareHouse();
  else if(a.startsWith('want-')){const id=a.slice(5),o=OFFERS.find(x=>x.id===id);track('offer-tap-'+id);track('buy-intent-'+id);track('price-'+o.tier+'-tap');S.intents[id]=1;save();shop(el.closest('.card').querySelectorAll('.offer').length===1?id:undefined)}}
-function moreFriends(){modal(`<h2>All 10 friends are home!</h2><p>Hoshi is looking for the gray bag. Chapter 2 is coming soon.</p><button class="btn" data-a="extra">I want more friends now!</button><button class="btn g" data-a="home">Back to the house</button>`)}
+function moreFriends(){if(S.done.length>=10&&!S.ch2s){modal(`<h2>All 10 friends are home!</h2><p>Hoshi found something. Chapter 2 is here!</p><button class="btn" data-a="ch2">Play Chapter 2</button><button class="btn g" data-a="home">Back to the house</button>`);return}
+ modal(`<h2>All ${S.done.length} friends are home!</h2><p>Who is in the clock tower? Chapter 3 is coming soon.</p><button class="btn" data-a="extra">I want more friends now!</button><button class="btn g" data-a="home">Back to the house</button>`)}
 function storyNext(){ST.i++;if(ST.i<STORIES[ST.id].length){sceneT=0;storyUI();return}
  const nx=ST.next;if(nx==='p0'){S.intro=1;save();startPuzzle(0)}
  else if(nx==='ch1'){S.ch1=1;save();track('chapter-1-done');track('ch1-done');go('house');houseUI();if(!S.starterShown){S.starterShown=1;save();setTimeout(()=>shop('starter'),700)}}
+ else if(nx==='ch2s'){const k=nextFriend();if(k>=0)startPuzzle(k);else{go('house');houseUI()}}
+ else if(nx==='ch2'){S.ch2=1;save();track('chapter-2-done');go('house');houseUI();setTimeout(moreFriends,600)}
  else{go('house');houseUI()}}
 // ---------- input ----------
 function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/K,(e.clientY-r.top)/K]}
@@ -348,7 +395,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;sceneT+
  if(scene==='title')drawTitle();else if(scene==='story')drawStory();else if(scene==='puzzle')drawPuzzle();else drawHouse();
  requestAnimationFrame(loop)}
 // test hook (read-only state for the automated play-through)
-window.__rl={doorReady,giftReady,H:()=>H,scene:()=>scene,P:()=>P,GEO:()=>GEO,K:()=>K,S:()=>S,mask,rot};
+window.__rl={total,doorReady,giftReady,H:()=>H,scene:()=>scene,P:()=>P,GEO:()=>GEO,K:()=>K,S:()=>S,mask,rot};
 if(S.intro){go('house');houseUI()}else titleUI();
 requestAnimationFrame(loop);
 </script>

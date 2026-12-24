@@ -24,3 +24,15 @@ Built (index.html, still one file, offline, no CDN):
 Tested (Playwright chromium, 390x844 + 1280x720): returning player (all 10, yesterday) -> gift -> bond 2->3 + memory card -> door puzzle solved by bot -> both buttons gone, stars 30->32, tomorrow tip -> share PNG downloaded; fresh day-1 player plays puzzles 1-10 + chapter 1 (all won), door hidden until 10 done; 0 console errors. Fixed after screenshots: share card first stretched and cut Ranta off -> now crops window..floor at true aspect with Ranta in it; door card text.
 Data: play_data 12-23 rl = open 1, day 2 (src ig 1, th 1) - too little for funnel work yet.
 Next: M3 start - chapter 2 (5 new cold friends + Hoshi clue scene) and a cosmetics shop with stars (scarf colours for Ranta's house, not Ranta's body per CANON); check funnel when opens > 20.
+
+## 2026-12-24 (run 2) - M3 step 1: Chapter 2 "The little lights" + Star Shop (house decor)
+Built (index.html, one file, offline, ~51 KB):
+- Chapter 2 unlocks after 10 friends + chapter 1: house button "Chapter 2: The little lights" -> 2-panel scene (Hoshi finds a trail of little lights in the snow) -> puzzles 11-15.
+- New beat for chapter 2 (Poppy Playtime lesson: each chapter adds one NEW thing): ICE tiles - an iced tile blocks the light; tap once to melt it (crack sparkle + chime), then turn it. Hint also melts ice.
+- 5 new cold friends (cozy things, CANON partner rule): Sock, Bauble, Bun, Slipper, Music Box (notes float when warm) + bond memories; the shelf gets a 3rd row (smaller friends on short screens).
+- Chapter 2 end: 3-panel scene - the path goes to the old clock tower; a small dark someone sits with the gray bag... "Is it... crying?" (sets up a sharing ending, not a fight - CANON). Then "Chapter 3 is coming soon" + extra-want.
+- Star Shop (first star sink, Finch lesson): Warm rug 10, String lights 20, Little tree 30 - drawn in the house (Ranta's body unchanged per CANON). Paid fake door moved behind "More (coming soon)". Starter Pack text changed from "red scarf for Ranta" to "cozy house set" (CANON: no accessories on Ranta).
+- Events: puzzle-11..15-start/done, ch2-start, chapter-2-done, ice-melt, deco-buy-rug/lights/tree, paid-shop-open, offer-pop (shop-open now = star shop open). Added to TremenVR/tools/vr_collect.py.
+Tested (Playwright chromium, 390x844 + 1280x720 + 360x600): returning player (10 friends) -> ch2 scene -> bot solved puzzles 11-15 (taps 8,12,19,17,22) -> ch2 end scene -> more modal -> bought rug + lights -> reload keeps 15 friends; fresh player still gets intro + 10-slot house; 0 console errors. Fixed after screenshots: tower-scene figures overlapped the caption.
+Data: rl open 1 (12-23) - still too little for funnel work.
+Next: Finch-style "light walk" after the daily gift (Ranta returns with a story line/shard next day), chapter 3 (clock tower: share light with the lonely one), check funnel when opens > 20.
