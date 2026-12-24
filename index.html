@@ -562,11 +562,12 @@ function storyWin(){const i=RUN.story,c=RUN.chap||0,C=CHS[c],b=C.b[i],k=b[1],m=M
  setTimeout(()=>show(`<h2>${b[0]} painted!</h2><canvas id="wp" width="180" height="180" style="width:140px;height:140px;border-radius:14px"></canvas>
   <div class="say"><canvas id="wm" width="72" height="72"></canvas><span><b>${m[0]}</b>${nw?' joins the parade!':' says thank you!'}<br>"${esc(m[3])}"</span></div>
   <p style="font-size:13px">${UPS[k][0]}: ${UPS[k][1]}</p><p style="font-size:13px"><b style="color:var(--gold)">+${first?3:1} &#9733; paint star${first?'s':''}</b> · +${first?50:10} coins · +1 shard for each team member${nw?'':' · +2 '+m[0]+' shards'}</p>
+  ${first?(track('ad-offer-stars'),`<button class="btn g" style="min-height:40px;font-size:15px;border:2px dashed var(--gold)" data-a="adstar">&#9654; Watch a short ad: x2 &#9733;<small>+3 more paint stars</small></button>`):''}
   ${i<5?`<button class="btn" data-a="go" data-t="win-next" data-c="${c}" data-b="${i+1}">Next: ${C.b[i+1][0]}<small>Help ${MEM[C.b[i+1][1]][0]}!</small></button><button class="btn g" data-a="map" data-t="win-map" data-c="${c}">Map</button>`:`<button class="btn" data-a="${first?'chend':'map'}" data-c="${c}">${first?'Next':'Back to map'}</button>`}`,
   ()=>{drawPic($('wp'),b[4],'color');const c=$('wm'),f=()=>{if(c.isConnected){drawMember(c,k);requestAnimationFrame(f)}};f()}),1100)}
 function storyLose(){const c=RUN.chap||0;track(CHS[c].k+'-fail-'+(RUN.story+1));tone(150,.4,.1,'sawtooth');shake=10;buzz([60,40,60]);const i=RUN.story;
  setTimeout(()=>show(`<h2>${RUN.quit?'Parade stopped':'Out of space!'}</h2><p>The Grey wins this time...</p><div class="say"><canvas id="lp" width="64" height="64"></canvas><span>One more parade! We can do it!</span></div>
-  <button class="btn" data-a="go" data-c="${c}" data-b="${i}">Try again</button><button class="btn b" data-a="members">Change my team</button><button class="btn g" data-a="map" data-c="${c}">Map</button>`,
+  ${!RUN.quit&&!RUN.revived?(track('ad-offer-revive'),`<button class="btn y" data-a="adrev">&#9654; Watch a short ad: +1 slot<small>Keep this board and go on!</small></button>`):''}<button class="btn" data-a="go" data-c="${c}" data-b="${i}">Try again</button><button class="btn b" data-a="members">Change my team</button><button class="btn g" data-a="map" data-c="${c}">Map</button>`,
   ()=>plinkDraw(32,38,20,$('lp').getContext('2d'),{say:'',t:1,hop:0},64)),RUN.quit?0:600)}
 function chapterEnd(){track('ch1-done');show(`<canvas id="ce" width="320" height="180" style="width:min(320px,100%);height:auto;border-radius:16px"></canvas><h2>Hue Town has colour again!</h2>
  <p>But look... grey footprints. They go out of town. Who is the Grey?</p><p><b style="color:var(--gold)">Chapter 2 is open: Market Street!</b></p>
@@ -698,6 +699,8 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b
  else if(a==='daily')startDaily();
  else if(a==='up'){const k=b.dataset.k,nw=joinMember(k);RUN.up[k]=(RUN.up[k]||0)+1;startBoard();if(nw)setTimeout(()=>plinkSay(MEM[k][0]+' joins the parade!',2.2),300)}
  else if(a==='reroll'){const c=50*(RUN.rerolls+1);if(S.coins>=c){track('reroll-use');S.coins-=c;RUN.rerolls++;save();showOffer(offer(),false,0)}}
+ else if(a==='adstar'){track('ad-want-stars');track('ad-want');S.stars=(S.stars||0)+3;save();b.disabled=true;b.innerHTML='Thank you! Ads are not on yet.<small>So the +3 &#9733; are free today!</small>';plinkSay('Free stars! Hee hee!',2)}
+ else if(a==='adrev'){track('ad-want-revive');track('ad-want');RUN.revived=true;RUN.quit=0;if(RUN.overflow){RUN.overflow=0;L.grid[N-1]=Array(N).fill(null);L.grid[N-2]=Array(N).fill(null);L.creep=creepEvery(L.d)*1.5}else L.slots.push(null);L.done=false;ov.hidden=true;banner=['FREE SLOT!','#ffd23f',1.4];setTimeout(()=>plinkSay('Ads are not on yet. This one is free!',2.6),200)}
  else if(a==='revive'){if(S.coins>=200){track('revive-use');S.coins-=200;save();RUN.revived=true;RUN.quit=0;if(RUN.overflow){RUN.overflow=0;L.grid[N-1]=Array(N).fill(null);L.grid[N-2]=Array(N).fill(null);L.creep=creepEvery(L.d)*1.5}else L.slots.push(null);L.done=false;ov.hidden=true}}
  else if(a==='share')share();else if(a==='card')shareCard();else if(a==='install'){try{deferredInstall&&deferredInstall.prompt();track('install-click')}catch(e){}}else if(a==='back')showEnd();
  else if(a==='copy'){const t=$('st').value;try{navigator.clipboard.writeText(t).then(()=>$('cp').textContent='Copied!',()=>{$('st').select();$('cp').textContent='Select the text and copy it.'})}catch(e){$('st').select()}}

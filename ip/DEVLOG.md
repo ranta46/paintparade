@@ -105,3 +105,14 @@ Research: Crossy Road (cosmetic characters, also earnable, opt-in ads; $10M / 50
 Tested (Playwright chromium, 390x844 + 1280x720): bot cleared Ch1 board 1 on both sizes (real taps on the canvas); win card -> Next starts board 2; map -> Play -> board intro -> board 2; home screenshots; 0 console errors.
 Data: newest play_data still 12-23 (pre-story) - no leak to read yet.
 Next: read win-next vs win-map and ch1-board-1 -> ch1-board-2 when 12-25+ data lands; fix the biggest leak first. Then: one opt-in "watch an ad for stars" hook (fake door, Crossy Road lesson) instead of more chapters.
+
+## 2026-12-24 (21:41 run) - Rewarded-ad fake door (Crossy Road / Netmarble lesson, no real ads)
+Built:
+- Story fail card: new top button "Watch a short ad: +1 slot / Keep this board and go on!" (once per board, not after quitting). Tap = honest: Plink says "Ads are not on yet. This one is free!" and the board goes on with +1 slot (same as the coin revive, free).
+- Story win card (first clear only): small dashed button "Watch a short ad: x2 stars / +3 more paint stars". Tap = +3 stars free, button says "Thank you! Ads are not on yet. So the +3 stars are free today!".
+- No ad is shown, no SDK, nothing paid; never during story scenes.
+- Tracking: ad-offer-revive, ad-want-revive, ad-offer-stars, ad-want-stars, ad-want (UNIT_ECONOMICS ad-want-<place>). Added to vr_collect.py pp list. All old events kept.
+Research: Netmarble x AdMob rewarded video (opt-in users 3x retention, correlation; placements moved by feedback) -> GAME_IP_STRATEGY #37.
+Tested (Playwright chromium, 390x844 + 1280x720): bot cleared Ch1 board 1 on both sizes; x2 stars button 3 -> 6 stars; forced story loss shows the ad revive, tap -> board continues (L.done false), no second offer after revive; 0 console errors.
+Data: newest play_data still 12-23 (pre-story) - no leak to read yet.
+Next: when 12-25+ data lands read story funnel + ad-want rate per place (ad-want / ad-offer); fix the biggest leak first. No new chapters until players catch up.
