@@ -30,4 +30,4 @@ Each district = a chapter (5-8 boards + a story scene). Open mystery: who or wha
 
 ## Milestones
 M1: story frame (intro scene + chapter 1 map with 6 boards that are grey pictures), resident lines, members collection screen (powers re-skinned as members), Plink's Bandstand home. Keep endless mode reachable.
-M2: shards + member levels, away loop (DONE 12-24: Practice room), chapter 2 (next). M3: cosmetics (soft currency), chapter 3, share cards per member. M4: monetization when the owner says.
+M2: shards + member levels, away loop (DONE 12-24: Practice room), chapter 2 (DONE 12-24: Market Street, grey-baton cliffhanger). Rule: story is never sold; money buys boosts/cosmetics/early access only. M3: cosmetics (soft currency), chapter 3, share cards per member. M4: monetization when the owner says.

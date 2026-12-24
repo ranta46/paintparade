@@ -23,3 +23,16 @@ Research: Focus Friend (companion works while you're busy; boosts speed up, neve
 Tested (Playwright chromium, 390x844 + 1280x720): first load, returning home 3 h away, collect, double-want, member level up, shard join; record.js story bot cleared board 1 (3 boards in 50 s); 0 console errors.
 Data: play_data 12-23 still pre-M1 (7 new, no story events yet) - no leak to fix yet.
 Next: Chapter 2 (new district, 6 boards, the Grey's footprints, new residents) + read first story funnel (story-start -> tap1 -> ch1-board-1 -> ch1-done -> ret-d1).
+
+## 2026-12-24 (PM) - M2 step 2: Chapter 2 "Market Street"
+Built:
+- Chapter 1 end now opens Chapter 2 ("Follow the footprints!"); Story button says "NEW! Follow the grey footprints". Intro scene: Market Street grey, footprints walk in (ch2-start).
+- 6 new grey-picture boards (difficulty 2-4): Fruit Stand (Nickel), Pepper Stall (Chili), Kite Shop (Gusty), Toy Shop (Mags), Gold Shop (Goldie), Rainbow Bridge (Shelly). Same repaint + resident-joins format (ch2-board-N, ch2-fail-N). Map has Chapter 1 / Chapter 2 tabs.
+- Cliffhanger end (ch2-done): Plink finds a grey baton under the bridge: "Wait. It looks just like MY baton..." -> "I want Chapter 3!" (ch3-want). Open mystery feeds theories (FNAF), not answered.
+- Chapter 2 is free; the shop fake door is now "Chapter 3 Pass $2.99" (same event ids). Story progress is never sold (Gardenscapes rule, GAME_IP_STRATEGY #17).
+- Code: chapters are data (CHS list), so Chapter 3 = one new array + one end scene. Visitors never pick a chapter resident. record.js: `story 6..11` records Chapter 2.
+- vr_collect.py pp list: ch2-start, ch2-board-1..6, ch2-fail-1..6, ch2-done, ch3-want.
+Research: Gardenscapes / Lily's Garden (stars from levels buy story, money only buys boosts) -> GAME_IP_STRATEGY #17.
+Tested (Playwright chromium, 390x844 + 1280x720): Ch1 board 1 cleared by bot; Ch2 intro, all 6 Ch2 boards cleared by a greedy bot on both sizes, win cards, map tabs, chapter end, shop, member page; record.js story 6 run; 0 console errors.
+Data: play_data 12-23 has no story events yet (M1 went live late 12-23) - no leak to fix yet.
+Next: read the first story funnel (story-start -> tap1 -> ch1-board-1 -> ch1-done -> ch2-start -> ret-d1) and fix the biggest leak; then M3: paint stars from boards -> Bandstand cosmetics (soft currency), share card per member.
