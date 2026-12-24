@@ -93,3 +93,15 @@ Research: Mystic Messenger (Cheritz 2016, real-time character chats -> daily hab
 Tested (Playwright chromium, 390x844 + 1280x720): fresh intro; bot cleared Ch1 board 1 on both sizes; home with NEW note, note 1, list, 13 simulated days -> 14/14 notes; screenshots of note screens; 0 console errors.
 Data: newest play_data still 12-23 (pre-story build: new 7, ret-d1 1) - no story leak to read yet.
 Next: read story funnel + note-N when 12-24+ data lands and fix the biggest leak; home screen is crowded - consider hiding old sticker hub below the fold for story players.
+
+## 2026-12-24 (19:41 run) - First-session funnel polish (content is ahead of players)
+Built (no new chapter on purpose: 4 chapters exist, ~5 players):
+- Win card: the big green button is now "Next: <board> / Help <member>!" (starts the next board at once); "Map" is a small ghost button (was: "Back to map" first, Next second). Tracking win-next / win-map.
+- Chapter map: new top button "Play: <next board> / Help <member>!" (map-play); "Plink left you note N" moves under it (blue) so the note never pulls a new player out of the story.
+- Home: Story button subtitle says what is next ("Next: Flower Shop · help Petal!"); "Dress up" + "Bandstand" now share one row (home is shorter).
+- Grey pictures are greyer (grey mix 0.5 -> 0.6) so "Pop the grey!" matches what you see and the repaint pops more in clips; colours still readable.
+- Generic data-t click tracking. vr_collect.py pp list: win-next, win-map, map-play. All old events kept.
+Research: Crossy Road (cosmetic characters, also earnable, opt-in ads; $10M / 50M downloads in ~3 months, $3M ads) -> GAME_IP_STRATEGY #34.
+Tested (Playwright chromium, 390x844 + 1280x720): bot cleared Ch1 board 1 on both sizes (real taps on the canvas); win card -> Next starts board 2; map -> Play -> board intro -> board 2; home screenshots; 0 console errors.
+Data: newest play_data still 12-23 (pre-story) - no leak to read yet.
+Next: read win-next vs win-map and ch1-board-1 -> ch1-board-2 when 12-25+ data lands; fix the biggest leak first. Then: one opt-in "watch an ad for stars" hook (fake door, Crossy Road lesson) instead of more chapters.

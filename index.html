@@ -331,12 +331,11 @@ function home(){RUN=null;L=null;paused=false;if(checkDaily())return;track('home-
  show(`<div class="logo sm">${[...'Plink! Paint Parade'].map(c=>`<span>${c===' '?'&nbsp;':c}</span>`).join('')}</div>
  <canvas id="bs" width="640" height="400" aria-label="Plink's Bandstand. Tap Plink."></canvas>
  ${awayGain()?practiceRoom():''}
- <button class="btn" data-a="story">${S.ch1<6?'Story · Chapter 1':S.ch2<6?'Story · Chapter 2':S.ch3<6?'Story · Chapter 3':S.ch4<6?'Story · Chapter 4':'Story · Chapter 4 done!'}<small>${S.ch1<6?'Hue Town · '+S.ch1+'/6 painted':S.ch2<6?(S.ch2?'Market Street · '+S.ch2+'/6 painted':'NEW! Follow the grey footprints'):S.ch3<6?(S.ch3?'Echo Park · '+S.ch3+'/6 painted':'NEW! Who has the grey baton?'):S.ch4<6?(S.ch4?'Sunny Harbor · '+S.ch4+'/6 painted':'NEW! Follow the grey look-alike'):'Chapter 5 coming soon · replay boards'}</small></button>
+ <button class="btn" data-a="story">${S.ch1<6?'Story · Chapter 1':S.ch2<6?'Story · Chapter 2':S.ch3<6?'Story · Chapter 3':S.ch4<6?'Story · Chapter 4':'Story · Chapter 4 done!'}<small>${S.ch1<6?(S.ch1?'Next: '+CH1[S.ch1][0]+' · help '+MEM[CH1[S.ch1][1]][0]+'!':'Hue Town · '+S.ch1+'/6 painted'):S.ch2<6?(S.ch2?'Market Street · '+S.ch2+'/6 painted':'NEW! Follow the grey footprints'):S.ch3<6?(S.ch3?'Echo Park · '+S.ch3+'/6 painted':'NEW! Who has the grey baton?'):S.ch4<6?(S.ch4?'Sunny Harbor · '+S.ch4+'/6 painted':'NEW! Follow the grey look-alike'):'Chapter 5 coming soon · replay boards'}</small></button>
  <button class="btn y" data-a="notes">Plink's Notes ${S.notes||0}/${NOTES.length}<small>${noteAvail()?'NEW! Plink left you a note':(S.ch1||0)<1?'Paint board 1 to get a note':(S.notes||0)>=NOTES.length?'All notes read · more soon':'Next note tomorrow'}</small></button>
  <button class="btn b" data-a="play">Parade Practice<small>Endless boards · best ${S.best.toLocaleString()}</small></button>
  <div class="duo"><button class="btn y" data-a="members">Members ${memN()}/30</button><button class="btn y" data-a="shop">Shop</button></div>
- <button class="btn y" data-a="fit">Dress up Plink<small>${fitNew()?'NEW look to buy!':'Hats, capes and batons'}</small></button>
- <button class="btn y" data-a="deco">Decorate the Bandstand<small>&#9733; ${S.stars} paint stars${DECO.some(([k,n,o])=>o.some((v,i)=>!decoHas(k,i)&&S.stars>=v[1]))?' · NEW thing to buy!':''}</small></button>
+ <div class="duo"><button class="btn y" data-a="fit">Dress up<small>${fitNew()?'NEW look!':'Hats and capes'}</small></button><button class="btn y" data-a="deco">Bandstand<small>&#9733; ${S.stars}${DECO.some(([k,n,o])=>o.some((v,i)=>!decoHas(k,i)&&S.stars>=v[1]))?' · NEW!':' stars'}</small></button></div>
  <button class="btn g" data-a="daily">Daily challenge<small>${db?'Today\'s best '+db.toLocaleString():'Same boards for everyone today'}</small></button>
  ${awayGain()?'':practiceRoom()}
  <div class="hub">
@@ -400,7 +399,7 @@ const CH4=[['Lighthouse','turbo',"Zoom's lighthouse went dark and grey!",4,['...
  ['Drum Stage','keeper',"A grey drum! The look-alike is HERE!",5,['.....yy.....','....y..y....','..rrrrrrrr..','..wwwwwwww..','..rwrwrwrw..','..rwrwrwrw..','..rwrwrwrw..','..wwwwwwww..','..rrrrrrrr..','vvvvvvvvvvvv','vvvvvvvvvvvv','.v........v.']]];
 const CHS=[{k:'ch1',name:'Hue Town',b:CH1},{k:'ch2',name:'Market Street',b:CH2},{k:'ch3',name:'Echo Park',b:CH3},{k:'ch4',name:'Sunny Harbor',b:CH4}];
 const chOpen=c=>c===0||(S[CHS[c-1].k]||0)>=6,curCh=()=>S.ch3>=6?3:S.ch2>=6?2:S.ch1>=6?1:0,SBd=()=>CHS[RUN.chap||0].b[RUN.story];
-const GREYC={};{const mix=(h,t)=>{const a=parseInt(h.slice(1),16),g=[141,135,152];return'#'+[16,8,0].map((s,i)=>Math.round(((a>>s)&255)*(1-t)+g[i]*t).toString(16).padStart(2,'0')).join('')};for(const k in COL)GREYC[k]=mix(COL[k],.5);GREYC.dim=k=>mix(COL[k],.82)}
+const GREYC={};{const mix=(h,t)=>{const a=parseInt(h.slice(1),16),g=[141,135,152];return'#'+[16,8,0].map((s,i)=>Math.round(((a>>s)&255)*(1-t)+g[i]*t).toString(16).padStart(2,'0')).join('')};for(const k in COL)GREYC[k]=mix(COL[k],.6);GREYC.dim=k=>mix(COL[k],.82)}
 S.mem=S.mem||{};S.team=S.team||[];S.ch1=S.ch1||0;S.ch2=S.ch2||0;S.ch3=S.ch3||0;S.ch4=S.ch4||0;for(const k in (S.ups||{}))if(MEM[k])S.mem[k]=1;
 const memN=()=>MKEYS.filter(k=>S.mem[k]).length;
 function joinMember(k){if(!MEM[k]||S.mem[k])return false;S.mem[k]=1;if(S.team.length<3&&!S.team.includes(k))S.team.push(k);save();return true}
@@ -549,7 +548,7 @@ function intro(){track('story-start');let page=0,t0=performance.now();const town
 // ---- chapter 1 map ----
 function storyMap(c){c=c??curCh();if(!chOpen(c))c=0;const C=CHS[c],CB=C.b,done=S[C.k]||0;show(`<div class="duo" style="grid-template-columns:repeat(${CHS.length},minmax(0,1fr))">${CHS.map((X,j)=>`<button class="btn ${j===c?'':'g'}" style="min-height:40px;padding:6px;font-size:14px" data-a="map" data-c="${j}" ${chOpen(j)?'':'disabled'}>Chapter ${j+1}</button>`).join('')}</div><h2>Chapter ${c+1}</h2><p>${C.name} · ${done}/6 painted</p><div class="bar" style="width:min(300px,100%)"><i style="width:${done/6*100}%"></i></div>
  <div class="map">${CB.map((b,i)=>`<button class="spot${i>done?' lock':''}" data-a="sb" data-c="${c}" data-b="${i}" ${i>done?'disabled':''}><canvas width="96" height="96" data-pic="${i}"></canvas><b>${i+1}. ${b[0]}</b><small>${i<done?MEM[b[1]][0]+' joined!':i===done?'Help '+MEM[b[1]][0]:'Locked'}</small></button>`).join('')}</div>
- ${done>=6?['<p>Grey footprints lead to Market Street!</p>','<p>The grey baton points up to Echo Park!</p>','<p>The grey blob ran to the sea... Follow it!</p>','<p>It knows Plink\'s name... Chapter 5 soon!</p>'][c]:''}${noteAvail()?`<button class="btn y" data-a="notes">Plink left you note ${(S.notes||0)+1}!</button>`:''}<button class="btn g" data-a="home">Back to the Bandstand</button>`,
+ ${done>=6?['<p>Grey footprints lead to Market Street!</p>','<p>The grey baton points up to Echo Park!</p>','<p>The grey blob ran to the sea... Follow it!</p>','<p>It knows Plink\'s name... Chapter 5 soon!</p>'][c]:''}${done<6?`<button class="btn" data-a="sb" data-t="map-play" data-c="${c}" data-b="${done}">Play: ${CB[done][0]}<small>Help ${MEM[CB[done][1]][0]}!</small></button>`:''}${noteAvail()?`<button class="btn ${done<6?'b':'y'}" data-a="notes">Plink left you note ${(S.notes||0)+1}!</button>`:''}<button class="btn g" data-a="home">Back to the Bandstand</button>`,
  ()=>ov.querySelectorAll('[data-pic]').forEach(c=>{const i=+c.dataset.pic;drawPic(c,CB[i][4],i<done?'color':i===done?'grey':'lock',i===done)}))}
 function boardIntro(i,c=0){const b=CHS[c].b[i],m=MEM[b[1]];show(`<canvas id="bi" width="180" height="180" style="width:150px;height:150px;border-radius:14px"></canvas><h2>${b[0]}</h2>
  <div class="say"><canvas id="bp" width="64" height="64"></canvas><span>${esc(b[2])}</span></div><button class="btn" data-a="go" data-c="${c}" data-b="${i}">Paint it!</button><button class="btn g" data-a="map" data-c="${c}">Map</button>`,
@@ -563,7 +562,7 @@ function storyWin(){const i=RUN.story,c=RUN.chap||0,C=CHS[c],b=C.b[i],k=b[1],m=M
  setTimeout(()=>show(`<h2>${b[0]} painted!</h2><canvas id="wp" width="180" height="180" style="width:140px;height:140px;border-radius:14px"></canvas>
   <div class="say"><canvas id="wm" width="72" height="72"></canvas><span><b>${m[0]}</b>${nw?' joins the parade!':' says thank you!'}<br>"${esc(m[3])}"</span></div>
   <p style="font-size:13px">${UPS[k][0]}: ${UPS[k][1]}</p><p style="font-size:13px"><b style="color:var(--gold)">+${first?3:1} &#9733; paint star${first?'s':''}</b> · +${first?50:10} coins · +1 shard for each team member${nw?'':' · +2 '+m[0]+' shards'}</p>
-  <button class="btn" data-a="${i===5&&first?'chend':'map'}" data-c="${c}">${i===5&&first?'Next':'Back to map'}</button>${i<5?`<button class="btn b" data-a="go" data-c="${c}" data-b="${i+1}">Next: ${C.b[i+1][0]}</button>`:''}`,
+  ${i<5?`<button class="btn" data-a="go" data-t="win-next" data-c="${c}" data-b="${i+1}">Next: ${C.b[i+1][0]}<small>Help ${MEM[C.b[i+1][1]][0]}!</small></button><button class="btn g" data-a="map" data-t="win-map" data-c="${c}">Map</button>`:`<button class="btn" data-a="${first?'chend':'map'}" data-c="${c}">${first?'Next':'Back to map'}</button>`}`,
   ()=>{drawPic($('wp'),b[4],'color');const c=$('wm'),f=()=>{if(c.isConnected){drawMember(c,k);requestAnimationFrame(f)}};f()}),1100)}
 function storyLose(){const c=RUN.chap||0;track(CHS[c].k+'-fail-'+(RUN.story+1));tone(150,.4,.1,'sawtooth');shake=10;buzz([60,40,60]);const i=RUN.story;
  setTimeout(()=>show(`<h2>${RUN.quit?'Parade stopped':'Out of space!'}</h2><p>The Grey wins this time...</p><div class="say"><canvas id="lp" width="64" height="64"></canvas><span>One more parade! We can do it!</span></div>
@@ -694,7 +693,7 @@ function bandstand(c){const x=c.getContext('2d'),W=c.width,H=c.height,t=performa
 /* ---------- input ---------- */
 function show(h,after){ov.innerHTML=h;ov.hidden=false;ov.scrollTop=0;after&&after()}
 let resetArm=false;
-ov.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;audio();const a=b.dataset.a;tone(600,.05,.03,'triangle');
+ov.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;audio();const a=b.dataset.a;if(b.dataset.t)track(b.dataset.t);tone(600,.05,.03,'triangle');
  if(a==='play'||a==='again'){if(a==='again'&&RUN&&RUN.target)startRun('challenge',RUN.seed,RUN.target);else if(a==='again'&&RUN&&RUN.mode==='daily')startDaily();else startRun()}
  else if(a==='daily')startDaily();
  else if(a==='up'){const k=b.dataset.k,nw=joinMember(k);RUN.up[k]=(RUN.up[k]||0)+1;startBoard();if(nw)setTimeout(()=>plinkSay(MEM[k][0]+' joins the parade!',2.2),300)}
