@@ -71,6 +71,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipula
 .spot.lock{opacity:.5;cursor:default}.spot:not(.lock):active{transform:scale(.97)}
 .say{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border-radius:16px;padding:6px 12px 6px 4px;width:min(320px,100%);text-align:left;font:600 15px/1.3 Fredoka,sans-serif;flex:none}
 .say canvas{width:56px;height:56px;flex:none}
+.prr{display:flex;gap:8px;align-items:center;text-align:left;width:min(330px,100%)}.prr canvas{width:56px;height:56px;flex:none}
 .mem{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:min(340px,100%)}
 .mem button{background:rgba(255,255,255,.08);border:2px solid transparent;border-radius:12px;padding:2px;color:#fff;cursor:pointer;display:grid;justify-items:center}
 .mem button.on{border-color:var(--gold)}.mem canvas{width:100%;height:auto;aspect-ratio:1}.mem small{font:600 10px Fredoka,sans-serif;white-space:nowrap;overflow:hidden;max-width:100%}
@@ -328,17 +329,19 @@ setInterval(()=>{const el=$('freeT');if(el)el.textContent=Date.now()>=S.nextFree
 function home(){RUN=null;L=null;paused=false;if(checkDaily())return;track('home-open');const nfree=Date.now()>=S.nextFree,have=Object.keys(S.stk).length,db=S.daily[todayStr()]||0;
  show(`<div class="logo sm">${[...'Plink! Paint Parade'].map(c=>`<span>${c===' '?'&nbsp;':c}</span>`).join('')}</div>
  <canvas id="bs" width="640" height="400" aria-label="Plink's Bandstand. Tap Plink."></canvas>
+ ${awayGain()?practiceRoom():''}
  <button class="btn" data-a="story">${S.ch1>=6?'Story · Chapter 1 done!':'Story · Chapter 1'}<small>${S.ch1>=6?'Chapter 2 coming soon · replay boards':'Hue Town · '+S.ch1+'/6 painted'}</small></button>
  <button class="btn b" data-a="play">Parade Practice<small>Endless boards · best ${S.best.toLocaleString()}</small></button>
  <div class="duo"><button class="btn y" data-a="members">Members ${memN()}/30</button><button class="btn y" data-a="shop">Shop</button></div>
  <button class="btn g" data-a="daily">Daily challenge<small>${db?'Today\'s best '+db.toLocaleString():'Same boards for everyone today'}</small></button>
+ ${awayGain()?'':practiceRoom()}
  <div class="hub">
   <div class="row"><b>Day ${S.dstreak} streak</b> · ${S.freezes} freeze${S.freezes===1?'':'s'}${cal()}</div>
   <div class="row">Free pack <b id="freeT">${nfree?'ready!':'in '+fmt(S.nextFree-Date.now())}</b>${nfree?'<button class="btn y" style="min-height:40px;margin-top:6px;width:100%;padding:6px" data-a="free">Claim free pack</button>':''}</div>
   <div class="row">Next pack: clear ${3-S.prog} more practice board${3-S.prog===1?'':'s'}<div class="bar"><i style="width:${S.prog/3*100}%"></i></div></div></div>
  ${S.packs>0?`<button class="btn y" data-a="pack">Open pack (${S.packs})</button>`:''}
  <div class="duo"><button class="btn g" data-a="album">Album ${have}/${NST}</button><button class="btn g" data-a="stats">Stats</button><button class="btn g" data-a="freeze" ${S.coins<300?'disabled':''}>Freeze · 300c</button><button class="btn g" data-a="settings">Settings</button></div>
- <p style="font-size:13px">${S.coins.toLocaleString()} coins</p>`,()=>{const c=$('bs');if(!PLH.t)Object.assign(PLH,{say:S.ch1?pick(HOMEL):'Hi! Help me paint Hue Town!',t:2.5,hop:1});
+ <p style="font-size:13px">${S.coins.toLocaleString()} coins</p>`,()=>{const pv=$('prv');if(pv){const f=()=>{if(pv.isConnected){S.visit?drawMember(pv,S.visit,!S.mem[S.visit]):plinkDraw(32,38,20,pv.getContext('2d'),PLH,64);requestAnimationFrame(f)}};f()}const c=$('bs');if(!PLH.t)Object.assign(PLH,{say:S.ch1?pick(HOMEL):'Hi! Help me paint Hue Town!',t:2.5,hop:1});
   c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;if(Math.abs(px-.5)<.16&&py>.25&&py<.8){audio();Object.assign(PLH,{say:pick(HOMEL),t:2,hop:1});tone(880,.08,.05,'triangle');tone(1320,.1,.04,'triangle',.08)}});
   const f=()=>{if(c.isConnected){bandstand(c);requestAnimationFrame(f)}};f()})}
 function stats(){const fav=Object.entries(S.ups).sort((a,b)=>b[1]-a[1])[0];
@@ -374,6 +377,28 @@ const GREYC={};{const mix=(h,t)=>{const a=parseInt(h.slice(1),16),g=[141,135,152
 S.mem=S.mem||{};S.team=S.team||[];S.ch1=S.ch1||0;for(const k in (S.ups||{}))if(MEM[k])S.mem[k]=1;
 const memN=()=>MKEYS.filter(k=>S.mem[k]).length;
 function joinMember(k){if(!MEM[k]||S.mem[k])return false;S.mem[k]=1;if(S.team.length<3&&!S.team.includes(k))S.team.push(k);save();return true}
+// ---- M2: shards, member levels, practice room (away loop) ----
+S.sh=S.sh||{};S.lv=S.lv||{};S.beats=S.beats||0;if(!S.awayT)S.awayT=Date.now();
+const lvl=k=>S.lv[k]||1,lvMax=k=>Math.min(3,UPS[k][3]),UNLOCK=10,lvNeed=k=>lvl(k)===1?[5,100]:[10,250];
+function giveShard(k,n){if(!MEM[k])return;S.sh[k]=(S.sh[k]||0)+n}
+function pickVisitor(){const c=MKEYS.filter(k=>!S.mem[k]&&!CH1.some(b=>b[1]===k));S.visit=c.length?c[(Math.random()*c.length)|0]:'';return S.visit}
+if(!S.visit||S.mem[S.visit])pickVisitor();
+function awayGain(){const ms=Math.min(8*3600e3,Date.now()-S.awayT),min=ms/6e4;if(min<10)return null;const n=Math.max(1,memN());
+ return{h:ms/3600e3,beats:Math.floor(min/6)*n,sh:Math.max(1,Math.floor(min/120)),vis:S.visit}}
+function awayCollect(){const g=awayGain();if(!g)return;track('away-collect');S.beats+=g.beats;const own=MKEYS.filter(k=>S.mem[k]);let got=[];
+ for(let i=0;i<g.sh;i++){if(own.length){const k=own[(Math.random()*own.length)|0];giveShard(k,1);got.push(k)}if(g.vis)giveShard(g.vis,1)}
+ S.awayT=Date.now();save();return{g,got}}
+function practiceRoom(){const g=awayGain(),v=S.visit,vn=v?(S.sh[v]||0):0;
+ return `<div class="row prr"><canvas width="64" height="64" id="prv"></canvas><div><b>Practice room</b> · ${S.beats.toLocaleString()} beats<br>${g?`Your members practised ${g.h<1?Math.round(g.h*60)+' min':g.h.toFixed(1)+' h'}!<br><b>+${g.beats} beats · +${g.sh} shard${g.sh>1?'s':''}</b>`:'Members practise while you are away. Come back later!'}
+ ${v?`<br><small>Visitor: <b>???</b> · ${vn}/${UNLOCK} shards to join</small>`:''}</div></div>${g?'<button class="btn y" data-a="collect">Collect</button>':''}`}
+function collectScreen(){const r=awayCollect();if(!r)return home();const v=r.g.vis;track('visitor-see');
+ show(`<h2>Practice time!</h2><canvas id="cv1" width="160" height="160" style="width:120px;height:120px"></canvas>
+ <p>+${r.g.beats} beats${r.got.length?' · shards for '+[...new Set(r.got)].map(k=>MEM[k][0]).join(', '):''}</p>
+ ${v?`<div class="say"><canvas id="cp1" width="64" height="64"></canvas><span>A visitor came to watch! ${S.mem[v]?'':'Get '+(UNLOCK-(S.sh[v]||0))+' more shards and they join!'}</span></div>`:''}
+ <button class="btn b" data-a="wantad">Double beats (ad)</button><button class="btn" data-a="home">OK</button>`,
+ ()=>{const c=$('cv1');if(c){const f=()=>{if(c.isConnected){v?drawMember(c,v,!S.mem[v]):plinkDraw(80,95,44,c.getContext('2d'),PLH,160);requestAnimationFrame(f)}};f()}const p=$('cp1');p&&plinkDraw(32,38,20,p.getContext('2d'),{say:'',t:1,hop:0},64)})}
+function levelUp(k){const [ns,nb]=lvNeed(k);if(!S.mem[k]||lvl(k)>=lvMax(k)||(S.sh[k]||0)<ns||S.beats<nb)return;S.sh[k]-=ns;S.beats-=nb;S.lv[k]=lvl(k)+1;track('member-lvl');save();tone(784,.2,.07,'triangle');tone(1047,.25,.07,'triangle',.1)}
+function shardJoin(k){if(S.mem[k]||(S.sh[k]||0)<UNLOCK)return;S.sh[k]-=UNLOCK;joinMember(k);track('member-unlock');if(S.visit===k)pickVisitor();save()}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function drawPic(c,rows,mode,foot){const x=c.getContext('2d'),s=c.width/12;x.clearRect(0,0,c.width,c.height);x.fillStyle=mode==='color'?'#4a4560':'#5d5868';x.fillRect(0,0,c.width,c.height);
@@ -418,14 +443,14 @@ function boardIntro(i){const b=CH1[i],m=MEM[b[1]];show(`<canvas id="bi" width="1
  <div class="say"><canvas id="bp" width="64" height="64"></canvas><span>${esc(b[2])}</span></div><button class="btn" data-a="go" data-b="${i}">Paint it!</button><button class="btn g" data-a="map">Map</button>`,
  ()=>{drawPic($('bi'),b[4],'grey',true);plinkDraw(32,38,20,$('bp').getContext('2d'),{say:'',t:0,hop:0},64)})}
 function startStory(i,fromIntro){audio();const b=CH1[i];RUN={mode:'story',story:i,seed:4242+i*101,target:0,depth:b[3],score:0,mult:1,pops:0,bestCombo:0,up:{},windUsed:false,revived:false,rerolls:0,coins0:S.coins};
- S.team.forEach(k=>{if(S.mem[k])RUN.up[k]=1});RUN.rng=rnd(RUN.seed+17);disp=0;track('run-story');if(!S.tut)tut={step:0,t:0};startBoard();
+ S.team.forEach(k=>{if(S.mem[k])RUN.up[k]=Math.min(lvl(k),UPS[k][3])});RUN.rng=rnd(RUN.seed+17);disp=0;track('run-story');if(!S.tut)tut={step:0,t:0};startBoard();
  L.orig=L.grid.map(r=>r.slice());banner=[`${b[0].toUpperCase()}`,'#ff9f1c',1.6];setTimeout(()=>plinkSay(b[2].length>28?pick(["Let's paint it!",'Pop the grey!']):b[2],2.6),fromIntro?400:200)}
 function storyWin(){const i=RUN.story,b=CH1[i],k=b[1],m=MEM[k];track('ch1-board-'+(i+1));if(i===0)track('board-1');shake=14;flash=1;buzz([20,40,20]);
  for(let q=0;q<70;q++)parts.push({x:180,y:250,vx:(Math.random()-.5)*600,vy:-Math.random()*600,c:Math.random()<.5?'#ffd23f':'#fff',t:-Math.random()*.3});[523,659,784,1047].forEach((f,j)=>tone(f,.28,.08,'triangle',j*.1));
- const first=i>=S.ch1;if(first)S.ch1=i+1;const nw=joinMember(k);S.coins+=first?50:10;if(!S.tut){S.tut=1;tut=null}save();plinkSay(pick(['YES! Colour is back!','So clean!','Parade time!']),2);
+ const first=i>=S.ch1;if(first)S.ch1=i+1;const nw=joinMember(k);if(!nw)giveShard(k,2);S.team.forEach(t=>{if(S.mem[t])giveShard(t,1)});S.coins+=first?50:10;if(!S.tut){S.tut=1;tut=null}save();plinkSay(pick(['YES! Colour is back!','So clean!','Parade time!']),2);
  setTimeout(()=>show(`<h2>${b[0]} painted!</h2><canvas id="wp" width="180" height="180" style="width:140px;height:140px;border-radius:14px"></canvas>
   <div class="say"><canvas id="wm" width="72" height="72"></canvas><span><b>${m[0]}</b>${nw?' joins the parade!':' says thank you!'}<br>"${esc(m[3])}"</span></div>
-  <p style="font-size:13px">${UPS[k][0]}: ${UPS[k][1]}</p><p style="font-size:13px">+${first?50:10} coins</p>
+  <p style="font-size:13px">${UPS[k][0]}: ${UPS[k][1]}</p><p style="font-size:13px">+${first?50:10} coins · +1 shard for each team member${nw?'':' · +2 '+m[0]+' shards'}</p>
   <button class="btn" data-a="${i===5&&first?'chend':'map'}">${i===5&&first?'Next':'Back to map'}</button>${i<5?`<button class="btn b" data-a="go" data-b="${i+1}">Next: ${CH1[i+1][0]}</button>`:''}`,
   ()=>{drawPic($('wp'),b[4],'color');const c=$('wm'),f=()=>{if(c.isConnected){drawMember(c,k);requestAnimationFrame(f)}};f()}),1100)}
 function storyLose(){track('ch1-fail-'+(RUN.story+1));tone(150,.4,.1,'sawtooth');shake=10;buzz([60,40,60]);const i=RUN.story;
@@ -445,7 +470,8 @@ function members(){const n=memN();show(`<h2>Parade members</h2><p>${n}/30 joined
 function member(k){track('member-view');const m=MEM[k],own=S.mem[k],inT=S.team.includes(k);const ch=CH1.findIndex(b=>b[1]===k);
  show(`<canvas id="mv" width="160" height="160" style="width:140px;height:140px"></canvas><h2>${own?m[0]:'???'}</h2>${own?`<p>"${esc(m[3])}"</p>`:''}
  <div class="row" style="width:min(300px,100%)"><b>${UPS[k][0]}</b><br>${UPS[k][1]}</div>
- ${own?`<button class="btn${inT?' g':''}" data-a="team" data-k="${k}">${inT?'Take out of my team':'Put in my team'}</button>`:`<p>${ch>=0?'Meet them in Chapter 1: '+CH1[ch][0]+'.':'Find them in Parade Practice (pick their card).'}</p><button class="btn y" data-a="want" data-k="${k}">I want ${'this member'}!</button>`}
+ ${own?(()=>{const L2=lvl(k),mx=lvMax(k),[ns,nb]=lvNeed(k),ok=(S.sh[k]||0)>=ns&&S.beats>=nb;return `<p style="font-size:14px"><b>Level ${L2}/${mx}</b>${mx>1?' · power x'+L2+' in story':''} · ${S.sh[k]||0} shards · ${S.beats} beats</p>${L2<mx?`<button class="btn y" data-a="lvl" data-k="${k}" ${ok?'':'disabled'}>Level up · ${ns} shards + ${nb} beats</button>`:'<p style="font-size:13px">Max level!</p>'}`})():`<p style="font-size:14px">${S.sh[k]||0}/${UNLOCK} shards</p>${(S.sh[k]||0)>=UNLOCK?`<button class="btn y" data-a="sjoin" data-k="${k}">Join with ${UNLOCK} shards!</button>`:''}`}
+ ${own?`<button class="btn${inT?' g':''}" data-a="team" data-k="${k}">${inT?'Take out of my team':'Put in my team'}</button>`:`<p>${ch>=0?'Meet them in Chapter 1: '+CH1[ch][0]+'.':'Find them in Parade Practice (pick their card) or collect shards in the Practice room.'}</p><button class="btn y" data-a="want" data-k="${k}">I want ${'this member'}!</button>`}
  <button class="btn g" data-a="members">Back</button>`,()=>{const c=$('mv'),f=()=>{if(c.isConnected){drawMember(c,k,!own);requestAnimationFrame(f)}};f()})}
 
 // ---- shop (fake door: nothing is sold yet, honest "coming soon"; records intent only) ----
@@ -487,6 +513,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b
  else if(a==='story')S.ch1===0&&!S.storyIntro?(S.storyIntro=1,save(),intro()):storyMap();else if(a==='map')storyMap();else if(a==='sb')boardIntro(+b.dataset.b);else if(a==='go')startStory(+b.dataset.b);else if(a==='chend')chapterEnd();
  else if(a==='members')members();else if(a==='mem')member(b.dataset.k);else if(a==='team'){const k=b.dataset.k,i=S.team.indexOf(k);if(i>=0)S.team.splice(i,1);else{if(S.team.length>=3)S.team.shift();S.team.push(k)}save();member(k)}
  else if(a==='want'){const k=b.dataset.k;track(k==='ch2'?'ch2-want':'member-want');b.disabled=true;b.textContent=k==='ch2'?'Thank you! Chapter 2 is coming.':'Thank you! We will tell you.'}
+ else if(a==='collect')collectScreen();else if(a==='lvl'){levelUp(b.dataset.k);member(b.dataset.k)}else if(a==='sjoin'){shardJoin(b.dataset.k);member(b.dataset.k)}else if(a==='wantad'){track('double-want');b.disabled=true;b.textContent='Ads are coming soon. Thank you!'}
  else if(a==='shop')shop();else if(a==='starter'){if(!S.starterSeen){S.starterSeen=1;save();shop('starter')}else home()}else if(a==='offer')offerTap(b.dataset.o);
  else if(a==='home')home();else if(a==='pack')openPack();else if(a==='album')album();else if(a==='stats')stats();
  else if(a==='free'){S.packs++;S.nextFree=Date.now()+8*3600e3;save();openPack()}

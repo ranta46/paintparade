@@ -11,3 +11,15 @@ Built:
 - Title now "Plink! Paint Parade". Collector: TremenVR tools/vr_collect.py pp list has all new events. REC bot: __bot.story(i) starts a story board for clips.
 Tested (Playwright, chromium, 390x844 + 1280x720): intro -> board 1 cleared by a tapping bot on both sizes, map, board intro, members, locked member, shop, thanks, chapter 6 win, chapter end, starter offer, practice; #rec bot path; 0 console errors.
 Next: watch story-start -> tap1 -> ch1-board-1 -> ch1-done -> ret-d1 and fix the biggest leak; then M2 (shards + member levels, away loop at the Bandstand, Chapter 2 teased by the footprints).
+
+## 2026-12-24 - M2 step 1: Practice room (away loop), shards, member levels
+Built:
+- Practice room on the Bandstand home: while you are away (10 min to 8 h cap) members practise -> beats (10/h per member) + shards; a "Collect" button moves above Story when ready (away-collect). Empty state says "Come back later!" (D1 reason).
+- Visitor: a locked practice-only member (shown as ???) comes to watch; every collect gives it a shard; 10 shards -> "Join with 10 shards!" (visitor-see, member-unlock). Deterministic path to all 30 members, no luck wall (Cookie Run shards).
+- Member levels 1-3 (capped by the power's max stack): 5 shards + 100 beats, then 10 + 250 (member-lvl). Team member power in story = its level. Story clears give +1 shard to each team member, +2 to the resident on replays.
+- Rewarded-ad fake door "Double beats (ad)" -> double-want ("Ads are coming soon").
+- vr_collect.py pp list: away-collect, visitor-see, member-lvl, member-unlock, double-want.
+Research: Focus Friend (companion works while you're busy; boosts speed up, never skip) -> GAME_IP_STRATEGY #13.
+Tested (Playwright chromium, 390x844 + 1280x720): first load, returning home 3 h away, collect, double-want, member level up, shard join; record.js story bot cleared board 1 (3 boards in 50 s); 0 console errors.
+Data: play_data 12-23 still pre-M1 (7 new, no story events yet) - no leak to fix yet.
+Next: Chapter 2 (new district, 6 boards, the Grey's footprints, new residents) + read first story funnel (story-start -> tap1 -> ch1-board-1 -> ch1-done -> ret-d1).
