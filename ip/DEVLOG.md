@@ -83,3 +83,13 @@ Research: MAG Interactive talk (Homescapes/Merge Mansion/Lily's Garden): story =
 Tested (Playwright chromium, 390x844 + 1280x720): Ch1 board 1 cleared by bot on both sizes; greedy bot cleared all 6 Ch4 boards first try (390x844); home, Ch4 intro, 4-tab map, Ch4 board, Ch3 end, Ch4 end, done map screenshots; 0 console errors.
 Data: newest play_data is still 12-23 (pre-story) - no leak to fix yet.
 Next: read the story funnel when 12-24+ data lands (story-start -> tap1 -> ch1-board-1 -> ch1-done -> ret-d1) and fix the biggest leak first; content is now ahead of players (4 chapters), so the next runs should favour onboarding/leak fixes and a weekly "Plink news" beat over Chapter 5.
+
+## 2026-12-24 (night 2) - M3 step 5: "Plink's Notes" (daily story beat, D1 hook)
+Built:
+- New Bandstand button "Plink's Notes N/14" right under Story: after Ch1 board 1, Plink leaves ONE new clue note per visit day (not a clock gate like 3 AM chats; missed days are never lost; never sold). Each note = Plink diary line (A1-A2) + drawn clue (grey footprints, sad drum, grey baton with the same star, old photo of two blobs, grey look-alike, door note, warm grey star). Note screen ends "Come back tomorrow for note N+1!".
+- Hooks to the note: home button "NEW! Plink left you a note", daily-streak card "Plink left you a new note!", chapter map button "Plink left you note N!".
+- Tracking: notes-open, note-1..14 (first read of each). Added to vr_collect.py pp list. All old events kept.
+Research: Mystic Messenger (Cheritz 2016, real-time character chats -> daily habit, ~513k reviews 4.6; paid unlock of missed chats + rigid 1-5 AM times = friction) -> GAME_IP_STRATEGY #31.
+Tested (Playwright chromium, 390x844 + 1280x720): fresh intro; bot cleared Ch1 board 1 on both sizes; home with NEW note, note 1, list, 13 simulated days -> 14/14 notes; screenshots of note screens; 0 console errors.
+Data: newest play_data still 12-23 (pre-story build: new 7, ret-d1 1) - no story leak to read yet.
+Next: read story funnel + note-N when 12-24+ data lands and fix the biggest leak; home screen is crowded - consider hiding old sticker hub below the fold for story players.
