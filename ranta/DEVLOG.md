@@ -86,3 +86,13 @@ Built (index.html, one file, offline):
 Tested (Playwright chromium, 390x844 + 1280x720 + 360x600): returning player (20 friends, ch3 done) -> Chapter 4 button -> 3 scenes -> bot solved puzzles 21-25 with real canvas taps (taps 4,9,12,13,19; 1,1,2,2,3 star pairs) -> 3 end scenes -> end modal -> Chapter Pass offer -> reload keeps 25 friends; fresh player still gets intro with 10 slots; 0 console errors. Screenshots checked (stories, star tiles, win cards, 5-row house at all 3 sizes).
 Data: rl still only open 1 (12-23) - too little for funnel work.
 Next: chapter 5 "The letter" (new beat), short "house lights up" share clip for chapter ends; funnel work as soon as opens > 20.
+
+## 2026-12-24 (run 7) - "House lights up" movie (Unpacking lesson: one short clip sells the game)
+Built (index.html, one file, offline, no CDN):
+- Share menu has a new button "Make a little movie". The house plays a 6 s light-up on screen while a hidden 720x1280 canvas records it (MediaRecorder; MP4 where the browser can, else WebM): all friends start icy and shiver, Ranta's flame dips 1 -> 0.32 and looks at them (mouth line), a spark flies to each friend in shelf order and it warms + hops, the room light comes up, the flame returns 1.35 with a grin and a ting. Captions (A1): "Ranta shares its light..." -> "...and the light comes back!", end card "My Lantern House: N friends" + "Play: ranta46.github.io/paintparade/ranta". Link source ?s=clip.
+- "Your movie is ready!" -> Share my movie (Web Share with the file on phones) or save (download). No MediaRecorder -> falls back to the picture card. Not offered while Ranta is on a walk.
+- Events: clip-tap, clip-made, clip-share, clip-save, clip-fail, clip-nosupport, src-clip (added to TremenVR/tools/vr_collect.py).
+- Strategy case #30 Peridot (Niantic): a pet with no single face never became an IP -> keep one fixed Ranta; personalisation lives in the house and friends.
+Tested (Playwright chromium, 390x844 + 1280x720 + 360x600, 25/7/15 friends): share menu -> movie plays live -> recorder made a 6.2 s MP4 (~0.92 MB) each time -> ready modal -> saved download -> back to the house, friends kept; frames of the video checked with ffmpeg (icy -> warm order, captions, end card); fresh player: title -> intro -> bot solved puzzles 1-5 (taps 1,4,6,6,6) -> chapter 1 end; 0 console errors. Fixed after screenshots: bottom title overlapped the end card during the fade.
+Data: rl still only open 1 (12-23) - too little for funnel work. The leak is before 'open' (traffic): the movie is the first in-game tool made to bring new players.
+Next: chapter 5 "The letter" (new beat), offer the movie at each chapter end; funnel work as soon as opens > 20.

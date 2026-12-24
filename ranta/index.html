@@ -407,7 +407,32 @@ function shareHouse(){track('share-tap');const w=1080,h=1350,c=document.createEl
  c.toBlob(bl=>{if(!bl)return;const file=new File([bl],'lantern-house.png',{type:'image/png'});const text="Ranta's Lantern House - "+S.done.length+" friends are warm now.",url='https://ranta46.github.io/paintparade/ranta/?s=share';
   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text,url}).then(()=>track('share-done')).catch(()=>{})}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='lantern-house.png';document.body.appendChild(a);a.click();a.remove();track('share-done');modal(`<h2>Saved!</h2><p>Your Lantern House picture is saved. Show it to a friend!</p><button class="btn" data-a="home">OK</button>`)}},'image/png')}
-function sendMenu(){track('send-menu');modal(`<h2>Share the light</h2><p>Ranta shares its light. You can too!</p><button class="btn" data-a="send">&#10024; Send a little light</button><p style="font-size:14px;margin:6px 0 0">Your friend gets 5 &#11088; and a Light Jar.</p><button class="btn g" data-a="sharepic">&#128247; Save a picture of my house</button><button class="btn s g" data-a="close">Close</button>`,H*.16)}
+// ---------- "house lights up" movie (Unpacking lesson: one short clip sells the game) ----------
+let glowFx=null,CLIP=null;const CLIPLEN=6.2;
+function glowOrder(){return S.done.slice().sort((a,b)=>a-b)}
+function glowAt(i){const o=glowOrder(),r=o.indexOf(i),n=o.length;return 1.2+r*Math.min(.45,2.4/Math.max(1,n))}
+function glowEnd(){const o=glowOrder();return o.length?glowAt(o[o.length-1])+.5:1.4}
+function clipType(){if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return null;for(const t of['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'])try{if(MediaRecorder.isTypeSupported(t))return t}catch(e){}return null}
+function makeClip(){track('clip-tap');if(walking()){modal(`<h2>Ranta is on a walk</h2><p>Make a movie when Ranta is back.</p><button class="btn" data-a="home">OK</button>`);return}
+ const type=clipType();go('house');if(!type){track('clip-nosupport');shareHouse();return}
+ const rc=document.createElement('canvas');rc.width=720;rc.height=1280;let rec,chunks=[];
+ try{rec=new MediaRecorder(rc.captureStream(30),{mimeType:type,videoBitsPerSecond:2500000})}catch(e){track('clip-fail');shareHouse();return}
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};rec.onstop=()=>clipDone(new Blob(chunks,{type:type.split(';')[0]}));
+ CLIP={rc,x:rc.getContext('2d'),rec,t:T};glowFx={t:T};hop={};ui(`<div class="tip" style="top:12px"><span class="pill">&#127916; Making your movie...</span></div>`);clipFrame();rec.start(250);setTimeout(()=>tone(523,.3,.1),1300);setTimeout(ting,(glowEnd()+.1)*1000)}
+function clipFrame(){const{rc,x}=CLIP,t=T-CLIP.t,w=720,h=1280,q=cv.width/W,y0=40,y1=houseFY()+28,top=150,bot=250,sc=Math.min(w/W,(h-top-bot)/(y1-y0)),dw=W*sc,dh=(y1-y0)*sc,lt=Math.max(0,Math.min(1,(t-1)/2.6));
+ const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,rgb(mix([26,18,40],[90,56,52],lt)));g.addColorStop(1,rgb(mix([14,10,24],[50,30,34],lt)));x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.drawImage(cv,0,y0*q,cv.width,(y1-y0)*q,(w-dw)/2,top+(h-top-bot-dh)/2,dw,dh);
+ x.textAlign='center';x.fillStyle='#fff4e0';x.font='700 50px Trebuchet MS,sans-serif';x.shadowColor='#000';x.shadowBlur=10;
+ x.globalAlpha=Math.min(1,t/.4);x.fillText(t<glowEnd()?'Ranta shares its light...':'...and the light comes back!',w/2,95);x.globalAlpha=1;x.shadowBlur=0;
+ if(t<=glowEnd()+.3){x.fillStyle='rgba(255,244,224,.85)';x.font='700 40px Trebuchet MS,sans-serif';x.fillText("Ranta's Lantern House",w/2,h-bot+110)}
+ if(t>glowEnd()+.3){x.globalAlpha=Math.min(1,(t-glowEnd()-.3)/.4);x.fillStyle='#fff6e6';x.fillRect(0,h-bot,w,bot);x.fillStyle='#3a2428';x.font='700 46px Trebuchet MS,sans-serif';x.fillText('My Lantern House: '+S.done.length+' friends',w/2,h-bot+95);x.font='32px Trebuchet MS,sans-serif';x.fillText('Play: ranta46.github.io/paintparade/ranta',w/2,h-bot+165);x.globalAlpha=1}
+ if(t>=CLIPLEN&&CLIP.rec.state==='recording'){CLIP.rec.stop();CLIP=null}}
+function clipDone(bl){glowFx=null;go('house');houseUI();if(!bl.size){track('clip-fail');return}track('clip-made');const ext=bl.type.includes('mp4')?'mp4':'webm',file=new File([bl],'lantern-house.'+ext,{type:bl.type}),text="Ranta's Lantern House - "+S.done.length+" friends are warm now.",url='https://ranta46.github.io/paintparade/ranta/?s=clip';
+ window.__clip={size:bl.size,type:bl.type};
+ const keep=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=file.name;document.body.appendChild(a);a.click();a.remove();track('clip-save');modal(`<h2>Your movie is saved!</h2><p>Show your Lantern House to a friend.</p><button class="btn" data-a="home">OK</button>`)};
+ modal(`<h2>Your movie is ready!</h2><p>Your house lights up in 6 seconds.</p><button class="btn" id="clipgo">&#10024; Share my movie</button><button class="btn s g" data-a="home">Close</button>`,H*.22);
+ const b=document.getElementById('clipgo');if(b)b.onclick=e=>{e.stopPropagation();if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],text,url}).then(()=>track('clip-share')).catch(()=>{});else keep()}}
+function sendMenu(){track('send-menu');modal(`<h2>Share the light</h2><p>Ranta shares its light. You can too!</p><button class="btn" data-a="send">&#10024; Send a little light</button><p style="font-size:14px;margin:6px 0 0">Your friend gets 5 &#11088; and a Light Jar.</p><button class="btn g" data-a="clip">&#127916; Make a little movie</button><p style="font-size:14px;margin:6px 0 0">Watch your house light up. Share it!</p><button class="btn g" data-a="sharepic">&#128247; Save a picture of my house</button><button class="btn s g" data-a="close">Close</button>`,H*.16)}
 function sendLight(){track('light-send-tap');let k=S.done[S.done.length-1]??0;for(const i of S.done)if((S.bond[i]||0)>(S.bond[k]||0))k=i;
  const url='https://ranta46.github.io/paintparade/ranta/?s=gift&g='+k,text='I send you a little light! Come and meet '+FR[k].name+" at Ranta's Lantern House.";
  const fx=()=>{go('house');houseUI();shareFx={t:T,k:-1};setTimeout(ting,700)};
@@ -419,7 +444,7 @@ function linkBox(url){modal(`<h2>Send this link</h2><p style="font-size:14px;wor
 function giftIn(){const f=FR[GIFTIN]||FR[0];modal(`<h2>A little light for you!</h2><p>A friend sent you a little light.<br>${f.name} says hi!</p><p><b>+5 &#11088;</b> and a <b>Light Jar</b> for your house.</p><button class="btn" data-a="giftok">Thank you!</button>`,H*.5)}
 function total(){return S.ch4s?25:S.ch3s?20:S.ch2s?15:10}
 function nextFriend(){for(let i=0;i<total();i++)if(!S.done.includes(i))return i;return -1}
-function drawHouse(){const lit=Math.min(1,S.done.length/10);
+function drawHouse(){const gt=glowFx?T-glowFx.t:-1;if(gt>CLIPLEN+.5){glowFx=null}const lit=Math.min(1,S.done.length/10)*(glowFx?Math.max(.08,Math.min(1,(gt-1)/2.6)):1);
  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,rgb(mix([70,46,60],[150,92,70],lit)));g.addColorStop(1,rgb(mix([40,26,40],[96,56,46],lit)));ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  // window
  const wy=56,wh=H<700?64:84;ctx.fillStyle='#1d1838';rr(120,wy,150,wh,14);ctx.fill();ctx.save();ctx.beginPath();rr(120,wy,150,wh,14);ctx.clip();if(S.ch3){for(let i=0;i<5;i++){const bx=124+i*30,bh=18+(i*13)%16;ctx.fillStyle='#3b2f55';ctx.fillRect(bx,wy+wh-bh,24,bh);glow(bx+12,wy+wh-bh+8,14,[255,190,100],.6);ctx.fillStyle='#ffd27a';ctx.fillRect(bx+8,wy+wh-bh+5,7,7)}}if(S.ch4)farStar(236,wy+20,9,1);for(let i=0;i<12;i++){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(120+(i*37+T*6)%150,wy+((i*29)+T*14)%wh,1.8,0,7);ctx.fill()}ctx.restore();
@@ -431,7 +456,8 @@ function drawHouse(){const lit=Math.min(1,S.done.length/10);
  ctx.fillStyle='#fff4e0';ctx.font='700 21px Trebuchet MS,sans-serif';ctx.textAlign='center';ctx.fillText("Ranta's Lantern House",195,wy+wh+26);
  // shelves + friends
  for(let i=0;i<total();i++){const[x,y]=SLOT(i);if(i%5===0){ctx.fillStyle='#5b3a2c';rr(12,y+2,366,12,5);ctx.fill()}
-  if(S.done.includes(i)){const h=hop[i]&&T-hop[i]>0&&T-hop[i]<.6;drawFriend(i,x,y+(h?-Math.sin((T-hop[i])/.6*Math.PI)*22:0),FSZ(),1,{mood:h?'grin':undefined});
+  if(S.done.includes(i)){let h=hop[i]&&T-hop[i]>0&&T-hop[i]<.6,wm=1;if(glowFx){const ti=glowAt(i),u=gt-ti;wm=u<0?.04:Math.min(1,u/.35);if(u>-.4&&u<0){const v=(u+.4)/.4,ry=houseFY()-60;glow(195+(x-195)*v,ry+(y-24-ry)*v-Math.sin(v*Math.PI)*50,20,[255,236,170],1)}if(u>0&&u<.6){h=true;hop[i]=T-u}}
+   drawFriend(i,x,y+(h?-Math.sin((T-hop[i])/.6*Math.PI)*22:0),FSZ(),wm,{mood:h?'grin':undefined});
    const b=S.bond[i]||0;for(let j=0;j<b;j++)heart(x-(b-1)*5+j*10,y+11,4,'#ff7a86');
    if(giftMode){ctx.strokeStyle=`rgba(255,230,140,${.5+.4*Math.sin(T*6)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y-24,31,0,7);ctx.stroke()}}
   else{ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(x,y-24,20,0,7);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(255,255,255,.3)';ctx.font='700 18px sans-serif';ctx.fillText('?',x,y-18)}}
@@ -440,7 +466,7 @@ function drawHouse(){const lit=Math.min(1,S.done.length/10);
  if(S.deco.rug){ctx.fillStyle='#c0484f';ctx.beginPath();ctx.ellipse(195,fy+12,118,20,0,0,7);ctx.fill();ctx.strokeStyle='#ffd98a';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.ellipse(195,fy+12,104,14,0,0,7);ctx.stroke();ctx.setLineDash([])}
  const hg=Math.min(1,hug),b=bounce>0?Math.sin((1-bounce)*Math.PI*2)*(bounce)*30:0;
  const s=(S.ch3s?(H<700?.24:.28):.3)+.18*hg,y=fy+10-Math.abs(Math.sin(T*1.6))*6-b+hg*60;
- let sf=1;if(shareFx){const t=T-shareFx.t;if(t>3){shareFx=null}else{sf=t<.3?1-.68*t/.3:t<.9?.32:Math.min(1.35,.32+(t-.9)*3);const[sx,sy]=shareFx.k<0?[195,56+(H<700?64:84)/2+24]:SLOT(shareFx.k);
+ let sf=1;if(glowFx)sf=gt<.7?1-.68*gt/.7:gt<glowEnd()?.32:Math.min(1.35,.32+(gt-glowEnd())*2);if(shareFx){const t=T-shareFx.t;if(t>3){shareFx=null}else{sf=t<.3?1-.68*t/.3:t<.9?.32:Math.min(1.35,.32+(t-.9)*3);const[sx,sy]=shareFx.k<0?[195,56+(H<700?64:84)/2+24]:SLOT(shareFx.k);
    if(t>.3&&t<.9){const u=(t-.3)/.6;glow(195+(sx-195)*u,y-110*s/.3+(sy-24-(y-110*s/.3))*u-Math.sin(u*Math.PI)*60,26,[255,236,170],1)}
    if(t>.9)for(let j=0;j<4;j++){const u=((t-.9)*.8+j*.25)%1;ctx.globalAlpha=1-u;heart(sx+Math.sin(j*2+t*3)*14,sy-40-u*60,6,'#ff6f7d');ctx.globalAlpha=1}}}
  if(giftReady()&&!giftMode){const gx=60,gy=fy-70+Math.sin(T*2)*3;glow(gx,gy,40,[255,200,120],.5);ctx.fillStyle='#e0505a';rr(gx-16,gy-14,32,26,5);ctx.fill();ctx.fillStyle='#ffd98a';ctx.fillRect(gx-3,gy-14,6,26);ctx.fillRect(gx-16,gy-4,32,5);ctx.beginPath();ctx.ellipse(gx-7,gy-17,7,4,-.4,0,7);ctx.ellipse(gx+7,gy-17,7,4,.4,0,7);ctx.fill()}
@@ -450,7 +476,7 @@ function drawHouse(){const lit=Math.min(1,S.done.length/10);
   ctx.fillStyle='rgba(255,220,150,.25)';ctx.beginPath();ctx.ellipse(195,fy+12,40,7,0,0,7);ctx.fill();return}
  if(walkFx!==null){const u=Math.min(1,(T-walkFx)/1.5),e=u*u;glow(195,y-(y-wyy-whh/2)*e,30*(1-e*.7),[255,214,130],.8);drawRanta(195,y-(y-wyy-whh/2)*e,s*(1-e*.9),{mouth:'grin',blink:0,flame:1.2});return}
  if(walkBack()){const bx=246,by=fy-28+Math.sin(T*2)*3;glow(bx,by,26,[255,220,150],.6);ctx.fillStyle='#f4e2bc';ctx.strokeStyle=INK;ctx.lineWidth=2.5;rr(bx-12,by-15,24,30,4);ctx.fill();ctx.stroke();ctx.strokeStyle='#b08a5a';ctx.lineWidth=2;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(bx-7,by-7+k*7);ctx.lineTo(bx+7,by-7+k*7);ctx.stroke()}}
- drawRanta(195,y,s,{mouth:hg>.3||bounce>0||(shareFx&&T-shareFx.t>.9)?'grin':shareFx?'line':'smile',blink:bounce>0?0:blinkAt(),flame:sf*(1+.2*hg+.15*Math.max(0,bounce)),squash:bounce>0?1+Math.sin(bounce*20)*.08:1,looky:hg*.5})}
+ drawRanta(195,y,s,{mouth:glowFx?(gt>glowEnd()?'grin':'line'):hg>.3||bounce>0||(shareFx&&T-shareFx.t>.9)?'grin':shareFx?'line':'smile',blink:bounce>0?0:blinkAt(),flame:sf*(1+.2*hg+.15*Math.max(0,bounce)),squash:bounce>0?1+Math.sin(bounce*20)*.08:1,looky:hg*.5})}
 function drawJar(x,y,s=1){/* y = bottom */const h=34*s,w=24*s,on=.75+.25*Math.sin(T*2.4);glow(x,y-h*.5,44*s,[255,214,130],.55*on);ctx.fillStyle='rgba(220,240,255,.28)';ctx.strokeStyle='#e9f3ff';ctx.lineWidth=2.2*s;rr(x-w/2,y-h,w,h,7*s);ctx.fill();ctx.stroke();ctx.fillStyle='#b07a4e';rr(x-w/2-2*s,y-h-6*s,w+4*s,7*s,3*s);ctx.fill();
  const fy=y-h*.45+Math.sin(T*2)*2*s;glow(x,fy,13*s,[255,236,170],1);ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(x,fy,4.2*s,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(x-w/2+3*s,y-h+5*s,2.5*s,h*.55)}
 function heart(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y+r);ctx.bezierCurveTo(x-r*1.6,y-r*.2,x-r*.7,y-r*1.4,x,y-r*.5);ctx.bezierCurveTo(x+r*.7,y-r*1.4,x+r*1.6,y-r*.2,x,y+r);ctx.fill()}
@@ -495,6 +521,7 @@ function act(a,el){
  else if(a==='diary')diary();
  else if(a==='share')sendMenu();
  else if(a==='sharepic')shareHouse();
+ else if(a==='clip')makeClip();
  else if(a==='send')sendLight();
  else if(a==='giftok'){if(!S.gotGift){S.gotGift=1;S.stars+=5;S.deco.jar=1;S.giftFrom=GIFTIN;save();track('gift-recv');ting()}GIFTIN=null;try{history.replaceState(null,'',location.pathname)}catch(e){}if(!S.intro)startStory('intro','p0');else{go('house');houseUI()}}
  else if(a.startsWith('want-')){const id=a.slice(5),o=OFFERS.find(x=>x.id===id);track('offer-tap-'+id);track('buy-intent-'+id);track('price-'+o.tier+'-tap');S.intents[id]=1;save();shop(el.closest('.card').querySelectorAll('.offer').length===1?id:undefined)}}
@@ -527,6 +554,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;sceneT+
  if(press&&T-press.t>.5){const fy=H*(H<700?.78:.74);if(Math.abs(press.x-195)<70&&press.y>fy-170)hug=Math.min(1,hug+dt*3)}else hug=Math.max(0,hug-dt*2.5);
  ctx.setTransform(K*DPR,0,0,K*DPR,0,0);ctx.clearRect(0,0,W,H);
  if(scene==='title')drawTitle();else if(scene==='story')drawStory();else if(scene==='puzzle')drawPuzzle();else drawHouse();
+ if(CLIP)clipFrame();
  requestAnimationFrame(loop)}
 // test hook (read-only state for the automated play-through)
 window.__rl={walking,walkBack,walkReady,doorReady,giftReady,H:()=>H,scene:()=>scene,P:()=>P,GEO:()=>GEO,K:()=>K,S:()=>S,mask,rot};
