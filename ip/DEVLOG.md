@@ -187,3 +187,11 @@ Built: tapping Plink on the Bandstand now escalates with fast taps: 1-3 = wobble
 Research: Talking Tom (poke-the-character toy -> 10B+ downloads, 40B video views) -> GAME_IP_STRATEGY #54.
 Tested (Playwright chromium via local http, 390x844 + 1280x720): greedy bot cleared Ch1 board 1 on both sizes; home -> 5 taps giggle face, 7 taps +1 star (3->4), 7 more taps no extra star; 0 console errors; screenshots looked at.
 Next: read plink-poke / home-tile-* / pic-share when data lands. Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
+
+## 2026-12-25 (05:41 run) - Plink face first: new link preview + app icons (Korean SNS-character lesson)
+Data first: play_data 12-24 unchanged (pp new 7, ret-d1 1, no story events); no 12-25 file yet. Leak = before the game, so this run fixes what a stranger sees BEFORE tapping.
+Problem: og.png (link preview for the bio link, Invite a friend and ?s=pic shares) was still the pre-rebuild picture: "Paint Parade / Tap. Pop. Combo." + a grey board, no Plink. Icons were an old blue ball.
+Built: og.png 1200x630 drawn with the game's own Plink/picture/member code: "Plink! Paint Parade", "Hue Town went grey. Help Plink paint it back!", grey BEFORE -> colour AFTER, Plink big + 3 members. Icons 180/192/512 = Plink face. og:image ?v=2 + width/height/alt + twitter:image; manifest name "Plink! Paint Parade", short "Plink". build_portal.py updated (strips twitter:image and the new apple-touch tag; build ok). No game logic changed; all tracking unchanged.
+Research: KOCCA white paper (Dec 2026) on SNS characters (Ganadi, Nurungjwi, Chill Guy): one shared drawing builds recognition; 69% buy for the look; meme interest fades in 1-2 weeks -> GAME_IP_STRATEGY #57.
+Tested (Playwright chromium via local http, 390x844 + 1280x720): ?s=tt greeting ok; bot cleared Ch1 board 1 on both sizes; 0 console errors; og.png and icons looked at.
+Next: Plink feelings stickers/reactions (reusable daily emotions) as a share item; read 12-25 data when it lands. Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.

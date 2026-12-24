@@ -15,7 +15,8 @@ def rep(old, new, count=1, regex=False):
     h = re.sub(old, new, h) if regex else h.replace(old, new)
 rep(r'<meta property="og:[^>]*>\n?', '', regex=True)
 rep('<link rel="manifest" href="manifest.webmanifest">', '')
-rep('<link rel="apple-touch-icon" href="icon-180.png">', '')
+rep('<link rel="apple-touch-icon" href="icon-180.png?v=2">', '')
+rep(r'<meta name="twitter:image"[^>]*>\n?', '', regex=True)
 # body: no text selection (CrazyGames mobile rule)
 rep('body{background:', 'body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;background:')
 # no install prompt, no challenge/share links to our own site
