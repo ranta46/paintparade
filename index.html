@@ -257,7 +257,7 @@ function startBoard(){ev('board',RUN.depth);L=makeBoard(RUN.depth);parts=[];shot
 function win(){L.done=true;ev('clear',RUN.depth);if(RUN.mode==='story')return storyWin();if(RUN.depth<=10||RUN.depth%5===0)track('board-'+RUN.depth);const bonus=Math.round(500*RUN.mult*RUN.depth);RUN.score+=bonus;if(U('interest'))RUN.score+=Math.round(RUN.score*.05*U('interest'));
  RUN.depth++;RUN.mult=(RUN.mult+.5+U('greed'))*(1+.1*U('compound'));multPulse=1;shake=14;flash=1;buzz([20,40,20]);
  for(let k=0;k<70;k++)parts.push({x:180,y:250,vx:(Math.random()-.5)*600,vy:-Math.random()*600,c:Math.random()<.5?'#ffd23f':'#fff',t:-Math.random()*.3});[523,659,784,1047].forEach((f,i)=>tone(f,.28,.08,'triangle',i*.1));
- S.prog=(S.prog||0)+1;let earned=false;if(S.prog>=3){S.prog=0;S.packs++;earned=true}S.coins+=5*RUN.depth;if(!S.tut){S.tut=1;tut=null}save();
+ S.prog=(S.prog||0)+1;S.stars=(S.stars||0)+1;let earned=false;if(S.prog>=3){S.prog=0;S.packs++;earned=true}S.coins+=5*RUN.depth;if(!S.tut){S.tut=1;tut=null}save();
  setTimeout(()=>showOffer(offer(),earned,bonus),750)}
 function showOffer(keys,earned,bonus){const leg=keys.some(k=>UPS[k][2]===3);ev('offer',keys.join(','));if(leg)ev('legendary',keys.join(','));if(leg){if(!RM()){flash=.7;shake=8}[659,880,1175].forEach((f,i)=>tone(f,.2,.07,'triangle',i*.1))}
  const cost=50*(RUN.rerolls+1);
@@ -333,6 +333,7 @@ function home(){RUN=null;L=null;paused=false;if(checkDaily())return;track('home-
  <button class="btn" data-a="story">${S.ch1<6?'Story · Chapter 1':S.ch2<6?'Story · Chapter 2':'Story · Chapter 2 done!'}<small>${S.ch1<6?'Hue Town · '+S.ch1+'/6 painted':S.ch2<6?(S.ch2?'Market Street · '+S.ch2+'/6 painted':'NEW! Follow the grey footprints'):'Chapter 3 coming soon · replay boards'}</small></button>
  <button class="btn b" data-a="play">Parade Practice<small>Endless boards · best ${S.best.toLocaleString()}</small></button>
  <div class="duo"><button class="btn y" data-a="members">Members ${memN()}/30</button><button class="btn y" data-a="shop">Shop</button></div>
+ <button class="btn y" data-a="deco">Decorate the Bandstand<small>&#9733; ${S.stars} paint stars${DECO.some(([k,n,o])=>o.some((v,i)=>!decoHas(k,i)&&S.stars>=v[1]))?' · NEW thing to buy!':''}</small></button>
  <button class="btn g" data-a="daily">Daily challenge<small>${db?'Today\'s best '+db.toLocaleString():'Same boards for everyone today'}</small></button>
  ${awayGain()?'':practiceRoom()}
  <div class="hub">
@@ -389,6 +390,26 @@ function joinMember(k){if(!MEM[k]||S.mem[k])return false;S.mem[k]=1;if(S.team.le
 // ---- M2: shards, member levels, practice room (away loop) ----
 S.sh=S.sh||{};S.lv=S.lv||{};S.beats=S.beats||0;if(!S.awayT)S.awayT=Date.now();
 const lvl=k=>S.lv[k]||1,lvMax=k=>Math.min(3,UPS[k][3]),UNLOCK=10,lvNeed=k=>lvl(k)===1?[5,100]:[10,250];
+// ---- M3: paint stars (from boards) -> Bandstand decor; member share cards ----
+if(S.stars==null)S.stars=((S.ch1||0)+(S.ch2||0))*3;S.deco=S.deco||{roof:0,flag:0,lamp:0};S.decoOwn=S.decoOwn||{};
+const DECO=[['roof','Roof',[['Red',0],['Sky',6],['Gold',10]]],['flag','Flags',[['None',0],['Bunting',5],['Rainbow',9]]],['lamp','Lights',[['None',0],['Lanterns',6],['Stars',12]]]];
+const decoHas=(k,i)=>i===0||S.decoOwn[k+i];
+function decorate(){track('deco-open');const r=()=>{show(`<h2>Decorate the Bandstand</h2><p>Paint stars: <b style="color:var(--gold)">&#9733; ${S.stars}</b></p><canvas id="bs" width="640" height="400" style="width:min(320px,100%);height:auto;border-radius:16px"></canvas>
+ ${DECO.map(([k,n,o])=>`<p style="align-self:center;width:min(300px,100%);text-align:left;margin:6px 0 0"><b>${n}</b></p><div class="duo" style="grid-template-columns:repeat(3,minmax(0,1fr))">${o.map((v,i)=>{const on=S.deco[k]===i,has=decoHas(k,i);return `<button class="btn ${on?'':has?'b':'y'}" style="min-height:44px;padding:6px;font-size:14px" data-x="${k}" data-i="${i}" ${!has&&S.stars<v[1]?'disabled':''}>${v[0]}<small>${on?'On':has?'Use':'&#9733; '+v[1]}</small></button>`}).join('')}</div>`).join('')}
+ <p style="font-size:13px">Get stars: 3 for a new story board, 1 for a replay or a practice board.</p><button class="btn g" data-a="home">Back to the Bandstand</button>`,()=>{const c=$('bs'),f=()=>{if(c.isConnected){bandstand(c);requestAnimationFrame(f)}};f();
+  ov.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.x,i=+b.dataset.i,d=DECO.find(q=>q[0]===k),cost=d[2][i][1];audio();
+   if(!decoHas(k,i)){if(S.stars<cost)return;S.stars-=cost;S.decoOwn[k+i]=1;track('deco-buy-'+k);[784,988,1175].forEach((f,j)=>tone(f,.15,.06,'triangle',j*.08));Object.assign(PLH,{say:pick(['WOW! So pretty!','Best bandstand EVER!','I love it!']),t:2.2,hop:1})}else tone(660,.06,.04,'triangle');
+   S.deco[k]=i;save();r()}))})};r()}
+function memberCard(k){const m=MEM[k],c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),col=COL[m[1]];
+ x.fillStyle='#ffe9d2';x.fillRect(0,0,1080,1350);x.fillStyle=col;x.globalAlpha=.25;x.beginPath();x.arc(540,560,380,0,7);x.fill();x.globalAlpha=1;
+ const out=(t,X,Y,sz,f)=>{x.font=`700 ${sz}px Fredoka,sans-serif`;x.textAlign='center';x.lineWidth=sz/6;x.strokeStyle='#3a2340';x.strokeText(t,X,Y);x.fillStyle=f;x.fillText(t,X,Y)};
+ out("Plink's Paint Parade",540,140,80,'#fff');const mc=document.createElement('canvas');mc.width=mc.height=520;drawMember(mc,k);x.drawImage(mc,280,280,520,520);
+ plinkDraw(190,1190,72,x,{say:'',t:0,hop:0},1080);out(m[0],540,900,130,col);x.font='600 46px Fredoka,sans-serif';x.fillStyle='#3a2340';x.textAlign='center';x.fillText('"'+m[3]+'"',540,990);
+ x.font='600 40px Fredoka,sans-serif';x.fillText('My parade member! Who is yours?',620,1150);x.fillStyle=col;x.fillText('ranta46.github.io/paintparade',620,1230);return c}
+async function memberShare(k){track('member-share');const m=MEM[k],t=`${m[0]} joined my paint parade! "${m[3]}" Play free: https://ranta46.github.io/paintparade/?s=mcard`;
+ try{const c=memberCard(k),b=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([b],m[0].toLowerCase()+'-paint-parade.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});return}
+  const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=f.name;a.textContent='Save '+m[0]+"'s card";a.className='btn y';a.style.cssText='text-decoration:none;display:flex;justify-content:center;align-items:center';const box=$('mcbox');if(box){box.innerHTML='';box.appendChild(a)}}catch(e){}}
 function giveShard(k,n){if(!MEM[k])return;S.sh[k]=(S.sh[k]||0)+n}
 function pickVisitor(){const c=MKEYS.filter(k=>!S.mem[k]&&!CHS.some(C=>C.b.some(b=>b[1]===k)));S.visit=c.length?c[(Math.random()*c.length)|0]:'';return S.visit}
 if(!S.visit||S.mem[S.visit])pickVisitor();
@@ -456,10 +477,10 @@ function startStory(i,fromIntro,c=0){audio();const b=CHS[c].b[i];RUN={mode:'stor
  L.orig=L.grid.map(r=>r.slice());banner=[`${b[0].toUpperCase()}`,'#ff9f1c',1.6];setTimeout(()=>plinkSay(b[2].length>28?pick(["Let's paint it!",'Pop the grey!']):b[2],2.6),fromIntro?400:200)}
 function storyWin(){const i=RUN.story,c=RUN.chap||0,C=CHS[c],b=C.b[i],k=b[1],m=MEM[k];track(C.k+'-board-'+(i+1));if(i===0&&c===0)track('board-1');shake=14;flash=1;buzz([20,40,20]);
  for(let q=0;q<70;q++)parts.push({x:180,y:250,vx:(Math.random()-.5)*600,vy:-Math.random()*600,c:Math.random()<.5?'#ffd23f':'#fff',t:-Math.random()*.3});[523,659,784,1047].forEach((f,j)=>tone(f,.28,.08,'triangle',j*.1));
- const first=i>=(S[C.k]||0);if(first)S[C.k]=i+1;const nw=joinMember(k);if(!nw)giveShard(k,2);S.team.forEach(t=>{if(S.mem[t])giveShard(t,1)});S.coins+=first?50:10;if(!S.tut){S.tut=1;tut=null}save();plinkSay(pick(['YES! Colour is back!','So clean!','Parade time!']),2);
+ const first=i>=(S[C.k]||0);if(first)S[C.k]=i+1;S.stars=(S.stars||0)+(first?3:1);const nw=joinMember(k);if(!nw)giveShard(k,2);S.team.forEach(t=>{if(S.mem[t])giveShard(t,1)});S.coins+=first?50:10;if(!S.tut){S.tut=1;tut=null}save();plinkSay(pick(['YES! Colour is back!','So clean!','Parade time!']),2);
  setTimeout(()=>show(`<h2>${b[0]} painted!</h2><canvas id="wp" width="180" height="180" style="width:140px;height:140px;border-radius:14px"></canvas>
   <div class="say"><canvas id="wm" width="72" height="72"></canvas><span><b>${m[0]}</b>${nw?' joins the parade!':' says thank you!'}<br>"${esc(m[3])}"</span></div>
-  <p style="font-size:13px">${UPS[k][0]}: ${UPS[k][1]}</p><p style="font-size:13px">+${first?50:10} coins · +1 shard for each team member${nw?'':' · +2 '+m[0]+' shards'}</p>
+  <p style="font-size:13px">${UPS[k][0]}: ${UPS[k][1]}</p><p style="font-size:13px"><b style="color:var(--gold)">+${first?3:1} &#9733; paint star${first?'s':''}</b> · +${first?50:10} coins · +1 shard for each team member${nw?'':' · +2 '+m[0]+' shards'}</p>
   <button class="btn" data-a="${i===5&&first?'chend':'map'}" data-c="${c}">${i===5&&first?'Next':'Back to map'}</button>${i<5?`<button class="btn b" data-a="go" data-c="${c}" data-b="${i+1}">Next: ${C.b[i+1][0]}</button>`:''}`,
   ()=>{drawPic($('wp'),b[4],'color');const c=$('wm'),f=()=>{if(c.isConnected){drawMember(c,k);requestAnimationFrame(f)}};f()}),1100)}
 function storyLose(){const c=RUN.chap||0;track(CHS[c].k+'-fail-'+(RUN.story+1));tone(150,.4,.1,'sawtooth');shake=10;buzz([60,40,60]);const i=RUN.story;
@@ -501,7 +522,7 @@ function member(k){track('member-view');const m=MEM[k],own=S.mem[k],inT=S.team.i
  show(`<canvas id="mv" width="160" height="160" style="width:140px;height:140px"></canvas><h2>${own?m[0]:'???'}</h2>${own?`<p>"${esc(m[3])}"</p>`:''}
  <div class="row" style="width:min(300px,100%)"><b>${UPS[k][0]}</b><br>${UPS[k][1]}</div>
  ${own?(()=>{const L2=lvl(k),mx=lvMax(k),[ns,nb]=lvNeed(k),ok=(S.sh[k]||0)>=ns&&S.beats>=nb;return `<p style="font-size:14px"><b>Level ${L2}/${mx}</b>${mx>1?' · power x'+L2+' in story':''} · ${S.sh[k]||0} shards · ${S.beats} beats</p>${L2<mx?`<button class="btn y" data-a="lvl" data-k="${k}" ${ok?'':'disabled'}>Level up · ${ns} shards + ${nb} beats</button>`:'<p style="font-size:13px">Max level!</p>'}`})():`<p style="font-size:14px">${S.sh[k]||0}/${UNLOCK} shards</p>${(S.sh[k]||0)>=UNLOCK?`<button class="btn y" data-a="sjoin" data-k="${k}">Join with ${UNLOCK} shards!</button>`:''}`}
- ${own?`<button class="btn${inT?' g':''}" data-a="team" data-k="${k}">${inT?'Take out of my team':'Put in my team'}</button>`:`<p>${ch>=0?'Meet them in Chapter '+(cc+1)+': '+CHS[cc].b[ch][0]+'.':'Find them in Parade Practice (pick their card) or collect shards in the Practice room.'}</p><button class="btn y" data-a="want" data-k="${k}">I want ${'this member'}!</button>`}
+ ${own?`<button class="btn${inT?' g':''}" data-a="team" data-k="${k}">${inT?'Take out of my team':'Put in my team'}</button><button class="btn b" data-a="mshare" data-k="${k}">Share ${m[0]}'s card</button><div id="mcbox" style="width:min(300px,100%)"></div>`:`<p>${ch>=0?'Meet them in Chapter '+(cc+1)+': '+CHS[cc].b[ch][0]+'.':'Find them in Parade Practice (pick their card) or collect shards in the Practice room.'}</p><button class="btn y" data-a="want" data-k="${k}">I want ${'this member'}!</button>`}
  <button class="btn g" data-a="members">Back</button>`,()=>{const c=$('mv'),f=()=>{if(c.isConnected){drawMember(c,k,!own);requestAnimationFrame(f)}};f()})}
 
 // ---- shop (fake door: nothing is sold yet, honest "coming soon"; records intent only) ----
@@ -520,9 +541,12 @@ function bandstand(c){const x=c.getContext('2d'),W=c.width,H=c.height,t=performa
  const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#ffe9d2');sky.addColorStop(1,'#ffc9a0');x.fillStyle=sky;x.fillRect(0,0,W,H);
  x.fillStyle='#f3a56f';x.beginPath();x.ellipse(W/2,H*.86,W*.46,H*.12,0,0,7);x.fill();
  x.fillStyle='#5b4a63';x.beginPath();x.ellipse(W/2,H*.8,W*.2,H*.07,0,0,7);x.fill();x.fillStyle='#7d6a86';x.fillRect(W*.3,H*.72,W*.4,H*.08);
- x.fillStyle='#ff4d5e';x.beginPath();x.moveTo(W*.26,H*.2);x.lineTo(W*.5,H*.04);x.lineTo(W*.74,H*.2);x.closePath();x.fill();
+ const D=S.deco||{};if(D.lamp===2)for(let i=0;i<9;i++){const sx=W*(.06+i*.11),sy=H*(.08+(i%3)*.06),a=.5+.5*Math.sin(t*3+i);x.fillStyle=`rgba(255,210,63,${.5+a*.5})`;x.beginPath();for(let q=0;q<10;q++){const rr=q%2?W*.008:W*.02,an=q*Math.PI/5-Math.PI/2;x.lineTo(sx+Math.cos(an)*rr,sy+Math.sin(an)*rr)}x.fill()}
+ x.fillStyle=['#ff4d5e','#3a86ff','#ffc400'][D.roof||0];x.beginPath();x.moveTo(W*.26,H*.2);x.lineTo(W*.5,H*.04);x.lineTo(W*.74,H*.2);x.closePath();x.fill();
  for(let i=0;i<6;i++){x.fillStyle=['#ff4d5e','#ff9f1c','#ffd23f','#3ecf6e','#3a86ff','#9b6bff'][i];x.beginPath();x.arc(W*.27+i*W*.092,H*.21,W*.03,0,Math.PI);x.fill()}
  x.fillStyle='#5b4a63';x.fillRect(W*.29,H*.2,W*.015,H*.53);x.fillRect(W*.695,H*.2,W*.015,H*.53);
+ if(D.flag){const fc=D.flag===2?['#ff4d5e','#ff9f1c','#ffd23f','#3ecf6e','#3a86ff','#9b6bff']:['#fff','#ff7ac6'];for(const side of [-1,1]){for(let i=0;i<5;i++){const x0=side<0?W*.04+i*W*.05:W*.71+i*W*.05,y0=H*(side<0?.5-i*.06:.26+i*.06),sw=Math.sin(t*2+i)*2;x.fillStyle=fc[(i+(side>0?3:0))%fc.length];x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+W*.045,y0+(side<0?-H*.06:H*.06));x.lineTo(x0+W*.022+sw,y0+H*.07);x.closePath();x.fill()}}}
+ if(D.lamp===1)for(let i=0;i<4;i++){const lx=W*(.335+i*.11),ly=H*.3+Math.sin(t*2+i)*2,g=.6+.4*Math.sin(t*4+i);x.strokeStyle='#5b4a63';x.lineWidth=2;x.beginPath();x.moveTo(lx,H*.21);x.lineTo(lx,ly-H*.03);x.stroke();x.fillStyle=`rgba(255,180,60,${g*.35})`;x.beginPath();x.arc(lx,ly,W*.035,0,7);x.fill();x.fillStyle=['#ff4d5e','#ffd23f','#3ecf6e','#ff9f1c'][i];x.beginPath();x.ellipse(lx,ly,W*.015,H*.035,0,0,7);x.fill()}
  const own=MKEYS.filter(k=>S.mem[k]),n=own.length,m=document.createElement('canvas');m.width=m.height=48;
  own.slice(0,12).forEach((k,i)=>{const a=t*.5+i/Math.min(n,12)*Math.PI*2,mx=W/2+Math.cos(a)*W*.4,my=H*.84+Math.sin(a)*H*.1,hop=Math.abs(Math.sin(t*5+i))*5;if(Math.sin(a)<0){drawMember(m,k);x.drawImage(m,mx-18,my-34-hop,36,36)}});
  plinkDraw(W/2,H*.56,W*.1,x,PLH,W);
@@ -544,13 +568,13 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b
  else if(a==='members')members();else if(a==='mem')member(b.dataset.k);else if(a==='team'){const k=b.dataset.k,i=S.team.indexOf(k);if(i>=0)S.team.splice(i,1);else{if(S.team.length>=3)S.team.shift();S.team.push(k)}save();member(k)}
  else if(a==='want'){const k=b.dataset.k;track(k==='ch2'?'ch2-want':k==='ch3'?'ch3-want':'member-want');b.disabled=true;b.textContent=k==='ch3'?'Thank you! Chapter 3 is coming.':'Thank you! We will tell you.'}
  else if(a==='collect')collectScreen();else if(a==='lvl'){levelUp(b.dataset.k);member(b.dataset.k)}else if(a==='sjoin'){shardJoin(b.dataset.k);member(b.dataset.k)}else if(a==='wantad'){track('double-want');b.disabled=true;b.textContent='Ads are coming soon. Thank you!'}
- else if(a==='shop')shop();else if(a==='starter'){if(!S.starterSeen){S.starterSeen=1;save();shop('starter')}else home()}else if(a==='offer')offerTap(b.dataset.o);
+ else if(a==='deco')decorate();else if(a==='mshare')memberShare(b.dataset.k);else if(a==='shop')shop();else if(a==='starter'){if(!S.starterSeen){S.starterSeen=1;save();shop('starter')}else home()}else if(a==='offer')offerTap(b.dataset.o);
  else if(a==='home')home();else if(a==='pack')openPack();else if(a==='album')album();else if(a==='stats')stats();
  else if(a==='free'){S.packs++;S.nextFree=Date.now()+8*3600e3;save();openPack()}
  else if(a==='freeze'){if(S.coins>=300){S.coins-=300;S.freezes++;save()}home()}
  else if(a==='settings')settings();else if(a==='psettings')settings('pause');else if(a==='howto')howto();
  else if(a==='pause')pause();else if(a==='resume'){paused=false;ov.hidden=true}else if(a==='quit'){paused=false;RUN.quit=1;lose()}
- else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Tap again to erase everything';return}S=Object.assign({},DEF,{lastDay:todayStr(),dstreak:1});save();resetArm=false;home()}});
+ else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Tap again to erase everything';return}S=Object.assign({},DEF,{lastDay:todayStr(),dstreak:1});save();resetArm=false;location.reload()}});
 function startDaily(){const d=todayStr();startRun('daily',Number(d.replace(/-/g,''))*7+3)}
 function toLogical(e){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*sc)/2,oy=(H-640*sc)/2;return{x:((e.clientX-r.left)*d-ox)/sc,y:((e.clientY-r.top)*d-oy)/sc}}
 cv.addEventListener('pointerdown',e=>{audio();if(!L||L.done||paused||!ov.hidden)return;if(!S.tap1){S.tap1=1;save();track('tap1')}const p=toLogical(e),hit=r=>p.x>=r.x-4&&p.x<=r.x+r.w+4&&p.y>=r.y-4&&p.y<=r.y+r.h+4;

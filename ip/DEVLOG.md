@@ -36,3 +36,15 @@ Research: Gardenscapes / Lily's Garden (stars from levels buy story, money only 
 Tested (Playwright chromium, 390x844 + 1280x720): Ch1 board 1 cleared by bot; Ch2 intro, all 6 Ch2 boards cleared by a greedy bot on both sizes, win cards, map tabs, chapter end, shop, member page; record.js story 6 run; 0 console errors.
 Data: play_data 12-23 has no story events yet (M1 went live late 12-23) - no leak to fix yet.
 Next: read the first story funnel (story-start -> tap1 -> ch1-board-1 -> ch1-done -> ch2-start -> ret-d1) and fix the biggest leak; then M3: paint stars from boards -> Bandstand cosmetics (soft currency), share card per member.
+
+## 2026-12-24 (evening) - M3 step 1: paint stars -> Bandstand decor, member share cards
+Built:
+- Paint stars (soft currency, never sold): +3 for a first story clear, +1 for a replay or a practice board. Old players get 3 per board already painted. Win card shows "+3 paint stars".
+- "Decorate the Bandstand" screen (deco-open): 3 slots x 3 styles - Roof (Red/Sky/Gold), Flags (None/Bunting/Rainbow), Lights (None/Lanterns/Stars), 5-12 stars each (deco-buy-roof/flag/lamp). Live preview; Plink cheers on each buy. Home button shows "NEW thing to buy!" when you can afford one. Decor shows on the home Bandstand.
+- Member share card (member-share): 1080x1350 card with the member, name, line, Plink, "My parade member! Who is yours?" + link ?s=mcard (src-mcard). Native share on phones, Save button elsewhere.
+- Fix: Reset progress now reloads the page (old code left member/shard state undefined).
+- vr_collect.py pp list: deco-open, deco-buy-roof/flag/lamp, member-share, src-mcard.
+Research: Duolingo / Duo (mascot personality as the social channel, clips point back to the in-app habit) -> GAME_IP_STRATEGY #20.
+Tested (Playwright chromium, 390x844 + 1280x720): fresh intro; bot cleared Ch1 board 1 (stars 3); decorate screen buy/use, home with decor variants, member page + share card render; 0 console errors.
+Data: newest play_data (12-23) has no story events yet - no leak to fix.
+Next: read story funnel once data arrives (story-start -> tap1 -> ch1-board-1 -> ch1-done -> ret-d1) and fix the biggest leak; then M3 step 2: Chapter 3 (who holds the grey baton?), more decor slots.
