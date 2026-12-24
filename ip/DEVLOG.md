@@ -127,3 +127,15 @@ Research: Neko Atsume details (item-specific rare cats, tip trading, 10M by Dec 
 Tested (Playwright chromium, 390x844 + 1280x720): greedy bot with real taps cleared Ch1 board 1 on both sizes; home visitor button, photo, album, next-day Petal via Bunting (canvas tap), secret Goldie via Gold roof + Crown, decorate screen; record.js story clip run 0 errors; 0 console errors.
 Data: newest play_data still 12-23 (pre-story: new 7, ret-d1 1) - no leak to read yet.
 Next: when 12-25+ data lands read story funnel (story-start -> tap1 -> ch1-board-1 -> ch1-done -> ret-d1) + visit-photo on day 2; fix the biggest leak first.
+
+## 2026-12-24 (23:41 run) - Winter event "Snow Day Parade" (Dec 24 - Jan 7), Snow hat
+Built (no new chapter on purpose: content is ahead of players; a dated event gives lapsed players and clips a timely reason):
+- Home button "Snow Day Parade!" (light blue, after Ch1 board 1, only until 2027-01-07, shows days left / progress) -> event map: Plink in a Snow hat with falling snow, 3 snow boards (Snowman/Dice, Ice Rink/Revvy, Winter Tree/Penny). Residents are 3 members no chapter gives, so the event is the fast way to get them.
+- Finish all 3 -> "Snow Day is bright again!" scene: Dice, Revvy and Penny join, free event-only Snow hat (auto-equipped, stays forever, never sold), mystery tie-in "small grey footprints in the snow... like Plink's feet".
+- Snow falls on the Bandstand during the event. Dress up: Snow hat in the Hat row ("Snow event" label; hidden after the event if not earned).
+- Event boards reuse story mode (chap index 9, CHX()); win card "Next" now uses chapter length (works for 3-board event).
+- Tracking: ev-open, ev-play, snow-board-1..3, snow-fail-1..3, snow-done, snow-hat (vr_collect.py pp list). All old events kept.
+Research: Pokémon GO Winter Holiday 2026 (6.5-day event, free + $4.99 deluxe pass track, limited costumes) -> GAME_IP_STRATEGY #41.
+Tested (Playwright chromium, 390x844 + 1280x720): greedy bot cleared Ch1 board 1 and all 3 snow boards on both sizes; screenshots home (snow + event button), event map, board intro, snow board, win card, event end, home with Snow hat, dress up; 0 console errors.
+Data: play_data 12-24 still pre-story (new 7, ret-d1 1, no story events yet) - no leak to read.
+Next: read story funnel + ev-open/snow-done when 12-25+ data lands; fix the biggest leak first. Event ends 01-07: after that the button hides automatically.
