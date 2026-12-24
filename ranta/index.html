@@ -276,7 +276,32 @@ function placeGrid(){const cs=Math.floor(Math.min(64,340/P.C,(H-340)/P.RW));GEO=
 function light(){const lit=new Set(),q=[];const s=P.at(P.c0,0);if(mask(s)&1){lit.add(s);q.push(s)}
  while(q.length){const c=q.shift(),m=mask(c);for(let d=0;d<4;d++)if(m&(1<<d)){const nx=c.x+DX[d],ny=c.y+DY[d];if(nx<0||ny<0||nx>=P.C||ny>=P.RW)continue;const n=P.at(nx,ny);if(!lit.has(n)&&(mask(n)&(1<<OPP[d]))){lit.add(n);q.push(n)}}}
  P.lit=lit;const e=P.at(P.c1,P.RW-1);return lit.has(e)&&(mask(e)&4)}
-function startPuzzle(n,daily){P=daily?makeLevel(0,daily):makeLevel(n);if(daily){P.n=daily.k;P.daily=1}placeGrid();let g=0;while(light()&&g++<20){const c=P.cells.find(c=>c.path>=0&&!c.fixed&&!c.ice);c.r=(c.r+1)%4}go('puzzle');P.t0=T;track(daily?'door-start':'puzzle-'+(n+1)+'-start');puzzleUI()}
+function startPuzzle(n,daily){if(walking()){S.walk.back=Date.now();save();track('walk-cut')}P=daily?makeLevel(0,daily):makeLevel(n);if(daily){P.n=daily.k;P.daily=1}placeGrid();let g=0;while(light()&&g++<20){const c=P.cells.find(c=>c.path>=0&&!c.fixed&&!c.ice);c.r=(c.r+1)%4}go('puzzle');P.t0=T;track(daily?'door-start':'puzzle-'+(n+1)+'-start');puzzleUI()}
+// ---------- light walk (Tsuki/Finch lesson: Ranta goes out on its own and comes back with a story) ----------
+const WALKMS=2*3600e3;
+const WALKS=[['The frozen pond','Ranta walked to the frozen pond. A little fish was cold under the ice. Ranta made the ice warm. The fish did a happy flip.'],
+['The bus stop','Ranta went to the bus stop. A red glove was alone in the snow. Ranta sat with it. Then its owner came back for it.'],
+['The snowman','Ranta met a snowman with no smile. Ranta glowed on its face. Now the snowman has a big smile.'],
+['The bakery','The bakery oven was cold. Ranta gave it a tiny flame. In the morning, there was warm bread for everyone.'],
+['The hill','Ranta went up the hill and looked at the sky. One big star was very dim. Ranta waved. The star blinked, one time.'],
+['The tall tree','A kite was stuck in a tall tree. Ranta lit the way down. The kite flew home.'],
+['The forest','A tiny bird was cold in the forest. Ranta and the bird made a warm leaf bed and had a little nap.'],
+['The train station','A small bell was cold and quiet at the station. Ranta warmed it up. Ding, ding!'],
+['The dark street','One street lamp was off. Ranta shared its light. Now the street is bright again.'],
+['The roof','Ranta found Hoshi on the roof. They looked at the far, dim star for a long time.'],
+['The puddle','A paper boat was in a cold puddle. Ranta sat in it and lit it up like a little ship.'],
+['The library','A sleepy owl was cold at the library window. Ranta made the window warm. The owl said "hoo" softly.']];
+S.diary=S.diary||[];
+function walking(){return !!S.walk&&Date.now()<S.walk.back&&S.walk.day===TODAY}
+function walkBack(){return !!S.walk&&!walking()}
+function walkReady(){return !S.walk&&S.done.length>0&&S.giftDay===TODAY&&S.walkDay!==TODAY&&S.diary.length<WALKS.length}
+let walkFx=null;
+function walkOffer(){track('walk-offer');modal(`<h2>A light walk</h2><p>Ranta wants to go for a walk in the snow.</p><p>Ranta will come back with a story for your diary.</p><button class="btn" data-a="walkgo">Go, Ranta!</button><button class="btn g" data-a="close">Not now</button>`,H*.22)}
+function walkGo(){S.walk={t:Date.now(),back:Date.now()+WALKMS,day:TODAY};S.walkDay=TODAY;save();track('walk-start');walkFx=T;go('house');houseUI();setTimeout(ting,300)}
+function walkLeft(){const m=Math.max(1,Math.ceil((S.walk.back-Date.now())/6e4));return m>=60?Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':''):m+' min'}
+function walkClaim(){const i=S.diary.length,w=WALKS[i],later=S.walk.day!==TODAY;S.diary.push(i);S.stars+=3;S.walk=null;save();track('walk-back');if(later)track('walk-back-later');track('walk-page-'+(i+1));ting();setTimeout(melody,400);bounce=1;
+ modal(`<h2>Ranta is back!</h2><p style="font-size:15px;opacity:.8">Diary page ${i+1}: ${w[0]}</p><p>${w[1]}</p><p><b>+3 &#11088;</b></p><button class="btn" data-a="home">OK</button><button class="btn s g" data-a="diary">&#128212; Read my diary</button>`,H*.16)}
+function diary(){track('diary-open');modal(`<h2>Ranta's diary</h2><p style="font-size:15px">Pages ${S.diary.length} / ${WALKS.length}</p>${WALKS.map((w,i)=>S.diary.includes(i)?`<div class="offer"><b>${i+1}. ${w[0]}</b><br>${w[1]}</div>`:'').join('')}${S.diary.length<WALKS.length?`<p style="font-size:15px;opacity:.75">More pages come from Ranta's walks.</p>`:''}<button class="btn g" data-a="home">Close</button>`,H*.08)}
 // ---------- M2: daily visitor at the door + daily gift (no decay, no streaks) ----------
 function dayHash(){let h=7;for(const ch of TODAY)h=(h*31+ch.charCodeAt(0))>>>0;return h}
 function doorReady(){return S.done.length>0&&S.doorDay!==TODAY&&(S.first!==TODAY||S.done.length===10)}
@@ -330,11 +355,12 @@ const FSZ=()=>S.ch3s?(H<700?33:42):S.ch2s&&H<700?40:48;
 let hop={},hug=0,bounce=0,press=null;
 function houseUI(){const next=nextFriend();ui(`<div class="top"><span class="pill">&#11088; ${S.stars}</span><span class="pill">Friends ${S.done.length} / ${total()}</span><button class="btn s g" data-a="deco">&#11088; Shop</button></div>
  <div style="position:absolute;left:30px;right:30px;bottom:${H<700?18:34}px">${next>=0?`<button class="btn" style="width:100%" data-a="play">Help ${FR[next].name} &#10140;</button>`:(S.done.length>=10&&!S.ch2s?`<button class="btn knock" style="width:100%" data-a="ch2">Chapter 2: The little lights &#10140;</button>`:S.ch2&&!S.ch3s?`<button class="btn knock" style="width:100%" data-a="ch3">Chapter 3: The clock tower &#10140;</button>`:`<button class="btn" style="width:100%" data-a="more">More friends?</button>`)}
- <div style="display:flex;gap:8px;margin-top:10px"><button class="btn s g" style="flex:1" data-a="story">&#128214; Story</button>${S.done.length?`<button class="btn s g" style="flex:1" data-a="replay">&#128260; Again</button><button class="btn s g" style="flex:1" data-a="share">&#128247; Share</button>`:''}</div></div>
+ <div style="display:flex;gap:8px;margin-top:10px"><button class="btn s g" style="flex:1" data-a="story">&#128214; Story</button>${S.done.length?`<button class="btn s g" style="flex:1" data-a="replay">&#128260; Again</button><button class="btn s g" style="flex:1" data-a="share">&#128247; Share</button>`:''}${S.diary.length?`<button class="btn s g" style="flex:1" data-a="diary">&#128212; Diary</button>`:''}</div></div>
  ${giftMode?`<div class="tip" style="top:${SLOT(total()-1)[1]+20}px;font-size:18px;opacity:1">Tap a friend to give the gift.</div>`:''}
- ${giftReady()&&!giftMode?`<button class="btn s knock" style="position:absolute;left:10px;top:${houseFY()-58}px;width:104px" data-a="gift">&#127873; Gift</button>`:''}
+ ${giftReady()&&!giftMode?`<button class="btn s knock" style="position:absolute;left:10px;top:${houseFY()-58}px;width:104px" data-a="gift">&#127873; Gift</button>`:walkBack()?`<button class="btn s knock" style="position:absolute;left:10px;top:${houseFY()-58}px;white-space:nowrap" data-a="walkback">&#128220; New page!</button>`:walkReady()&&!giftMode?`<button class="btn s knock" style="position:absolute;left:10px;top:${houseFY()-58}px;width:104px" data-a="walk">&#127982; Walk</button>`:''}
+ ${walking()?`<div class="tip" style="top:${houseFY()-6}px;opacity:1">Ranta is on a light walk.${H<700?' ':'<br>'}Back in ${walkLeft()}.</div>`:''}
  ${doorReady()?`<button class="btn s knock" style="position:absolute;right:10px;top:${houseFY()-58}px;width:104px" data-a="door">&#128682; Knock!</button>`:''}
- ${!giftReady()&&!doorReady()&&S.giftDay===TODAY&&H>=700?`<div class="tip" style="top:${houseFY()+42}px">Tomorrow: a new gift and a visitor.</div>`:''}`)}
+ ${!giftReady()&&!doorReady()&&!walking()&&!walkBack()&&!walkReady()&&S.giftDay===TODAY&&H>=700?`<div class="tip" style="top:${houseFY()+42}px">Tomorrow: a new gift and a visitor.</div>`:''}`)}
 function houseFY(){return H*(H<700?.78:.74)}
 let giftMode=false,shareFx=null;
 function giveGift(i){giftMode=false;S.giftDay=TODAY;const b=S.bond[i]=Math.min(5,(S.bond[i]||0)+1);save();track('gift-give');if(b===3)track('bond-3');if(b===5)track('bond-5');
@@ -384,11 +410,17 @@ function drawHouse(){const lit=Math.min(1,S.done.length/10);
    if(t>.3&&t<.9){const u=(t-.3)/.6;glow(195+(sx-195)*u,y-110*s/.3+(sy-24-(y-110*s/.3))*u-Math.sin(u*Math.PI)*60,26,[255,236,170],1)}
    if(t>.9)for(let j=0;j<4;j++){const u=((t-.9)*.8+j*.25)%1;ctx.globalAlpha=1-u;heart(sx+Math.sin(j*2+t*3)*14,sy-40-u*60,6,'#ff6f7d');ctx.globalAlpha=1}}}
  if(giftReady()&&!giftMode){const gx=60,gy=fy-70+Math.sin(T*2)*3;glow(gx,gy,40,[255,200,120],.5);ctx.fillStyle='#e0505a';rr(gx-16,gy-14,32,26,5);ctx.fill();ctx.fillStyle='#ffd98a';ctx.fillRect(gx-3,gy-14,6,26);ctx.fillRect(gx-16,gy-4,32,5);ctx.beginPath();ctx.ellipse(gx-7,gy-17,7,4,-.4,0,7);ctx.ellipse(gx+7,gy-17,7,4,.4,0,7);ctx.fill()}
+ const wyy=56,whh=H<700?64:84;
+ if(walkFx!==null&&T-walkFx>1.6)walkFx=null;
+ if(walking()&&walkFx===null){const u=(T*.05)%1,px=128+u*134,py=wyy+whh-10-Math.abs(Math.sin(T*3))*3;glow(px,py,20,[255,214,130],1);ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(px,py,3.4,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,220,150,.25)';ctx.beginPath();ctx.ellipse(195,fy+12,40,7,0,0,7);ctx.fill();return}
+ if(walkFx!==null){const u=Math.min(1,(T-walkFx)/1.5),e=u*u;glow(195,y-(y-wyy-whh/2)*e,30*(1-e*.7),[255,214,130],.8);drawRanta(195,y-(y-wyy-whh/2)*e,s*(1-e*.9),{mouth:'grin',blink:0,flame:1.2});return}
+ if(walkBack()){const bx=246,by=fy-28+Math.sin(T*2)*3;glow(bx,by,26,[255,220,150],.6);ctx.fillStyle='#f4e2bc';ctx.strokeStyle=INK;ctx.lineWidth=2.5;rr(bx-12,by-15,24,30,4);ctx.fill();ctx.stroke();ctx.strokeStyle='#b08a5a';ctx.lineWidth=2;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(bx-7,by-7+k*7);ctx.lineTo(bx+7,by-7+k*7);ctx.stroke()}}
  drawRanta(195,y,s,{mouth:hg>.3||bounce>0||(shareFx&&T-shareFx.t>.9)?'grin':shareFx?'line':'smile',blink:bounce>0?0:blinkAt(),flame:sf*(1+.2*hg+.15*Math.max(0,bounce)),squash:bounce>0?1+Math.sin(bounce*20)*.08:1,looky:hg*.5})}
 function drawJar(x,y,s=1){/* y = bottom */const h=34*s,w=24*s,on=.75+.25*Math.sin(T*2.4);glow(x,y-h*.5,44*s,[255,214,130],.55*on);ctx.fillStyle='rgba(220,240,255,.28)';ctx.strokeStyle='#e9f3ff';ctx.lineWidth=2.2*s;rr(x-w/2,y-h,w,h,7*s);ctx.fill();ctx.stroke();ctx.fillStyle='#b07a4e';rr(x-w/2-2*s,y-h-6*s,w+4*s,7*s,3*s);ctx.fill();
  const fy=y-h*.45+Math.sin(T*2)*2*s;glow(x,fy,13*s,[255,236,170],1);ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(x,fy,4.2*s,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(x-w/2+3*s,y-h+5*s,2.5*s,h*.55)}
 function heart(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y+r);ctx.bezierCurveTo(x-r*1.6,y-r*.2,x-r*.7,y-r*1.4,x,y-r*.5);ctx.bezierCurveTo(x+r*.7,y-r*1.4,x+r*1.6,y-r*.2,x,y+r);ctx.fill()}
-function tapHouse(x,y){const fy=H*(H<700?.78:.74);if(giftMode){for(let i=0;i<total();i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<34&&y>sy-60&&y<sy+14){giveGift(i);return}}return}if(Math.abs(x-195)<70&&y>fy-170&&y<fy+20){bounce=1;boing();return}
+function tapHouse(x,y){const fy=H*(H<700?.78:.74);if(giftMode){for(let i=0;i<total();i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<34&&y>sy-60&&y<sy+14){giveGift(i);return}}return}if(walkBack()&&Math.abs(x-246)<26&&Math.abs(y-(fy-28))<26){walkClaim();return}if(!walking()&&Math.abs(x-195)<70&&y>fy-170&&y<fy+20){bounce=1;boing();return}
  for(let i=0;i<total();i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<32&&y>sy-56&&y<sy+6){hop[i]=T;tone(880+i*60,.3,.08,'triangle');return}}}
 // ---------- TITLE ----------
 function titleUI(){ui(`<div class="cap" style="top:${H*.1}px;font-size:34px">Ranta's<br>Lantern House</div><div class="tip" style="bottom:${H*.1}px;font-size:20px;opacity:1">Tap to start</div>`)}
@@ -421,6 +453,10 @@ function act(a,el){
  else if(a==='shop')shop();
  else if(a==='gift'){giftMode=true;track('gift-open');houseUI()}
  else if(a==='door')startDoor();
+ else if(a==='walk')walkOffer();
+ else if(a==='walkgo')walkGo();
+ else if(a==='walkback')walkClaim();
+ else if(a==='diary')diary();
  else if(a==='share')sendMenu();
  else if(a==='sharepic')shareHouse();
  else if(a==='send')sendLight();
@@ -455,7 +491,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;sceneT+
  if(scene==='title')drawTitle();else if(scene==='story')drawStory();else if(scene==='puzzle')drawPuzzle();else drawHouse();
  requestAnimationFrame(loop)}
 // test hook (read-only state for the automated play-through)
-window.__rl={total,doorReady,giftReady,H:()=>H,scene:()=>scene,P:()=>P,GEO:()=>GEO,K:()=>K,S:()=>S,mask,rot};
+window.__rl={walking,walkBack,walkReady,doorReady,giftReady,H:()=>H,scene:()=>scene,P:()=>P,GEO:()=>GEO,K:()=>K,S:()=>S,mask,rot};
 if(S.intro){go('house');houseUI();if(GIFTIN!==null)setTimeout(giftIn,600)}else titleUI();
 requestAnimationFrame(loop);
 </script>

@@ -62,3 +62,14 @@ Built (index.html, one file, offline):
 Tested (Playwright chromium, 390x844 + 1280x720 + 360x600): fresh player via gift link -> jar on title -> gift card -> +5 stars, jar -> intro -> bot solved puzzle 1 -> house shows jar; reopening the link gives nothing twice; returning player: share menu -> Web Share stub got the right text/url -> spark + sent card; daily gift -> modal with send button; clipboard fallback copies text+link; Gift a Chapter intent saved; returning player receiving ?g=5 gets +5 and jar; bad ?g=99 ignored; 0 console errors. Fixed after screenshots: title jar was hidden behind Ranta (moved to the side with "For you!"), shop cut off on short screens.
 Data: rl still only open 1 (12-23) - too little for funnel work.
 Next: Finch-style light walk (Ranta comes back next day with a story line), chapter 4 "Hoshi's star", watch src-gift / light-send-done vs share-done.
+
+## 2026-12-24 (run 5) - Light walk + Ranta's diary (Tsuki Adventure / Finch lesson: the character lives its own life)
+Built (index.html, one file, offline):
+- After the daily gift, a "Walk" button appears. "A light walk" modal -> Ranta floats up out of the window; the floor is empty, a tiny light moves along the window town, tip "Ranta is on a light walk. Back in 2 h."
+- Ranta comes back after 2 hours or on the next day (D1 reason to return), with a paper page next to it: "New page!" -> "Ranta is back!" diary page (simple English story of who Ranta helped on the walk) + 3 stars. One walk per day, 12 pages; pages 5 and 10 show the dim far star (chapter 4 hook).
+- "Diary" button in the house lists the pages (collection, Unpacking/Tsuki diary idea). Starting any puzzle (help / visitor / again) calls Ranta home early, so the game never blocks play.
+- Events: walk-offer, walk-start, walk-back, walk-back-later (came back on a later day), walk-cut, diary-open, walk-page-1..12 (added to TremenVR/tools/vr_collect.py).
+- Strategy case #24 Tsuki Adventure (trips take hours, comes home alone, diary pages; opt-in ads only; grind-slow prices were the complaint).
+Tested (Playwright chromium, 390x844 + 1280x720 + 360x600): returning player -> gift -> walk -> leaving animation -> walking state (friends still tappable) -> time jump -> back -> claim (+3, page 1) -> diary -> no 2nd walk same day; walk from yesterday comes back; walk cut by "Again" comes back on return; diary 3 pages; fresh player still gets the intro; 0 console errors. Fixed after screenshots: "Ranta is back!" button wrapped -> "New page!", "2 h 0 min" -> "2 h", one-line tip on short screens, brighter window light.
+Data: rl still only open 1 (12-23) - too little for funnel work.
+Next: chapter 4 "Hoshi's star" (new beat), short "house lights up" clip for chapter ends; check funnel when opens > 20.
