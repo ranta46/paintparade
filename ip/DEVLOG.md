@@ -116,3 +116,14 @@ Research: Netmarble x AdMob rewarded video (opt-in users 3x retention, correlati
 Tested (Playwright chromium, 390x844 + 1280x720): bot cleared Ch1 board 1 on both sizes; x2 stars button 3 -> 6 stars; forced story loss shows the ad revive, tap -> board continues (L.done false), no second offer after revive; 0 console errors.
 Data: newest play_data still 12-23 (pre-story) - no leak to read yet.
 Next: when 12-25+ data lands read story funnel + ad-want rate per place (ad-want / ad-offer); fix the biggest leak first. No new chapters until players catch up.
+
+## 2026-12-24 (22:41 run) - Bandstand Visitors + Photo album (Neko Atsume lesson, D1 hook)
+Built (no new chapter on purpose: content is ahead of players):
+- After Ch1 board 1, ONE parade member visits Plink's Bandstand each day and stands next to Plink with a camera bubble. Tap the visitor (or the white "Visitor: <name> is here! / Tap to take a photo" button under the Bandstand) -> polaroid "New photo!" with the member's line, +1 paint star for a new photo.
+- Each visitor loves one thing: Bun any day, Petal Bunting flags, Scoop Sky roof, Finn Lanterns, Dot Rainbow flags, Tock Star lights, Nickel Gold roof, Chili Red cape, Gusty Party hat, Mags Gold baton; 2 secrets (Goldie: Gold roof + Crown; Prism: Rainbow flags + Rainbow baton). Newest un-photographed match comes first; only members you have. Gives decor/outfits a reason and secrets to share tips about. Never sold.
+- Photo album 12 (from the photo screen and "Visitors love decor!" on the Decorate screen): photos, "???" with the hint, "Secret!" for the 2 secrets; hint line "Who loves <thing>? Try it and see!".
+- Tracking: visit-photo, visit-tap, photo-new, photo-1..12, photos-open (vr_collect.py pp list). All old events kept.
+Research: Neko Atsume details (item-specific rare cats, tip trading, 10M by Dec 2015) -> GAME_IP_STRATEGY #39.
+Tested (Playwright chromium, 390x844 + 1280x720): greedy bot with real taps cleared Ch1 board 1 on both sizes; home visitor button, photo, album, next-day Petal via Bunting (canvas tap), secret Goldie via Gold roof + Crown, decorate screen; record.js story clip run 0 errors; 0 console errors.
+Data: newest play_data still 12-23 (pre-story: new 7, ret-d1 1) - no leak to read yet.
+Next: when 12-25+ data lands read story funnel (story-start -> tap1 -> ch1-board-1 -> ch1-done -> ret-d1) + visit-photo on day 2; fix the biggest leak first.
