@@ -100,6 +100,30 @@ function drawRanta(x,y,s,st={}){const fl=st.flame??1,sad=st.sad||0,sq=st.squash|
  ctx.restore();
  if(fl>.02)glow(x+lean*90*s,y-430*s*sq,160*s*fl,[255,210,130],.7*(1-sad*.5));}
 const flameTip=(x,y,s,fl=1)=>[x,y-(372+110*fl)*s];
+// ---------- Ranta reactions (Pusheen lesson: a silent character answers with its body; CANON: surprise = flame 1.6 + one hop, joy = 1-2 hops, a bit shy) ----------
+let RX=null,rxN=0,rxTaps=[];const RXK=['look','surprise','happy','shy'],RXD={look:1.3,surprise:1,happy:1.1,shy:1.7,share:2.6,glad:.6};
+function react(where){const now=T;rxTaps=rxTaps.filter(t=>now-t<2.5);rxTaps.push(now);let k;
+ if(rxTaps.length>=5){k='share';rxTaps=[]}else k=RXK[rxN++%4];
+ RX={k,t:now,where,star:0};
+ if(k==='look')tone(990,.12,.05,'triangle');else if(k==='surprise'){boing();tone(1500,.07,.04,'square')}else if(k==='happy'){boing();setTimeout(boing,500)}else if(k==='shy'){tone(520,.15,.05,'sine');tone(700,.18,.04,'sine',.6)}
+ else{setTimeout(ting,450);if(S.rxDay!==TODAY){S.rxDay=TODAY;S.stars+=1;RX.star=1;save();track('ranta-share');if(where==='house')setTimeout(()=>{if(scene==='house'&&!UI.querySelector('.card'))houseUI()},2700)}}
+ if(!S.rxT){S.rxT=1;save();track('ranta-tap')}if(where==='puzzle'&&!S.rxP){S.rxP=1;save();track('ranta-tap-pz')}}
+function glad(){if(!RX)RX={k:'glad',t:T}}
+// changes st in place, returns [dx,dy] in Ranta units (multiply by scale)
+function rxSt(st){if(!RX)return[0,0];const u=T-RX.t,D=RXD[RX.k];if(u>D){RX=null;return[0,0]}let dx=0,dy=0;const f=st.flame??1;
+ switch(RX.k){
+ case'look':st.lookx=0;st.looky=.3;st.mouth='smile';st.blink=u>.55&&u<.7?1:0;st.flame=f*(1+.15*Math.sin(u/D*Math.PI));break;
+ case'surprise':{const sp=u<.12?u/.12:Math.max(0,1-(u-.12)/.5);st.flame=f+(1.6-f)*sp;st.mouth='o';st.blink=0;st.looky=-.2;dy=-Math.max(0,Math.sin(Math.min(1,u/.45)*Math.PI))*70;dx=u>.45?-30*Math.min(1,(u-.45)/.2)*(1-Math.max(0,(u-.7)/.3)):0;st.squash=u>.42&&u<.55?.9:1;break}
+ case'happy':{const h=u<1?Math.abs(Math.sin(u/.5*Math.PI)):0;dy=-h*60;st.mouth='grin';st.blink=0;st.squash=h<.15&&u<1?.92:1;st.flame=f*1.15;break}
+ case'shy':{const a=u<.3?u/.3:u<.8?1:Math.max(0,1-(u-.8)/.7);dx=-60*a;st.lean=-.12*a;st.mouth=u<.8?'line':'smile';st.lookx=u<.8?-.2:0;st.looky=.3;if(u>.8&&u<1.3)dy=-Math.abs(Math.sin((u-.8)/.5*Math.PI))*25;break}
+ case'share':{st.flame=u<.4?f-(f-.32)*u/.4:u<1.3?.32:Math.min(1.35,.32+(u-1.3)*2.5);st.lean=u<1.3?.1*Math.min(1,u/.3):0;st.looky=.35;st.lookx=0;st.mouth=u<1.3?'line':'grin';st.blink=0;if(u>1.6)dy=-Math.abs(Math.sin((u-1.6)/.45*Math.PI))*45*(u<2.5?1:0);break}
+ case'glad':st.flame=f*(1+.25*Math.sin(u/D*Math.PI));st.mouth='smile';break}
+ return[dx,dy]}
+// spark that flies from Ranta's flame to you (THE SHARE with the player)
+function rxFx(x,y,s){if(!RX||RX.k!=='share')return;const u=T-RX.t;const[tx,ty]=flameTip(x,y,s,1);const cx=195,cy=H*.5;
+ if(u>.35&&u<1.2){const v=(u-.35)/.85;glow(tx+(cx-tx)*v,ty+(cy-ty)*v-Math.sin(v*Math.PI)*50,22+v*30,[255,236,170],1)}
+ if(u>1.15&&u<2.1){const v=(u-1.15)/.95;ctx.fillStyle=`rgba(255,230,160,${.35*(1-v)})`;ctx.fillRect(0,0,W,H);glow(cx,cy,60+v*260,[255,236,170],.6*(1-v))}
+ if(u>1.2){const v=Math.min(1,(u-1.2)/1.4);ctx.globalAlpha=Math.min(1,(1-v)*2.5);ctx.textAlign='center';ctx.font='800 22px sans-serif';ctx.lineWidth=5;ctx.lineJoin='round';ctx.strokeStyle='rgba(40,20,40,.85)';const L=['Ranta shares its light',RX.star?'with you! +1 \u2B50':'with you!'];L.forEach((t,k)=>{const yy=cy-34+k*28-v*30;ctx.strokeText(t,cx,yy);ctx.fillStyle='#ffe9b0';ctx.fillText(t,cx,yy)});ctx.globalAlpha=1}}
 function blinkAt(seed=0){const p=(T+seed)%3.6;return p<.12?Math.sin(p/.12*Math.PI):0}
 // ---------- HOSHI (simple star friend) ----------
 function drawHoshi(x,y,R,lit=1){glow(x,y,R*(2.2+3.5*lit),[255,220,130],.25+.5*lit);ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(T*1.5)*.1);
@@ -449,10 +473,10 @@ function doorFriend(){return S.done[dayHash()%S.done.length]}
 function startDoor(){track('door-open');const h=dayHash(),k=doorFriend();startPuzzle(k,{k,c:4,r:5,len:8+h%3,wrong:6,snow:1+h%2,candle:h%2,seed:h%100000})}
 function puzzleUI(){ui(`<div class="top"><button class="btn s g" data-a="home">&#8962; Home</button><span class="pill">${P.daily?'Visitor':'Friend '+(P.n+1)+' / '+(P.n<10?10:P.n<15?15:P.n<20?20:P.n<25?25:P.n<30?30:P.n<35?35:40)}</span><button class="btn s" data-a="hint">&#128161; Hint</button></div>
  <div class="tip" style="top:${GEO.y0+GEO.cs*P.RW+GEO.cs*1.55+8}px">${P.daily?FR[P.n].name+' played in the snow. Warm it up!':P.n===0?'Tap a tile to turn it.':P.n===10?'Ice! Tap the ice to melt it.':P.n===15?'It is dark. Your light shows the way.':P.n===19?'Send your light to Dusk.':P.n===20?'Star tiles turn together!':P.n===24?'Send your light to the Big Star.':P.n===25?'Paper tiles! Light brings the words back.':P.n===29?'Send your light to the Letter.':P.n===30?'Boats! Your light shows them the way.':P.n===34?'Send your light to the Lighthouse.':P.n===35?'Windy tiles spin! Tap to stop them at the right time.':P.n===39?'Send your light to the Little Bird.':'Turn the tiles. Send the light to '+FR[P.n].name+'.'}</div>`)}
-function tapPuzzle(x,y){if(P.won)return;const{cs,x0,y0}=GEO;const i=Math.floor((x-x0)/cs),j=Math.floor((y-y0)/cs);if(i<0||j<0||i>=P.C||j>=P.RW)return;const c=P.at(i,j);if(!seen(c)){tone(160,.12,.05);c.darkT=T;return}if(c.fixed){tone(200,.1,.06);return}
+function tapPuzzle(x,y){if(P.won)return;const{cs,x0,y0}=GEO;{const rx=x0+(P.c0+.5)*cs,ry=y0-cs*.6,rs=Math.min(.19,cs*.0032);if(Math.abs(x-rx)<Math.max(30,110*rs)&&y>ry-480*rs&&y<ry+12){react('puzzle');return}}const i=Math.floor((x-x0)/cs),j=Math.floor((y-y0)/cs);if(i<0||j<0||i>=P.C||j>=P.RW)return;P.lastT={x:x0+(i+.5)*cs,y:y0+(j+.5)*cs,t:T};const c=P.at(i,j);if(!seen(c)){tone(160,.12,.05);c.darkT=T;return}if(c.fixed){tone(200,.1,.06);return}
  if(c.wind){c.spin=c.spin?0:1;c.catchT=T;P.taps++;if(!c.spin){tone(880,.12,.05,'triangle');tone(1320,.16,.04,'triangle',.06);if(!S.windC){S.windC=1;save();track('wind-catch')}}else{c.wT=T;tone(420,.18,.04,'sine')}if(light())win();return}
  if(c.ice){c.ice=0;c.meltT=T;P.taps++;tone(1400,.15,.06,'triangle');tone(1900,.2,.05,'triangle',.06);if(!S.melt){S.melt=1;save();track('ice-melt')}if(light())win();return}
- c.r=(c.r+1)%4;if(c.mate){c.mate.r=(c.mate.r+1)%4;c.linkT=c.mate.linkT=T;tone(1180,.12,.05,'triangle',.05);if(!S.pair){S.pair=1;save();track('star-pair')}}P.taps++;tick();const was=P.lit.size;if(light())win();else if(P.dark&&P.lit.size>was&&!S.dreveal){S.dreveal=1;save();track('dark-reveal')}}
+ c.r=(c.r+1)%4;if(c.mate){c.mate.r=(c.mate.r+1)%4;c.linkT=c.mate.linkT=T;tone(1180,.12,.05,'triangle',.05);if(!S.pair){S.pair=1;save();track('star-pair')}}P.taps++;tick();const was=P.lit.size;if(light())win();else if(P.lit.size>(P.maxLit||was)){P.maxLit=P.lit.size;glad()}else if(P.dark&&P.lit.size>was&&!S.dreveal){S.dreveal=1;save();track('dark-reveal')}}
 function hint(){track('hint-want');const wrong=P.cells.filter(c=>c.path>=0&&!c.fixed&&(c.ice||c.spin||rot(c.base,c.r)!==c.sol)).sort((a,b)=>a.path-b.path);
  if(P.hints<1&&wrong.length){P.hints++;const c=wrong[0];c.ice=0;c.spin=0;const ok=x=>rot(x.base,x.r)===x.sol;let g=0;while(!(ok(c)&&(!c.mate||ok(c.mate)))&&g++<8){c.r=(c.r+1)%4;if(c.mate)c.mate.r=(c.mate.r+1)%4}if(c.mate)c.mate.hintT=T;c.hintT=T;ting();if(light())win();return}
  track('ad-want-hint');modal(`<h2>More hints?</h2><p>Soon you can watch a short video to get more hints.</p><p style="font-size:14px;opacity:.7">This is not ready yet. Thank you for telling us you want it!</p><button class="btn" data-a="close">OK</button>`)}
@@ -493,7 +517,7 @@ function drawPuzzle(){sky(P.dark?.85:.4);if(!P.daily&&P.n>=30&&P.n<35)seaBase(H*
  // Ranta (top) gives light: flame dips to 0.32 then returns bigger (1.35)
  const rs=Math.min(.19,cs*.0032),ry=y0-cs*.6;
  const fl=!P.won?1:wt<.25?1-.68*(wt/.25):wt<.6?.32:Math.min(1.35,.32+(wt-.6)*4);
- drawRanta(ex,ry,rs,{flame:fl,mouth:P.won&&wt>.7?'grin':'line',looky:.6,lookx:(fx-ex)/200,blink:blinkAt(),squash:P.won&&wt>.7?1+Math.sin(T*12)*.05:1});
+ {const lt=P.lastT&&T-P.lastT.t<1.4&&!P.won?P.lastT:null;const st={flame:fl,mouth:P.won&&wt>.7?'grin':'line',looky:lt?Math.max(.2,Math.min(.9,(lt.y-ry)/160)):.6,lookx:lt?Math.max(-1,Math.min(1,(lt.x-ex)/120)):(fx-ex)/200,blink:blinkAt(),squash:P.won&&wt>.7?1+Math.sin(T*12)*.05:1};const[rdx,rdy]=P.won?[0,0]:rxSt(st);drawRanta(ex+rdx*rs,ry+rdy*rs,rs,st);rxFx(ex+rdx*rs,ry+rdy*rs,rs)}
  // friend (bottom)
  const warm=P.won?Math.min(1,Math.max(0,(wt-.55)/.3)):0,fs=Math.min(70,cs*1.15);
  drawFriend(n,fx,gy+cs*.4+fs,fs,warm,{hop:warm>=1,mood:warm>=1?'grin':undefined});
@@ -591,11 +615,11 @@ function drawHouse(){const gt=glowFx?T-glowFx.t:-1;if(gt>CLIPLEN+.5){glowFx=null
   ctx.fillStyle='rgba(255,220,150,.25)';ctx.beginPath();ctx.ellipse(195,fy+12,40,7,0,0,7);ctx.fill();return}
  if(walkFx!==null){const u=Math.min(1,(T-walkFx)/1.5),e=u*u;glow(195,y-(y-wyy-whh/2)*e,30*(1-e*.7),[255,214,130],.8);drawRanta(195,y-(y-wyy-whh/2)*e,s*(1-e*.9),{mouth:'grin',blink:0,flame:1.2});return}
  if(walkBack()){const bx=246,by=fy-28+Math.sin(T*2)*3;glow(bx,by,26,[255,220,150],.6);ctx.fillStyle='#f4e2bc';ctx.strokeStyle=INK;ctx.lineWidth=2.5;rr(bx-12,by-15,24,30,4);ctx.fill();ctx.stroke();ctx.strokeStyle='#b08a5a';ctx.lineWidth=2;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(bx-7,by-7+k*7);ctx.lineTo(bx+7,by-7+k*7);ctx.stroke()}}
- drawRanta(195,y,s,{mouth:glowFx?(gt>glowEnd()?'grin':'line'):hg>.3||bounce>0||(shareFx&&T-shareFx.t>.9)?'grin':shareFx?'line':'smile',blink:bounce>0?0:blinkAt(),flame:sf*(1+.2*hg+.15*Math.max(0,bounce)),squash:bounce>0?1+Math.sin(bounce*20)*.08:1,looky:hg*.5})}
+ {const st={mouth:glowFx?(gt>glowEnd()?'grin':'line'):hg>.3||bounce>0||(shareFx&&T-shareFx.t>.9)?'grin':shareFx?'line':'smile',blink:bounce>0?0:blinkAt(),flame:sf*(1+.2*hg+.15*Math.max(0,bounce)),squash:bounce>0?1+Math.sin(bounce*20)*.08:1,looky:hg*.5};const[rdx,rdy]=glowFx||shareFx||CLIP?[0,0]:rxSt(st);drawRanta(195+rdx*s,y+rdy*s,s,st);rxFx(195+rdx*s,y+rdy*s,s);if(!S.rxT&&!CLIP&&!glowFx){const p=(T*.9)%1,cy=y-200*s;ctx.strokeStyle=`rgba(255,236,170,${.7*(1-p)})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(195,cy,(140+90*p)*s*1.6,(210+90*p)*s*1.6,0,0,7);ctx.stroke()}}}
 function drawJar(x,y,s=1){/* y = bottom */const h=34*s,w=24*s,on=.75+.25*Math.sin(T*2.4);glow(x,y-h*.5,44*s,[255,214,130],.55*on);ctx.fillStyle='rgba(220,240,255,.28)';ctx.strokeStyle='#e9f3ff';ctx.lineWidth=2.2*s;rr(x-w/2,y-h,w,h,7*s);ctx.fill();ctx.stroke();ctx.fillStyle='#b07a4e';rr(x-w/2-2*s,y-h-6*s,w+4*s,7*s,3*s);ctx.fill();
  const fy=y-h*.45+Math.sin(T*2)*2*s;glow(x,fy,13*s,[255,236,170],1);ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(x,fy,4.2*s,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(x-w/2+3*s,y-h+5*s,2.5*s,h*.55)}
 function heart(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y+r);ctx.bezierCurveTo(x-r*1.6,y-r*.2,x-r*.7,y-r*1.4,x,y-r*.5);ctx.bezierCurveTo(x+r*.7,y-r*1.4,x+r*1.6,y-r*.2,x,y+r);ctx.fill()}
-function tapHouse(x,y){const fy=H*(H<700?.78:.74);if(giftMode){for(let i=0;i<total();i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<34&&y>sy-60&&y<sy+14){giveGift(i);return}}return}if(walkBack()&&Math.abs(x-246)<26&&Math.abs(y-(fy-28))<26){walkClaim();return}if(!walking()&&Math.abs(x-195)<70&&y>fy-170&&y<fy+20){bounce=1;boing();return}
+function tapHouse(x,y){const fy=H*(H<700?.78:.74);if(giftMode){for(let i=0;i<total();i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<34&&y>sy-60&&y<sy+14){giveGift(i);return}}return}if(walkBack()&&Math.abs(x-246)<26&&Math.abs(y-(fy-28))<26){walkClaim();return}if(!walking()&&Math.abs(x-195)<70&&y>fy-170&&y<fy+20){react('house');return}
  for(let i=0;i<total();i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<32&&y>sy-56&&y<sy+6){hop[i]=T;tone(880+i*60,.3,.08,'triangle');return}}}
 // ---------- TITLE ----------
 function titleUI(){ui(`<div class="cap" style="top:${H*.1}px;font-size:34px">Ranta's<br>Lantern House</div><div class="tip" style="bottom:${H*.1}px;font-size:20px;opacity:1">Tap to start</div>`)}

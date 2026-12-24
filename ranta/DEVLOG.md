@@ -135,3 +135,15 @@ Built (index.html, one file, offline):
 Tested (Playwright chromium, host mapped so tracking fires; 390x844 + 1280x720 + 360x600): returning player (35 friends, ch6 done) -> Chapter 7 button -> 3 scenes -> bot solved puzzles 36-40 with real canvas taps, waiting for each wind tile to face the right way (taps 6,11,7,12,21) -> 3 end scenes -> ch8 offer -> reload keeps 40 friends + ch7; all new events sent; fresh player via gift link g=38 -> +5 stars -> intro -> puzzle 1; 0 console errors. Fixed after screenshots: tip text unreadable on the white hill (hill darker, board hill darkest), bird too small in the nest, stray snow blob under the nest, flying birds in the hook invisible on the dark sky.
 Data: rl still only open 1 (12-23) - too little for funnel work; the leak is traffic before 'open'.
 Next: a small Ranta reaction pass (Pusheen lesson: tap Ranta in puzzles/scenes -> flame flicker + look), chapter 8 "Little Bird's family"; funnel work as soon as opens > 20.
+
+## 2026-12-24 (run 11) - Ranta answers you (Pusheen's Place lesson: a silent character must answer the player with its body)
+Built (index.html, one file, offline):
+- Tap Ranta in the house or in a puzzle: Ranta now answers in turn with 4 CANON-true reactions - looks at you and blinks (flame pulse), surprise (flame 1.6 + one hop + a little step back), joy (2 hops, grin), shy (steps back, leans away, then comes back with a smile and a small hop). Each has its own small sound.
+- Tap Ranta 5 times fast = THE SHARE with the player: Ranta leans to the screen, its flame dips to 0.32, a spark flies to you and the screen glows warm, the flame comes back 1.35 with a grin and the 2-note ting. Text (A1): "Ranta shares its light / with you! +1 star" - the star only once a day (a small daily reason to visit Ranta).
+- In puzzles Ranta's eyes follow the tile you just tapped, and its flame glows a little each time the light goes further.
+- Players who never tapped Ranta see a soft pulsing ring around Ranta in the house (goes away after the first tap).
+- Events: ranta-tap (first time), ranta-tap-pz (first time in a puzzle), ranta-share (once a day) - added to TremenVR/tools/vr_collect.py.
+- Research: no new verified case this run (one page could not be read) -> nothing added to GAME_IP_STRATEGY.md.
+Tested (Playwright chromium, abacus calls stubbed and recorded; 390x844 + 1280x720 + 360x600): fresh player -> intro -> puzzle 1 -> tile tap (Ranta looks at it) -> 4 taps on Ranta (reactions) -> 5th fast tap = share (+1 star, rxDay set) -> bot solved puzzle 1; returning player (40 friends, ch7 done) -> house ring hint -> each of the 4 reactions screenshotted -> 5 fast taps = share (+1 star), second share the same day = no star; events sent: ranta-tap, ranta-tap-pz, ranta-share; 0 console errors. Fixed after screenshots: the share text ran off the 390 px screen (now 2 lines).
+Data: rl still only open 1 (12-23) - too little for funnel work; the leak is traffic before 'open'.
+Next: chapter 8 "Little Bird's family" (one new beat; the house needs a 2nd room or bigger shelves for 45 friends); funnel work as soon as opens > 20.
