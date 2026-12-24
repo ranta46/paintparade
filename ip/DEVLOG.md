@@ -170,3 +170,13 @@ Built:
 Research: Capybara Go (Habby; $100M player spending in ~3 months, peak $33.3M/month Dec 2024; "streamlined gameplay on the surface, retention and monetization underneath") -> GAME_IP_STRATEGY #49.
 Tested (Playwright chromium via local http, 390x844 + 1280x720): ?s=tt greeting -> "Let's parade!" starts story; greedy bot cleared Ch1 board 1 on both sizes (ch1=1); every tile opens its screen (event map, note, members, dress up, decorate, invite, endless run, daily run, shop) and Story opens the map; 0 console errors.
 Next: read home-tile-* when data lands: which tile gets the first tap after board 1 tells which system players want (members vs dress up vs notes). Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
+
+## 2026-12-25 (03:41 run) - "Share it: before / after" picture on every story win (Wordle lesson)
+Data first: play_data 12-24 unchanged (pp new 7, ret-d1 1, no story events) - still 0 new players since the story build; leak = before the game. So this run adds one more player-brings-player loop, no new content.
+Built:
+- Story win card: Map + blue "Share it / before / after" side by side (last board of a chapter: small share button under Next). Makes a 1080x1350 picture: "Plink! Paint Parade", board name, grey BEFORE (with grey footprints) -> colour AFTER, "I painted it back! <member> joined my parade!", the member, Plink, "Can you help Plink too?" + link. Native share sheet with text + ?s=pic link; else "Save the picture" button.
+- Arrival ?s=pic: Plink "Hi! Your friend painted a picture! ... Now it's YOUR turn!" -> board 1 in one tap.
+- Tracking: pic-share, pic-shared, pic-save, pic-hello, src-pic (vr_collect.py pp list). All old events kept.
+Research: Wordle (90 players -> ~300k in ~2 months after the emoji share grid) -> GAME_IP_STRATEGY #51.
+Tested (Playwright chromium via local http, 390x844 + 1280x720): ?s=pic / ?s=tt / plain intros correct; greedy bot cleared Ch1 board 1 on both sizes (ch1=1); Share it -> save link + card image looked at (clean); 0 console errors.
+Next: read pic-share / src-pic / invite-send / home-tile-* when 12-25+ data lands; fix the biggest funnel leak first. Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
