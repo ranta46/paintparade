@@ -33,6 +33,8 @@ rep('${(S.ch1||0)>=1?`<button class="tile" data-a="invite"', '${false?`<button c
 # before/after picture card (12-25 03:41): no URL in the portal copy
 rep("x.fillStyle='#ff4d5e';x.fillText('ranta46.github.io/paintparade',620,1240);", "")
 rep(" Play free: https://ranta46.github.io/paintparade/?s=pic", "")
+# Plink stickers (12-25 06:41): no URL in the portal copy
+rep(" Help Plink paint Hue Town (free): https://ranta46.github.io/paintparade/?s=stk", "")
 # challenge links are our own feature only
 rep("function route(){", "function route(){return false;")
 assert 'ranta46.github.io' not in h.split('</head>',1)[1].replace("track(",""), 'external link left'
