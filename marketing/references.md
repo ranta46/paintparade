@@ -3,19 +3,24 @@
 Owner's order (2026-12-18): "Analyse great content hard, take everything that works (ideas, structure, technique), improve from reaction data. If data says so, ignore the original format."
 Legal line: ideas, structure, pacing, hooks, edit technique = OK. Never reuse other people's footage, characters, names, logos, music, sound files or exact scenes.
 
-## USE NEXT (ranked; update every run from our own results) - re-ranked 2026-12-23
-1. **FLASH: payoff first, "10 SECONDS EARLIER", then the run** (Volume measured Dec 21 2026: 9 accounts ~15x their usual reach; Viryze: open on the losing scoreboard, then cut back). Plink deadpan line over the payoff ("...how did this happen?"), calm boast after the card. Tests: 12-23 21:40 flash-fail 28.6 s, 12-24 12:20 flash-reveal 14.6 s, 12-24 17:40 YT 33.6 s.
-2. **Funnel end card: game name held to the end + "search: paint parade game"** (Volume "hold the game's name until the end" 7 accounts ~22x; RUNBOOK FUNNEL FIRST). 2.6 s card in every plink.py clip from 12-23, Plink says "Search Paint Parade!". Judge on works.pp new / src-* 12-24..12-26.
-3. **Calm open (smug / stare) - IG yes, TikTok NO**: IG skip 66-75% / stare avg watch 5.5 s (best ever) but TikTok collapsed: smug-fail 54, smug-clear 53, stare-fail 35 vs scream Plink 255 / 168 and pre-Plink ~250. Keep calm only AFTER a loud/visual payoff frame (= flash). Pure calm-silent opens get no TikTok push.
-4. **Safe zone** (PixelPlot Jul 2026): stays in every clip.
-5. **Visible counter from frame 1 + hold the final number** (HookMafia): stays.
-6. **One master body, swap only the first 3 s** (Megadigital; UA Creatives): when a clip beats 2x median, re-post with 3 new openings.
-7. **Contrarian skill claim "Plink says nobody passes board 6"** (PixelPlot; Megadigital): next hook test.
-8. **Two-character talk show** (Pixel Flow $8.2M -> $16M/month; autoclip collab crossfire): canon change, earliest 12-27.
-9. **Clip-first: one 15-30 s moment readable without context** (everything-pr Oct 2026: Sledding Game best clip 2.3M IG views -> ~15,800 wishlists day one): matches our 20-35 s tests.
-Dropped: legendary (IG skip 93-95%), quiz as prime (74-91%), scream open at 0 s (until 01-05), **pure calm/silent open on TikTok** (3 posts 35-54 TT views; IG kept >100 so not a formal 2-week drop, but no more pure stare/smug opens until a flash clip tells us more).
+## USE NEXT (ranked; update every run from our own results) - re-ranked 2026-12-24
+1. **STORY: Hue Town grey -> colour, Plink as the story character** (NEW 12-24). Our best IG skips ever are satisfying clears / last-pixel reveals (58-62.5%: clear 12-14, stare-reveal 12-23 62.5%); every fail/GAME OVER open skips 75-89%. Volume Dec 22: "silent looping visual, explanation in caption" 43.7x, POV hook ("POV: YOUR MOUSE IS A SNIPER" 398x). presskit: before/after hard cut. Genshin: character demo (each resident's "joins the parade!" card). Make: `node record.js <rec> 110 story 0 0.05`, then `STARE_CAP="POV: ..." python3 plink.py <rec> <out> story <secs> "<HOOK>" <first_story_board 0-5> <n>`, then loudnorm. Tests: 12-24 21:40 26.6 s (3 boards), 12-25 12:20 13.6 s (1 board), 12-25 17:40 YT 33.6 s (5 boards).
+2. **Funnel end card + "search: paint parade game"** (Volume "hold the game's name until the end", Dec 22: 6 accounts ~25x): stays in every clip. Judge on works.pp new / src-*.
+3. **Clickable-link "I made this" posts on Threads/Bluesky** (RUNBOOK FUNNEL FIRST; presskit: view > click > play): 12-25 08:10 own posts with ?s=th / ?s=bs.
+4. **FLASH (payoff first)**: Volume still lists it (8 accounts, 17x), but our flash-fail opened on GAME OVER: IG skip 85%, avg 1.3 s, TT 40 at 12 h. Judge 12-25 at 36 h. flash-reveal (12-24 12:20) shows whether a satisfying payoff beats a fail payoff.
+5. **Reverse countdown with one-line verdicts** (Volume Dec 22, 5 accounts ~29x): "Plink ranks the 6 Hue Town residents" = character demo of the members. Next new format.
+6. **Safe zone, counter from frame 1, hold the final number**: stay.
+7. **One master body, swap only the first 3 s** (Megadigital): use when a clip beats 2x the median.
+8. **Two-character talk show** (Pixel Flow): canon change candidate for 12-27.
+Dropped: legendary, quiz as prime, scream open at 0 s (until 01-05), pure calm/silent open on TikTok, **GAME OVER as the first frame on IG** (skip 85-89% on 3 of 3: 12-16 21:40 86%, 12-21 12:20 89%, 12-23 21:40 flash-fail 85%).
 
 ## Entries
+- 2026-12-24 Volume "What's working in gaming on TikTok" (measured Dec 22 2026, 420 posts / 224 accounts at 2x+): GTA VI hype tips (11 accounts, 10x), headline card + proof screenshot (6, 50x), flash the payoff (8, 17x), hold the game's name to the end (6, 25x), NEW reverse countdown with one-line verdicts (5, 29x); biggest gaming hook "IM DONE HELPING NPCS IN GTA 6" 270x. tryvolume.app/working/gaming
+- 2026-12-24 Volume December 2026 trends (Dec 1-22, 667 posts / 463 accounts): talking head 52.9% of standout posts; "silent looping visual, explanation in caption" 43.7x; gaming hook "POV: YOUR MOUSE IS A SNIPER" 398x (screen recording). -> STORY format: POV caption over a grey->colour visual. tryvolume.app/trends/2026-12
+- 2026-12-24 Slidemill gaming slideshow hooks (Dec 17 2026, 10 posts): personal lists save best (4.4-5.7% saved); "Rating iPad games I love playing" 5.4M. -> later: Plink "rates" things (fits the countdown). slidemill.co/examples/gaming/hooks
+- 2026-12-24 presskit.gg TikTok field guide (Feb 2026): YAPYAP announcement 1.5M views, 200k wishlists; formats devlog 15-30 s, before/after hard cut, looping mechanic; funnel "view > click bio > find game"; "most videos get under 1,000 views". -> grey->colour before/after; the bio link stays the owner's biggest lever. presskit.gg/field-guides/tiktok-indie-game-marketing
+- 2026-12-24 GameplayDev (Aug 2025): Bopl Battle 500k+ copies from TikTok/YouTube with no paid ads (creator's claim); "authenticity wins", never "download my game pls". -> honest "I made this" posts on Threads/Bluesky. gameplaydev.substack.com/p/he-sold-500000-game-copies-via-tiktokyoutube
+- 2026-12-24 Anijam Shorts trends (mod. Dec 3 2026): character-swap fixed templates; claims faceless Shorts with a consistent voice/avatar retain 58% better (no source). -> keep Plink's fixed voice. anijam.ai/blog/youtube-shorts-trends/
 - 2026-12-23 Volume "What's working in gaming on TikTok" (measured Dec 21 2026, 487 posts / 241 accounts at 2x+ their usual reach): flash the payoff in the first seconds then cut back to the calm start (9 accounts, ~15x); hold the game's name to the end (7, ~22x); headline card + one proof screenshot (6, ~50x, slideshow); number hooks "Did you know" 53x. -> FLASH format + end card with the name. tryvolume.app/working/gaming
 - 2026-12-23 everything-pr "Why indie games go viral on TikTok" (Oct 2026): clip-first design (15-30 s moment readable with no context); Sledding Game posted clips before the store page, best 2.3M IG views -> ~15,800 wishlists day one, 80,000 week one; Content Warning free for 24 h -> 6.2M downloads. everything-pr.com/indie-games-viral-tiktok
 - 2026-12-23 GameLaunchGuide TikTok playbook (Feb 2026, author's tracking): 15-45 s, under 30 best; 100K views -> 200-500 wishlists (0.2-0.5%; we are at ~0.07%); CTA "link in bio if you want to play this" + pinned comment with the link. -> bio link is still the biggest owner lever. gamelaunchguide.com/blog/market-indie-game-tiktok-2026/
@@ -49,7 +54,7 @@ Dropped: legendary (IG skip 93-95%), quiz as prime (74-91%), scream open at 0 s 
 - 2026-12-19 Anijam Shorts trends Dec 2026: reveal on a sharp cut/beat; open on the most visual moment; one fixed template, swap the subject. anijam.ai/blog/youtube-shorts-trends/
 - 2026-12-19 HTMAG How Many Dudes / The Hive / Infinitum: social clips spike (2 Shorts = 769 wishlists; 1.2M-view Reel = 8,000 wishlists); ~330k views per 1,000 wishlists; the spike needs a place to convert (for us: game must hold players from second 1). howtomarketagame.com/2026/08/21/part-3-the-week-of-the-golden-age-how-many-dudes/
 
-## Our data so far (fill every run; read 2026-12-23 10:15 JST, Metricool brand 7474050)
+## Our data so far (fill every run; read 2026-12-24 10:15 JST, Metricool brand 7474050)
 | date | format | hook | TT views | IG views | IG avg watch | IG skip 3s | YT views |
 |---|---|---|---|---|---|---|---|
 | 12-12 21:40 | clear | So satisfying. | 0 (URL in title) | 607 | 3.4 s | 65% | not listed |
@@ -73,5 +78,9 @@ Dropped: legendary (IG skip 93-95%), quiz as prime (74-91%), scream open at 0 s 
 | 12-21 21:40 | plink-smug-fail 22 s (calm boast open) | plink said it was easy (YT 30 s 17:40) | **54** | 158 | 3.5 s | 67% | not listed |
 | 12-22 12:20 | plink-smug-clear 10 s | PLINK SAYS FIRST TRY. WATCH. | **53** | 153 | 3.2 s | 75% | not listed |
 | 12-22 21:40 | plink-stare-fail 24 s (silent) | BOARD 6. PLINK SAYS NOTHING. | 35 (12 h) | 18 (12 h) | **5.5 s** | 71% | not listed |
+| 12-22 21:40 (36 h) | plink-stare-fail 24 s | BOARD 6. PLINK SAYS NOTHING. | 137 | 102 | 2.8 s | 76% | not listed |
+| 12-23 12:20 | plink-stare-reveal 13 s | PLINK VS THE LAST PIXEL | 77 (22 h) | 138 | 4.4 s | **62.5%** | not listed |
+| 12-23 21:40 | plink-flash-fail 28.6 s | PLINK SAID IT WAS EASY. THEN BOARD 7. | 40 (13 h) | 34 (13 h) | 1.3 s | 85% | not listed |
 12-22: YouTube own posts 12-18 21:40..12-21 17:40 are all PUBLISHED (Metricool planner shows public URLs, e.g. youtube.com/shorts/x5jNl2L8OHQ) but Metricool analytics lists no YT video after 12-19 12:20, so their views are unreadable from here. Plink likeability 12-22: 0 per 1,000 views on all 3 Plink clips (TT likes 7/1/1, 0 shares, 0 comments, 0 saves; IG 0). Threads views: null in Metricool for all posts. Bluesky + Pinterest: Metricool returns no rows on 12-21 (earlier: Bluesky 2-4 likes per post, Pinterest 0 impressions on all pins). Plink likeability (Plink comments + shares + saves + follows per 1,000 views): 0 on the first Plink clip (166 views). IG likes/saves/shares: 0 on every reel (IG "1 comment" = our own link comment). TikTok shares: 1 in 15 posts. YouTube: Metricool lists nothing after 12-18 12:20; all listed shorts 0.
 12-23: TikTok on calm Plink opens collapsed (54 / 53 / 35) vs scream Plink 255 / 168 and pre-Plink ~250; IG unchanged (~150). Plink likeability still 0 per 1,000 views (TT likes 1 each, 0 shares / saves / Plink comments; IG 0). YouTube: Metricool lists no video after 12-19 12:20 (all listed 0 except 12-18 12:20 = 2). works.pp 12-22: new 7 (+2), run 8 (+2), board-1 0, tap1 not collected (missing from vr_collect key list - fixed 12-23).
+12-24: 7-day (posts 12-17..12-23) TT 2,339 (yesterday 2,440), IG 1,743 (1,830); median TT 163.5 / IG 137. Plink likeability still 0 per 1,000 views (0 shares, 0 saves, 0 Plink comments on 7 Plink clips). Threads views null, Bluesky + Pinterest no rows, YouTube nothing listed after 12-19. works.pp 12-23 = 12-22 (new 7, no new player since 12-22).

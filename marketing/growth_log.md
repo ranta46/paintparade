@@ -1,6 +1,22 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-24 (run 10:10 JST)
+| Metric | Actual | 2-week target (12-26) |
+|---|---|---|
+| Players total | **7** (works.pp 12-23 = 12-22; +0) | 1,000 |
+| DAU | ~0 (day +0) | 100 |
+| D1 return | 1 of 7 | 30% |
+| Shares per run | 0 | 3% |
+Funnel (cumulative): new 7 -> instant 7 -> run-normal 8 -> board-1 0 -> end 0; tap1 / story events still absent (owner's PC collector: tap1 added 12-23, ch1-board-1..6 / ch1-fail-1..6 added today).
+Social, posts 12-17..12-23 (7 days): TikTok **2,339** views (yesterday 2,440), IG reels **1,743** (1,830), YouTube unreadable (nothing listed after 12-19; all 4 YouTube-rule steps done -> owner must check YouTube Studio).
+7-day median per post: TT 163.5, IG 137. No post beat 2x. Drop rule: nothing qualifies (flash-fail 40 / 34 is only 13 h old).
+Results: stare-fail TT recovered 35 -> 137 at 36 h (TT is slow, not dead, on calm Plink); stare-reveal IG skip 62.5% / 4.4 s (best Plink clip on IG); flash-fail opened on GAME OVER -> IG skip 85%, 1.3 s. Every GAME OVER first frame has skipped 85-89% on IG -> dropped as an opener.
+Plink likeability: 0 per 1,000 views (7 Plink clips: 0 shares, 0 saves, 0 Plink comments).
+Changes shipped: (1) NEW format STORY: Plink's Chapter 1 grey pictures turn back to colour, POV caption, story lines, "<resident> joins the parade!" card held (record.js story mode + plink.py story mode). (2) FUNNEL: own Threads (?s=th) + Bluesky (?s=bs) "I made this" posts with the clickable link, 12-25 08:10. (3) TremenVR collector now counts the story funnel.
+Posts: 24 21:40 story 26.6 s (TT/IG/TH/BS); 25 12:20 story 13.6 s; 25 17:40 YT story 33.6 s (own post); pin 25 18:00 story; TH+BS link posts 25 08:10. (24 12:20 flash-reveal, 24 17:40 YT flash, pin 24 18:00 booked yesterday.)
+Next: 12-25 judge flash-fail + flash-reveal at 36 h; 12-26 judge story long vs short (IG skip vs 62.5%, TT vs median 163.5) and src-th / src-bs.
+
 ## 2026-12-23 (run 10:10 JST)
 | Metric | Actual | 2-week target (12-26) |
 |---|---|---|

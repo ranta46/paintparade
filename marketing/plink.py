@@ -124,7 +124,15 @@ LINES = {"open_reveal": ["YES! POP IT!", "ZERO! YES!", "WOOO! Pop it!"],
          "open_flash-fail": ["...how did this happen?"], "open_flash-reveal": ["...so clean."],
          "boast_flash-fail": ["Relax. I never lose.", "This board is easy."], "boast_flash-reveal": ["Easy. Watch me.", "Watch a pro."],
          # 12-23 FUNNEL end card (RUNBOOK FUNNEL FIRST: people search instead of typing URLs; Volume "hold the game name to the end" ~22x)
-         "endcard": ["Search Paint Parade!"]}
+         "endcard": ["Search Paint Parade!"],
+         # 12-24 STORY format (Volume Dec 22 2026 "silent looping visual, explanation in caption" 43.7x + POV hook 398x; presskit before/after hard cut;
+         # Genshin "character demo"): Hue Town's grey pictures turn back to colour board by board, Plink reacts as the story character, each
+         # resident's "joins the parade!" card is held = a demo of the parade members. Canon lines from the game (CH1/MEM in index.html).
+         "open_story": ["Hue Town went grey?!"], "open_story-reveal": [""], "mid_story": ["Pop the grey!", "Colour, come back!"],
+         "clear_story": ["Colour is back!", "YES! So clean!"], "end_story": ["Who IS the Grey?"]}
+# Chapter 1 (index.html CH1 + MEM): board name, resident, Plink's board line
+STORY = [("BAKERY", "Bun", "Bun's bakery is grey!"), ("FLOWER SHOP", "Petal", "Petal's flowers lost their red!"), ("ICE CREAM CART", "Scoop", "No colour, no ice cream!"),
+         ("FISH POND", "Finn", "The pond is grey. Finn is sad!"), ("PAINTER HOUSE", "Dot", "Even the roof is grey!"), ("CLOCK TOWER", "Tock", "The Grey went up there!")]
 ENDCARD = float(os.environ.get("ENDCARD", "2.6"))
 
 def main():
@@ -133,17 +141,27 @@ def main():
     ev = json.load(open(os.path.join(rec, "events.json")))["ev"]
     samples = np.array([[e["t"], e["v"]] for e in ev if e["k"] == "left"])
     allsegs = segs_all(ev)
-    k0 = next(i for i, s in enumerate(allsegs) if s["d"] == first)
-    segs = allsegs[k0:k0 + nb]
+    story = mode == "story"
+    if story:                                   # first = story board index (0..5): pick the first clear of each story board
+        st_ev = [(e["t"], e["v"]) for e in ev if e["k"] == "story"]
+        seen, segs = set(), []
+        for s_ in allsegs:
+            si_ = max([v for t_, v in st_ev if t_ <= s_["a"]] or [0])
+            if first <= si_ < first + nb and si_ not in seen and s_["end"] == "clear": seen.add(si_); segs.append({**s_, "d": si_})
+        mode = "story-reveal"
+    else:
+        k0 = next(i for i, s in enumerate(allsegs) if s["d"] == first)
+        segs = allsegs[k0:k0 + nb]
     base = mode.split("-")[-1]
     stare = mode.startswith("stare")
     if base == "reveal": assert all(s["end"] == "clear" for s in segs), "reveal needs cleared boards"
     else: assert segs[-1]["end"] == "lose", "fail needs the last board lost"
     tail = [1.0] * len(segs)
     if base == "fail": tail[-1] = 2.2
+    if story: tail = [1.8] * len(segs); tail[-1] = 3.4          # hold the "<resident> joins the parade!" card
     flash = mode.startswith("flash")
     smug = mode.startswith("smug") or stare or flash
-    cold = 1.5 if flash else 0.0 if smug else 1.6                               # long enough for Plink's opening shout
+    cold = 0.0 if story else 1.5 if flash else 0.0 if smug else 1.6                               # long enough for Plink's opening shout
     raw = sum(s["b"] - s["a"] for s in segs)
     speed = max(1.0, raw / max(1, target - cold - sum(tail)))
     parts, ot = [], 0.0
@@ -199,10 +217,24 @@ def main():
                 if 0 < lf <= 5: cues.append((out_t(st, p), random.choice(LINES["last_stare"]) if p is parts[-2] else "", "glance")); break
         cues.append((fin["t"] + (.9 if base == "fail" else .35), LINES["end_stare-" + base][0], "flat"))
         cues = [c_ for c_ in cues if c_[0] > 3.2 or c_[1] == ""]
+    if story:
+        cues = [(0.05, LINES["open_story"][0], "shock")]
+        segp = [p for p in parts if p[4] not in ("tail", "cold")]
+        for k_, p in enumerate(segp):
+            o, a, b, sp, d = p; nm, mem, line = STORY[d]
+            if k_: cues.append((o + .1, line, "shock"))
+            elif b - a > 0: cues.append((o + 1.6, line, "shock"))
+            cues.append((o + (b - a) / sp * .5, random.choice(LINES["mid_story"]), "hype"))
+            for st in np.arange(a, b, .1):
+                lf = left_at(samples, st)
+                if 0 < lf <= 3: cues.append((out_t(st, p), random.choice(LINES["last"]), "shock")); break
+            ce = o + (b - a) / sp
+            cues.append((ce + .05, random.choice(LINES["clear_story"]), "hype"))
+            if p is segp[-1]: cues.append((ce + 1.5, f"{mem} joins the parade!", "smile")); cues.append((ce + 2.9 if len(segp) == 1 else ce + 2.6, LINES["end_story"][0], "flat"))
     if ENDCARD: cues.append((game_dur + .15, LINES["endcard"][0], "hype"))
     cues.sort()
     cache = os.path.join(HERE, ".voice_cache"); kept, busy = [], -1
-    prio = lambda txt: txt in LINES["endcard"] or txt.startswith("...") or any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
+    prio = lambda txt: txt in LINES["endcard"] or "joins the parade" in txt or txt in LINES["end_story"] or txt.startswith("...") or any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
     for t, txt, mood in cues:
         if not txt: kept.append((t, txt, mood, np.zeros(1, np.float32), 1.2)); continue     # silent reaction (glance only)
         x = say_wav(txt, cache); ln = len(x) / SR
@@ -227,6 +259,7 @@ def main():
     f_bub = ImageFont.truetype(FONT, 66); f_tag = ImageFont.truetype(FONT, 34)
     f_end = ImageFont.truetype(FONT, 132); f_mid = ImageFont.truetype(FONT, 96); f_small2 = ImageFont.truetype(FONT, 50)
     dd = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    f_num = ImageFont.truetype(FONT, 64) if story else f_num
     while dd.textlength(hook, font=f_hook) > W * .92: f_hook = ImageFont.truetype(FONT, f_hook.size - 4)
     R = 132 if stare else 104; SPR = {m: sprite(R, m) for m in ("hype", "shock", "smile", "flat", "glance")}
     cap = os.environ.get("STARE_CAP", "")
@@ -253,10 +286,17 @@ def main():
         d.text(((W - d.textlength(hook, font=f_hook)) / 2, 8), hook, font=f_hook, fill=(255, 255, 255), stroke_width=5, stroke_fill=(20, 10, 26))
         lf = left_at(samples, st)
         lost = base == "fail" and (t < cold or (st >= segs[-1]["b"] - .05 and abs(st - segs[-1]["b"]) < 3))   # fail opens on GAME OVER + Plink's scream
-        cleared = (not lost) and any(s["end"] == "clear" and s["b"] - .05 <= st <= s["b"] + 1.1 for s in segs)
+        cleared = (not lost) and any(s["end"] == "clear" and s["b"] - .05 <= st <= s["b"] + (3.6 if story else 1.1) for s in segs)
         txt = "GAME OVER" if lost else "CLEAR!" if cleared else f"{lf} pixel{'' if lf == 1 else 's'} left"
+        if story:
+            cs = next((p for p in parts if p[4] not in ("tail", "cold") and p[0] <= t), None)
+            cur_seg = [p for p in parts if p[4] not in ("tail", "cold") and p[0] <= t]
+            nm = STORY[cur_seg[-1][4]][0] if cur_seg else STORY[segs[0]["d"]][0]
+            txt = f"{nm}: COLOUR BACK!" if cleared else f"{nm}: {lf} grey left"
+        fn_ = f_num
+        while d.textlength(txt, font=fn_) > W * .94: fn_ = ImageFont.truetype(FONT, fn_.size - 4)
         col = (255, 90, 100) if lost else (120, 255, 140) if cleared else (255, 210, 63)
-        d.text(((W - d.textlength(txt, font=f_num)) / 2, 74), txt, font=f_num, fill=col, stroke_width=5, stroke_fill=(20, 10, 26))
+        d.text(((W - d.textlength(txt, font=fn_)) / 2, 74), txt, font=fn_, fill=col, stroke_width=5, stroke_fill=(20, 10, 26))
         frac = 1 if cleared else max(0, min(1, 1 - lf / max(1, total)))
         d.rounded_rectangle((90, 178, W - 90, 196), 11, fill=(80, 60, 95)); d.rounded_rectangle((90, 178, 90 + int((W - 180) * frac), 196), 11, fill=col)
         d.text(((W - d.textlength(cut.FOOTER, font=f_small)) / 2, 204), cut.FOOTER, font=f_small, fill=(255, 210, 63), stroke_width=3, stroke_fill=(20, 10, 26))

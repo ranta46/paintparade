@@ -320,5 +320,44 @@
   "format": "plink-flash-fail",
   "hook": "How did Plink end up here? Pixel art puzzle game",
   "file": "paintparade/2026-12-23/plink_flash_fail.mp4"
+ },
+ {
+  "date": "2026-12-24",
+  "slot": "21:40",
+  "format": "plink-story",
+  "hook": "PLINK VS THE GREY",
+  "file": "paintparade/2026-12-24/plink_story_a.mp4",
+  "note": "NEW format STORY (Volume Dec 22 silent looping visual + caption 43.7x, POV hook; presskit before/after): Hue Town Bakery, Flower Shop, Ice Cream Cart grey->colour, caption 'POV: THE GREY STOLE PLINK'S TOWN', 'Scoop joins the parade!', 'Who IS the Grey?', end card; 26.6 s"
+ },
+ {
+  "date": "2026-12-25",
+  "slot": "08:10 threads+bluesky",
+  "format": "funnel-link-post",
+  "hook": "I made a tiny free browser game",
+  "file": "paintparade/2026-12-24/plink_story_b.mp4",
+  "note": "FUNNEL: own posts, clickable ?s=th / ?s=bs"
+ },
+ {
+  "date": "2026-12-25",
+  "slot": "12:20",
+  "format": "plink-story",
+  "hook": "CAN PLINK BRING THE COLOUR BACK?",
+  "file": "paintparade/2026-12-24/plink_story_b.mp4",
+  "note": "short side 13.6 s, Ice Cream Cart only"
+ },
+ {
+  "date": "2026-12-25",
+  "slot": "17:40 youtube",
+  "format": "plink-story",
+  "hook": "The Grey stole all the colour. Can Plink paint it back? #shorts",
+  "file": "paintparade/2026-12-24/plink_story_yt.mp4",
+  "note": "33.6 s, 5 boards, own post, ENTERTAINMENT, no URL"
+ },
+ {
+  "date": "2026-12-25",
+  "slot": "18:00 pinterest",
+  "format": "plink-story",
+  "hook": "Plink vs the Grey: grey pixel art turns back to colour",
+  "file": "paintparade/2026-12-24/plink_story_a.mp4"
  }
 ]
