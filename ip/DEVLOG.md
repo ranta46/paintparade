@@ -195,3 +195,14 @@ Built: og.png 1200x630 drawn with the game's own Plink/picture/member code: "Pli
 Research: KOCCA white paper (Dec 2026) on SNS characters (Ganadi, Nurungjwi, Chill Guy): one shared drawing builds recognition; 69% buy for the look; meme interest fades in 1-2 weeks -> GAME_IP_STRATEGY #57.
 Tested (Playwright chromium via local http, 390x844 + 1280x720): ?s=tt greeting ok; bot cleared Ch1 board 1 on both sizes; 0 console errors; og.png and icons looked at.
 Next: Plink feelings stickers/reactions (reusable daily emotions) as a share item; read 12-25 data when it lands. Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
+
+## 2026-12-25 (06:41 run) - Plink stickers: 6 feelings you can send (LINE stickers lesson)
+Data first: no 12-25 play_data yet; pp 12-24 unchanged (new 7, ret-d1 1, no story events). Leak = before the game, so one more player-brings-player item that is pure character.
+Built:
+- plinkDraw now takes a face (hi, yay, thx, love, wow, night): new Plink expressions (big grin, ^ ^ + blush, heart eyes, O mouth, sleeping + zZ). Plink wears the player's Dress up outfit on stickers.
+- Home tile "Stickers N/6" (NEW badge when a sticker unlocks; a lone last tile now spans the row, so Shop no longer sits alone in a corner) -> "Plink stickers" screen: big preview, 3x2 grid, Hi! + Yay! free, Thank you!/Love it!/Wow!/Good night! unlock at Ch1 boards 1-4 ("Paint board N" on locked ones = reason to play). "Send this sticker" -> 720x720 PNG + text + ?s=stk link (native share, else "Save the sticker").
+- Arrival ?s=stk: Plink "Hi! Your friend sent you my sticker!" -> board 1 in one tap.
+- Tracking: stk-open, stk-send, stk-shared, stk-save, stk-hello, src-stk, home-tile-stk, stk-face-<key> (vr_collect.py pp list). All old events kept.
+Research: LINE stickers -> LINE Friends ($270M+/year stickers by 2016) -> GAME_IP_STRATEGY #60.
+Tested (Playwright chromium via local http, 390x844 + 1280x720): ?s=stk greeting; bot cleared Ch1 board 1 on both sizes; home tile, sticker screen (3 locked after board 1), all-unlocked screen, send -> save link, 720 card looked at; 0 console errors.
+Next: read stk-send / pic-share / invite-send / home-tile-* when 12-25+ data lands; fix the biggest funnel leak first. Later: paid sticker pack per chapter (demand event only until owner says go). Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
