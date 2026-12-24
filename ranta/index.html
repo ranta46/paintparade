@@ -68,6 +68,12 @@ function save(){try{localStorage.setItem('rl1',JSON.stringify(S))}catch(e){}}
  save()})();
 // incoming 'little light' gift link (Sky lesson: the share is a gift)
 let GIFTIN=null;try{const g=new URLSearchParams(location.search).get('g');if(g!==null&&/^\d{1,2}$/.test(g)&&+g<60&&!S.gotGift)GIFTIN=+g}catch(e){}
+// visit a friend's Lantern House (Pocket Camp kudos + Neko Atsume 2 visit lesson): ?s=visit&v=<friends>&d=<deco bits>&h=<house id>
+if(!S.hid||!/^[a-z0-9]{6}$/.test(S.hid)){try{S.hid=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('')}catch(e){S.hid=(Math.random().toString(36)+'000000').slice(2,8)}save()}
+let VISIT=null;try{const q=new URLSearchParams(location.search),v=q.get('v'),h=q.get('h'),d=q.get('d');if(v!==null&&/^\d{1,2}$/.test(v)&&+v>=1&&+v<=60&&h&&/^[a-z0-9]{6}$/.test(h)&&h!==S.hid)VISIT={n:+v,h,d:/^\d{1,2}$/.test(d||'')?(+d&15):0}}catch(e){}
+function guestS(v){const g={done:Array.from({length:v.n},(_,i)=>i),stars:0,intents:{},bond:{},deco:{rug:v.d&1,lights:v.d&2,tree:v.d&4,jar:v.d&8},giftDay:TODAY,walkDay:TODAY,doorDay:TODAY,diary:[],rxT:1,intro:1};if(v.n>=10)g.ch1=1;for(let k=2;k<=11;k++){if(v.n>=5*k)g['ch'+k+'s']=1;if(v.n>=5*k+5)g['ch'+k]=1}return g}
+let GUEST=VISIT?guestS(VISIT):null;
+function asGuest(f){const me=S;S=GUEST;try{return f()}finally{S=me}}
 // ---------- canvas / layout ----------
 const G=document.getElementById('g'),cv=document.getElementById('c'),ctx=cv.getContext('2d'),UI=document.getElementById('ui');
 let W=390,H=844,K=1,DPR=1;
@@ -728,7 +734,7 @@ function clipDone(bl){glowFx=null;go('house');houseUI();if(!bl.size){track('clip
  const keep=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=file.name;document.body.appendChild(a);a.click();a.remove();track('clip-save');modal(`<h2>Your movie is saved!</h2><p>Show your Lantern House to a friend.</p><button class="btn" data-a="home">OK</button>`)};
  modal(`<h2>Your movie is ready!</h2><p>Your house lights up in 6 seconds.</p><button class="btn" id="clipgo">&#10024; Share my movie</button><button class="btn s g" data-a="home">Close</button>`,H*.22);
  const b=document.getElementById('clipgo');if(b)b.onclick=e=>{e.stopPropagation();if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],text,url}).then(()=>track('clip-share')).catch(()=>{});else keep()}}
-function sendMenu(){track('send-menu');modal(`<h2>Share the light</h2><p>Ranta shares its light. You can too!</p><button class="btn" data-a="send">&#10024; Send a little light</button><p style="font-size:14px;margin:6px 0 0">Your friend gets 5 &#11088; and a Light Jar.</p><button class="btn g" data-a="clip">&#127916; Make a little movie</button><p style="font-size:14px;margin:6px 0 0">Watch your house light up. Share it!</p><button class="btn g" data-a="sharepic">&#128247; Save a picture of my house</button><button class="btn s g" data-a="close">Close</button>`,H*.16)}
+function sendMenu(){track('send-menu');modal(`<h2>Share the light</h2><p>Ranta shares its light. You can too!</p><button class="btn" data-a="send">&#10024; Send a little light</button><p style="font-size:14px;margin:6px 0 0">Your friend gets 5 &#11088; and a Light Jar.</p><button class="btn g" data-a="clip">&#127916; Make a little movie</button><p style="font-size:14px;margin:6px 0 0">Watch your house light up. Share it!</p><button class="btn g" data-a="invite">&#127968; Invite a friend to my house</button><p style="font-size:14px;margin:6px 0 0">They see your house and leave a little light.</p><button class="btn g" data-a="sharepic">&#128247; Save a picture of my house</button><button class="btn s g" data-a="close">Close</button>`,H*.16)}
 function sendLight(){track('light-send-tap');let k=S.done[S.done.length-1]??0;for(const i of S.done)if((S.bond[i]||0)>(S.bond[k]||0))k=i;
  const url='https://ranta46.github.io/paintparade/ranta/?s=gift&g='+k,text='I send you a little light! Come and meet '+FR[k].name+" at Ranta's Lantern House.";
  const fx=()=>{go('house');houseUI();shareFx={t:T,k:-1};setTimeout(ting,700)};
@@ -737,6 +743,22 @@ function sendLight(){track('light-send-tap');let k=S.done[S.done.length-1]??0;fo
  else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text+' '+url).then(()=>{track('light-send-copy');sent('The link is copied. Send it to a friend!')}).catch(()=>linkBox(url))}
  else linkBox(url)}
 function linkBox(url){modal(`<h2>Send this link</h2><p style="font-size:14px;word-break:break-all;user-select:text;-webkit-user-select:text">${url}</p><button class="btn" data-a="home">OK</button>`)}
+function visitUI(){const v=VISIT,left=S.visited&&S.visited[v.h],mine=!!S.intro;ui(`<div class="top"><span class="pill">&#127968; A friend's house</span><span class="pill">Friends ${v.n}</span></div>
+ <div style="position:absolute;left:30px;right:30px;bottom:${H<700?18:34}px"><div style="text-align:center;font-weight:700;font-size:${H<700?15:17}px;margin-bottom:${H<700?6:12}px;text-shadow:0 1px 4px #000,0 0 8px #000">${left?'Your light is here. Thank you!':v.n+' little friends live here. Say hi!'}</div>${left?'':`<button class="btn knock" style="width:100%" data-a="visitlight">&#10024; Leave a little light</button>`}<button class="btn${left?'':' g'}" style="width:100%;margin-top:10px" data-a="visitplay">${mine?'Go to my house':'Make my own house'} &#10140;</button></div>`)}
+function visitLight(){const v=VISIT;if(!v||(S.visited&&S.visited[v.h]))return;S.visited=S.visited||{};S.visited[v.h]=1;S.stars+=1;save();track('visit-light');track('lights-'+v.h);
+ shareFx={t:T,k:v.n-1};setTimeout(ting,700);ui('');setTimeout(()=>{if(scene==='visit')modal(`<h2>Your light is on its way!</h2><p>Your friend will see it.<br>When you share light, it comes back.</p><p><b>+1 &#11088;</b></p><button class="btn" data-a="visitui">OK</button>`,H*.2)},1900)}
+function visitPlay(){track(S.intro?'visit-home':'visit-play');VISIT=null;GUEST=null;shareFx=null;try{history.replaceState(null,'',location.pathname)}catch(e){}if(!S.intro)startStory('intro','p0');else{go('house');houseUI()}}
+function inviteLink(){track('visit-send-tap');S.visSent=1;save();const d=(S.deco.rug?1:0)|(S.deco.lights?2:0)|(S.deco.tree?4:0)|(S.deco.jar?8:0),n=Math.max(1,Math.min(60,S.done.length));
+ const url='https://ranta46.github.io/paintparade/ranta/?s=visit&v='+n+'&d='+d+'&h='+S.hid,text='Come and see my Lantern House! '+n+' little friends live here.';
+ const ok=how=>modal(`<h2>Your door is open!</h2><p>${how}</p><p>When a friend leaves a little light, it comes back to you.</p><button class="btn" data-a="home">OK</button>`,H*.2);
+ if(navigator.share){navigator.share({text,url}).then(()=>{track('visit-send-done');ok('Your friend can visit now.')}).catch(()=>{})}
+ else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text+' '+url).then(()=>{track('visit-send-copy');ok('The link is copied. Send it to a friend!')}).catch(()=>linkBox(url))}
+ else linkBox(url)}
+let backDone=false;
+function lightsBack(){if(backDone||!S.visSent||!/^https?:/.test(location.href))return;backDone=true;
+ fetch('https://abacus.jasoncameron.dev/get/tremenvr-play/rl.v1.lights-'+S.hid).then(r=>r.ok?r.json():{value:0}).then(j=>{const v=+(j&&j.value)||0,nw=v-(S.visGot||0);if(nw<=0)return;
+  const show=()=>{if(scene!=='house'||UI.querySelector('.card')){setTimeout(show,3000);return}const st=Math.min(nw,10);S.visGot=v;S.stars+=st;save();track('visit-back');shareFx={t:T,k:-1};setTimeout(ting,700);
+   setTimeout(()=>modal(`<h2>Friends came to visit!</h2><p>${nw===1?'A friend':nw+' friends'} left a little light in your house.</p><p><b>+${st} &#11088;</b></p><p>Shared light comes back.</p><button class="btn" data-a="home">Thank you!</button>`,H*.2),1500)};show()}).catch(()=>{})}
 function giftIn(){const f=FR[GIFTIN]||FR[0];modal(`<h2>A little light for you!</h2><p>A friend sent you a little light.<br>${f.name} says hi!</p><p><b>+5 &#11088;</b> and a <b>Light Jar</b> for your house.</p><button class="btn" data-a="giftok">Thank you!</button>`,H*.5)}
 function total(){return S.ch11s?60:S.ch10s?55:S.ch9s?50:S.ch8s?45:S.ch7s?40:S.ch6s?35:S.ch5s?30:S.ch4s?25:S.ch3s?20:S.ch2s?15:10}
 function nextFriend(){for(let i=0;i<total();i++)if(!S.done.includes(i))return i;return -1}
@@ -842,6 +864,7 @@ function deco(){track('shop-open');modal(`<h2>Star Shop</h2><p style="font-size:
 // ---------- actions ----------
 let afterClose=null;
 function act(a,el){
+ if(a==='visitlight'){visitLight();return}if(a==='visitplay'){visitPlay();return}if(a==='visitui'){visitUI();return}if(a==='invite'){inviteLink();return}
  if(a==='home'){giftMode=false;go('house');houseUI()}
  else if(a==='hint')hint();
  else if(a==='close'){if(scene==='puzzle'&&!P.won)puzzleUI();else{go('house');houseUI()}}
@@ -924,7 +947,8 @@ cv.addEventListener('pointerdown',e=>{firstTap();const[x,y]=pt(e);
 if(scene==='title'){if(GIFTIN!==null){giftIn();return}if(!S.intro)startStory('intro','p0');else{go('house');houseUI()}}
  else if(scene==='story'){if(sceneT>.35)storyNext()}
  else if(scene==='puzzle')tapPuzzle(x,y);
- else if(scene==='house'){tapHouse(x,y);press={x,y,t:T}}});
+ else if(scene==='house'){tapHouse(x,y);press={x,y,t:T}}
+ else if(scene==='visit'){const fy=houseFY();if(Math.abs(x-195)<70&&y>fy-170&&y<fy+20){bounce=1;tone(660,.2,.08,'triangle');return}asGuest(()=>{for(let i=0;i<total();i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<32&&y>sy-56&&y<sy+6){hop[i]=T;tone(880+i*60,.3,.08,'triangle');return}}})}});
 addEventListener('pointerup',()=>{press=null});
 UI.addEventListener('pointerdown',()=>firstTap(),true);
 // ---------- loop ----------
@@ -932,12 +956,13 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;sceneT+=dt;bounce=Math.max(0,bounce-dt*1.6);
  if(press&&T-press.t>.5){const fy=H*(H<700?.78:.74);if(Math.abs(press.x-195)<70&&press.y>fy-170)hug=Math.min(1,hug+dt*3)}else hug=Math.max(0,hug-dt*2.5);
  ctx.setTransform(K*DPR,0,0,K*DPR,0,0);ctx.clearRect(0,0,W,H);
- if(scene==='title')drawTitle();else if(scene==='story')drawStory();else if(scene==='puzzle')drawPuzzle();else drawHouse();
+ if(scene==='title')drawTitle();else if(scene==='story')drawStory();else if(scene==='puzzle')drawPuzzle();else if(scene==='visit')asGuest(drawHouse);else drawHouse();
  if(CLIP)clipFrame();
  requestAnimationFrame(loop)}
 // test hook (read-only state for the automated play-through)
-window.__rl={walking,walkBack,walkReady,doorReady,giftReady,H:()=>H,scene:()=>scene,P:()=>P,GEO:()=>GEO,K:()=>K,S:()=>S,mask,rot};
-if(S.intro){go('house');houseUI();if(GIFTIN!==null)setTimeout(giftIn,600)}else titleUI();
+window.__rl={VISIT:()=>VISIT,lightsBack,walking,walkBack,walkReady,doorReady,giftReady,H:()=>H,scene:()=>scene,P:()=>P,GEO:()=>GEO,K:()=>K,S:()=>S,mask,rot};
+if(VISIT){track('visit-open');go('visit');visitUI()}else if(S.intro){go('house');houseUI();if(GIFTIN!==null)setTimeout(giftIn,600)}else titleUI();
+setTimeout(lightsBack,1200);
 requestAnimationFrame(loop);
 </script>
 </body>
