@@ -29,6 +29,9 @@ rep(" Play free: https://ranta46.github.io/paintparade/?s=mcard", "")
 # friend invite links point to our own site (12-25): hide the button, no URL
 rep("const PP_URL='https://ranta46.github.io/paintparade/';", "const PP_URL='';")
 rep('${(S.ch1||0)>=1?`<button class="tile" data-a="invite"', '${false?`<button class="tile" data-a="invite"')
+# before/after picture card (12-25 03:41): no URL in the portal copy
+rep("x.fillStyle='#ff4d5e';x.fillText('ranta46.github.io/paintparade',620,1240);", "")
+rep(" Play free: https://ranta46.github.io/paintparade/?s=pic", "")
 # challenge links are our own feature only
 rep("function route(){", "function route(){return false;")
 assert 'ranta46.github.io' not in h.split('</head>',1)[1].replace("track(",""), 'external link left'
