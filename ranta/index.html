@@ -47,6 +47,8 @@ function save(){try{localStorage.setItem('rl1',JSON.stringify(S))}catch(e){}}
  const dd=Math.round((new Date(t+'T12:00')-new Date(S.first+'T12:00'))/864e5);
  if(S.seen!==t){S.seen=t;track('day');if(dd===1)track('ret-d1');if(dd>=1&&dd<=7&&!S.w1){S.w1=1;track('ret-w1')}if(dd===30)track('ret-m1')}
  save()})();
+// incoming 'little light' gift link (Sky lesson: the share is a gift)
+let GIFTIN=null;try{const g=new URLSearchParams(location.search).get('g');if(g!==null&&/^\d{1,2}$/.test(g)&&+g<20&&!S.gotGift)GIFTIN=+g}catch(e){}
 // ---------- canvas / layout ----------
 const G=document.getElementById('g'),cv=document.getElementById('c'),ctx=cv.getContext('2d'),UI=document.getElementById('ui');
 let W=390,H=844,K=1,DPR=1;
@@ -337,7 +339,7 @@ function houseFY(){return H*(H<700?.78:.74)}
 let giftMode=false,shareFx=null;
 function giveGift(i){giftMode=false;S.giftDay=TODAY;const b=S.bond[i]=Math.min(5,(S.bond[i]||0)+1);save();track('gift-give');if(b===3)track('bond-3');if(b===5)track('bond-5');
  shareFx={t:T,k:i};hop[i]=T+1.1;setTimeout(ting,700);houseUI();
- setTimeout(()=>{const f=FR[i];modal(`<h2>${f.name} feels loved!</h2><p style="font-size:26px;color:#e0505a">${'&#10084;'.repeat(b)}<span style="opacity:.25">${'&#10084;'.repeat(5-b)}</span></p>${b===3?`<p><b>New!</b> ${MEM[i]}</p>`:b===5?`<p><b>Best friends!</b> ${f.name} and Ranta.</p>`:''}<p style="font-size:15px">Come back tomorrow for a new gift.</p><button class="btn" data-a="home">OK</button>`,H*.2)},1900)}
+ setTimeout(()=>{const f=FR[i];modal(`<h2>${f.name} feels loved!</h2><p style="font-size:26px;color:#e0505a">${'&#10084;'.repeat(b)}<span style="opacity:.25">${'&#10084;'.repeat(5-b)}</span></p>${b===3?`<p><b>New!</b> ${MEM[i]}</p>`:b===5?`<p><b>Best friends!</b> ${f.name} and Ranta.</p>`:''}<p style="font-size:15px">Come back tomorrow for a new gift.</p><button class="btn" data-a="home">OK</button><button class="btn s g" data-a="send">&#10024; Send a little light to a friend</button>`,H*.2)},1900)}
 function shareHouse(){track('share-tap');const w=1080,h=1350,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
  const q=cv.width/W,y0=40,y1=houseFY()+28,sc=Math.min(w/W,(h-260)/(y1-y0)),dw=W*sc,dh=(y1-y0)*sc;x.fillStyle='#4a2c30';x.fillRect(0,0,w,h);x.drawImage(cv,0,y0*q,cv.width,(y1-y0)*q,(w-dw)/2,(h-260-dh)/2,dw,dh);
  x.fillStyle='#fff6e6';x.fillRect(0,h-260,w,260);x.fillStyle='#3a2428';x.textAlign='center';x.font='700 64px Trebuchet MS,sans-serif';x.fillText('My Lantern House: '+S.done.length+' friends',w/2,h-160);
@@ -345,6 +347,16 @@ function shareHouse(){track('share-tap');const w=1080,h=1350,c=document.createEl
  c.toBlob(bl=>{if(!bl)return;const file=new File([bl],'lantern-house.png',{type:'image/png'});const text="Ranta's Lantern House - "+S.done.length+" friends are warm now.",url='https://ranta46.github.io/paintparade/ranta/?s=share';
   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text,url}).then(()=>track('share-done')).catch(()=>{})}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='lantern-house.png';document.body.appendChild(a);a.click();a.remove();track('share-done');modal(`<h2>Saved!</h2><p>Your Lantern House picture is saved. Show it to a friend!</p><button class="btn" data-a="home">OK</button>`)}},'image/png')}
+function sendMenu(){track('send-menu');modal(`<h2>Share the light</h2><p>Ranta shares its light. You can too!</p><button class="btn" data-a="send">&#10024; Send a little light</button><p style="font-size:14px;margin:6px 0 0">Your friend gets 5 &#11088; and a Light Jar.</p><button class="btn g" data-a="sharepic">&#128247; Save a picture of my house</button><button class="btn s g" data-a="close">Close</button>`,H*.16)}
+function sendLight(){track('light-send-tap');let k=S.done[S.done.length-1]??0;for(const i of S.done)if((S.bond[i]||0)>(S.bond[k]||0))k=i;
+ const url='https://ranta46.github.io/paintparade/ranta/?s=gift&g='+k,text='I send you a little light! Come and meet '+FR[k].name+" at Ranta's Lantern House.";
+ const fx=()=>{go('house');houseUI();shareFx={t:T,k:-1};setTimeout(ting,700)};
+ const sent=(how)=>{fx();setTimeout(()=>modal(`<h2>Your light is on its way!</h2><p>${how}</p><p>When you share light, it comes back.</p><button class="btn" data-a="home">OK</button>`,H*.2),1900)};
+ if(navigator.share){navigator.share({text,url}).then(()=>{track('light-send-done');sent('Your friend will meet '+FR[k].name+'.')}).catch(()=>{})}
+ else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text+' '+url).then(()=>{track('light-send-copy');sent('The link is copied. Send it to a friend!')}).catch(()=>linkBox(url))}
+ else linkBox(url)}
+function linkBox(url){modal(`<h2>Send this link</h2><p style="font-size:14px;word-break:break-all;user-select:text;-webkit-user-select:text">${url}</p><button class="btn" data-a="home">OK</button>`)}
+function giftIn(){const f=FR[GIFTIN]||FR[0];modal(`<h2>A little light for you!</h2><p>A friend sent you a little light.<br>${f.name} says hi!</p><p><b>+5 &#11088;</b> and a <b>Light Jar</b> for your house.</p><button class="btn" data-a="giftok">Thank you!</button>`,H*.5)}
 function total(){return S.ch3s?20:S.ch2s?15:10}
 function nextFriend(){for(let i=0;i<total();i++)if(!S.done.includes(i))return i;return -1}
 function drawHouse(){const lit=Math.min(1,S.done.length/10);
@@ -355,6 +367,7 @@ function drawHouse(){const lit=Math.min(1,S.done.length/10);
  if(S.deco.tree){const tx=62,tb=wy+wh+4;glow(tx,tb-40,50,[255,200,120],.3);ctx.fillStyle='#7a4a30';ctx.fillRect(tx-5,tb-12,10,12);ctx.fillStyle='#3f8a5a';ctx.strokeStyle=INK;ctx.lineWidth=3;for(let k=0;k<3;k++){const w=30-k*7,yy=tb-12-k*20;ctx.beginPath();ctx.moveTo(tx-w,yy);ctx.lineTo(tx,yy-30);ctx.lineTo(tx+w,yy);ctx.closePath();ctx.fill();ctx.stroke()}drawHoshi(tx,tb-76,8,1);
   for(let k=0;k<5;k++){ctx.fillStyle=['#ff6f7d','#ffd27a','#8fd0ff'][k%3];ctx.beginPath();ctx.arc(tx-16+k*8,tb-18-(k%2)*16-(k>2?20:0),2.6,0,7);ctx.fill()}}
  if(S.deco.lights){ctx.strokeStyle='#3a2a2a';ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<=13;k++){const x=10+k*28.5,y=48+Math.sin(k*Math.PI)*0+((k%2)?10:0);k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();for(let k=0;k<=13;k++){const x=10+k*28.5,y=52+((k%2)?10:0),c=[[255,120,130],[255,214,120],[140,210,255],[170,240,160]][k%4],on=.6+.4*Math.sin(T*3+k);glow(x,y+4,14,c,.6*on);ctx.fillStyle=rgb(c);ctx.beginPath();ctx.ellipse(x,y+4,3.5,5,0,0,7);ctx.fill()}}
+ if(S.deco.jar)drawJar(334,wy+wh+4,1);
  ctx.fillStyle='#fff4e0';ctx.font='700 21px Trebuchet MS,sans-serif';ctx.textAlign='center';ctx.fillText("Ranta's Lantern House",195,wy+wh+26);
  // shelves + friends
  for(let i=0;i<total();i++){const[x,y]=SLOT(i);if(i%5===0){ctx.fillStyle='#5b3a2c';rr(12,y+2,366,12,5);ctx.fill()}
@@ -367,20 +380,22 @@ function drawHouse(){const lit=Math.min(1,S.done.length/10);
  if(S.deco.rug){ctx.fillStyle='#c0484f';ctx.beginPath();ctx.ellipse(195,fy+12,118,20,0,0,7);ctx.fill();ctx.strokeStyle='#ffd98a';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.ellipse(195,fy+12,104,14,0,0,7);ctx.stroke();ctx.setLineDash([])}
  const hg=Math.min(1,hug),b=bounce>0?Math.sin((1-bounce)*Math.PI*2)*(bounce)*30:0;
  const s=(S.ch3s?(H<700?.24:.28):.3)+.18*hg,y=fy+10-Math.abs(Math.sin(T*1.6))*6-b+hg*60;
- let sf=1;if(shareFx){const t=T-shareFx.t;if(t>3){shareFx=null}else{sf=t<.3?1-.68*t/.3:t<.9?.32:Math.min(1.35,.32+(t-.9)*3);const[sx,sy]=SLOT(shareFx.k);
+ let sf=1;if(shareFx){const t=T-shareFx.t;if(t>3){shareFx=null}else{sf=t<.3?1-.68*t/.3:t<.9?.32:Math.min(1.35,.32+(t-.9)*3);const[sx,sy]=shareFx.k<0?[195,56+(H<700?64:84)/2+24]:SLOT(shareFx.k);
    if(t>.3&&t<.9){const u=(t-.3)/.6;glow(195+(sx-195)*u,y-110*s/.3+(sy-24-(y-110*s/.3))*u-Math.sin(u*Math.PI)*60,26,[255,236,170],1)}
    if(t>.9)for(let j=0;j<4;j++){const u=((t-.9)*.8+j*.25)%1;ctx.globalAlpha=1-u;heart(sx+Math.sin(j*2+t*3)*14,sy-40-u*60,6,'#ff6f7d');ctx.globalAlpha=1}}}
  if(giftReady()&&!giftMode){const gx=60,gy=fy-70+Math.sin(T*2)*3;glow(gx,gy,40,[255,200,120],.5);ctx.fillStyle='#e0505a';rr(gx-16,gy-14,32,26,5);ctx.fill();ctx.fillStyle='#ffd98a';ctx.fillRect(gx-3,gy-14,6,26);ctx.fillRect(gx-16,gy-4,32,5);ctx.beginPath();ctx.ellipse(gx-7,gy-17,7,4,-.4,0,7);ctx.ellipse(gx+7,gy-17,7,4,.4,0,7);ctx.fill()}
  drawRanta(195,y,s,{mouth:hg>.3||bounce>0||(shareFx&&T-shareFx.t>.9)?'grin':shareFx?'line':'smile',blink:bounce>0?0:blinkAt(),flame:sf*(1+.2*hg+.15*Math.max(0,bounce)),squash:bounce>0?1+Math.sin(bounce*20)*.08:1,looky:hg*.5})}
+function drawJar(x,y,s=1){/* y = bottom */const h=34*s,w=24*s,on=.75+.25*Math.sin(T*2.4);glow(x,y-h*.5,44*s,[255,214,130],.55*on);ctx.fillStyle='rgba(220,240,255,.28)';ctx.strokeStyle='#e9f3ff';ctx.lineWidth=2.2*s;rr(x-w/2,y-h,w,h,7*s);ctx.fill();ctx.stroke();ctx.fillStyle='#b07a4e';rr(x-w/2-2*s,y-h-6*s,w+4*s,7*s,3*s);ctx.fill();
+ const fy=y-h*.45+Math.sin(T*2)*2*s;glow(x,fy,13*s,[255,236,170],1);ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(x,fy,4.2*s,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(x-w/2+3*s,y-h+5*s,2.5*s,h*.55)}
 function heart(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y+r);ctx.bezierCurveTo(x-r*1.6,y-r*.2,x-r*.7,y-r*1.4,x,y-r*.5);ctx.bezierCurveTo(x+r*.7,y-r*1.4,x+r*1.6,y-r*.2,x,y+r);ctx.fill()}
 function tapHouse(x,y){const fy=H*(H<700?.78:.74);if(giftMode){for(let i=0;i<total();i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<34&&y>sy-60&&y<sy+14){giveGift(i);return}}return}if(Math.abs(x-195)<70&&y>fy-170&&y<fy+20){bounce=1;boing();return}
  for(let i=0;i<total();i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<32&&y>sy-56&&y<sy+6){hop[i]=T;tone(880+i*60,.3,.08,'triangle');return}}}
 // ---------- TITLE ----------
 function titleUI(){ui(`<div class="cap" style="top:${H*.1}px;font-size:34px">Ranta's<br>Lantern House</div><div class="tip" style="bottom:${H*.1}px;font-size:20px;opacity:1">Tap to start</div>`)}
-function drawTitle(){sky(.5);snowFall(40);const a=Math.min(1,sceneT/.8);drawRanta(195,H*.68,.5,{flame:.6+.5*a,mouth:'smile',blink:blinkAt(),looky:.2});drawFriend(0,80,H*.8,48,0);drawFriend(1,315,H*.8,48,0)}
+function drawTitle(){sky(.5);snowFall(40);const a=Math.min(1,sceneT/.8);drawRanta(195,H*.68,.5,{flame:.6+.5*a,mouth:'smile',blink:blinkAt(),looky:.2});drawFriend(0,80,H*.8,48,0);drawFriend(1,315,H*.8,48,0);if(GIFTIN!==null){drawJar(318,H*.6,1.5);ctx.fillStyle='#fff4e0';ctx.font='700 16px Trebuchet MS,sans-serif';ctx.textAlign='center';ctx.fillText('For you!',318,H*.6+22)}}
 // ---------- modal / shop ----------
-function modal(html,top){ui(`<div style="position:absolute;inset:0;background:rgba(10,6,20,.45)"></div><div class="card" style="top:${top??H*.18}px">${html}</div>`)}
-const OFFERS=[{id:'starter',name:'Starter Pack',what:'A cozy house set + 100 stars',price:'0.99',tier:1},{id:'pass',name:'Chapter Pass',what:'Play the next chapter first + a special Ranta scene',price:'2.99',tier:3},{id:'support',name:'Thank-you Pack',what:'Ranta and friends say thank you, with a cozy house light',price:'4.99',tier:5}];
+function modal(html,top){const t=top??H*.18;ui(`<div style="position:absolute;inset:0;background:rgba(10,6,20,.45)"></div><div class="card" style="top:${t}px;max-height:${H-t-12}px;overflow-y:auto">${html}</div>`)}
+const OFFERS=[{id:'starter',name:'Starter Pack',what:'A cozy house set + 100 stars',price:'0.99',tier:1},{id:'giftpass',name:'Gift a Chapter',what:'Give the next chapter to a friend. They play it free.',price:'1.99',tier:2},{id:'pass',name:'Chapter Pass',what:'Play the next chapter first + a special Ranta scene',price:'2.99',tier:3},{id:'support',name:'Thank-you Pack',what:'Ranta and friends say thank you, with a cozy house light',price:'4.99',tier:5}];
 function shop(only){track(only?'offer-pop':'paid-shop-open');const list=only?OFFERS.filter(o=>o.id===only):OFFERS;list.forEach(o=>track('offer-view-'+o.id));
  modal(`<h2>${only?'A gift for you?':'Shop'}</h2><p style="font-size:14px">Coming soon. Tap to tell us what you want first!</p>${list.map(o=>`<div class="offer"><b>${o.name}</b> &middot; $${o.price}<br>${o.what}${S.intents[o.id]?'<br><i>Thank you! We will tell you when it is ready.</i>':`<button class="btn s" style="width:100%" data-a="want-${o.id}">I want this (coming soon)</button>`}</div>`).join('')}
  <button class="btn g" data-a="close">Close</button>`,H*.1)}
@@ -406,7 +421,10 @@ function act(a,el){
  else if(a==='shop')shop();
  else if(a==='gift'){giftMode=true;track('gift-open');houseUI()}
  else if(a==='door')startDoor();
- else if(a==='share')shareHouse();
+ else if(a==='share')sendMenu();
+ else if(a==='sharepic')shareHouse();
+ else if(a==='send')sendLight();
+ else if(a==='giftok'){if(!S.gotGift){S.gotGift=1;S.stars+=5;S.deco.jar=1;S.giftFrom=GIFTIN;save();track('gift-recv');ting()}GIFTIN=null;try{history.replaceState(null,'',location.pathname)}catch(e){}if(!S.intro)startStory('intro','p0');else{go('house');houseUI()}}
  else if(a.startsWith('want-')){const id=a.slice(5),o=OFFERS.find(x=>x.id===id);track('offer-tap-'+id);track('buy-intent-'+id);track('price-'+o.tier+'-tap');S.intents[id]=1;save();shop(el.closest('.card').querySelectorAll('.offer').length===1?id:undefined)}}
 function moreFriends(){if(S.ch2&&!S.ch3s){modal(`<h2>All 15 friends are home!</h2><p>Who is in the clock tower? Chapter 3 is here!</p><button class="btn" data-a="ch3">Play Chapter 3</button><button class="btn g" data-a="home">Back to the house</button>`);return}
  if(S.ch3){modal(`<h2>The town is warm again!</h2><p>But one big star is going out... Chapter 4 is coming soon.</p><button class="btn" data-a="extra">I want Chapter 4 now!</button><button class="btn g" data-a="home">Back to the house</button>`);return}
@@ -423,7 +441,7 @@ function storyNext(){ST.i++;if(ST.i<STORIES[ST.id].length){sceneT=0;storyUI();re
 // ---------- input ----------
 function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/K,(e.clientY-r.top)/K]}
 cv.addEventListener('pointerdown',e=>{firstTap();const[x,y]=pt(e);
- if(scene==='title'){if(!S.intro)startStory('intro','p0');else{go('house');houseUI()}}
+if(scene==='title'){if(GIFTIN!==null){giftIn();return}if(!S.intro)startStory('intro','p0');else{go('house');houseUI()}}
  else if(scene==='story'){if(sceneT>.35)storyNext()}
  else if(scene==='puzzle')tapPuzzle(x,y);
  else if(scene==='house'){tapHouse(x,y);press={x,y,t:T}}});
@@ -438,7 +456,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;sceneT+
  requestAnimationFrame(loop)}
 // test hook (read-only state for the automated play-through)
 window.__rl={total,doorReady,giftReady,H:()=>H,scene:()=>scene,P:()=>P,GEO:()=>GEO,K:()=>K,S:()=>S,mask,rot};
-if(S.intro){go('house');houseUI()}else titleUI();
+if(S.intro){go('house');houseUI();if(GIFTIN!==null)setTimeout(giftIn,600)}else titleUI();
 requestAnimationFrame(loop);
 </script>
 </body>

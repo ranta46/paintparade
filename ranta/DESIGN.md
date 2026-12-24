@@ -34,4 +34,4 @@ URL: https://ranta46.github.io/paintparade/ranta/  (moves to its own repo when t
 
 ## Milestones
 M1 playable slice: 1 house screen + 10 light puzzles + 10 friends + chapter 1 intro scene + save (localStorage) + tracking.
-M2 away loop + daily friend + share card (done 12-24). M3 chapter 2-3 + cosmetics shop (soft currency only) (done 12-24: ch2 ice, ch3 dark tower + Dusk, star shop). M4 monetization when the owner says. Next content: ch4 "Hoshi's star" (new beat each chapter), light walk away loop.
+M2 away loop + daily friend + share card (done 12-24). M3 chapter 2-3 + cosmetics shop (soft currency only) (done 12-24: ch2 ice, ch3 dark tower + Dusk, star shop). M4 monetization when the owner says. Gift link "Send a little light" (done 12-24, Sky lesson). Next content: ch4 "Hoshi's star" (new beat each chapter), light walk away loop.

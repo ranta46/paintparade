@@ -49,3 +49,16 @@ Built (index.html, one file, offline):
 Tested (Playwright chromium, 390x844 + 1280x720 + 360x600): returning player (15 friends, ch2 done) -> ch3 scenes -> bot solved 16-20 in path order through the dark (taps 10,10,13,20,23) -> Dusk scene -> ch3 end -> 20 friends, reload keeps 20; fresh player still gets intro -> puzzle 1 with 10 slots; 0 console errors. Fixed after screenshots: Dusk was dark-on-dark (lighter body + cool glow), "Glow on." cut off at the top on short screens, "Tomorrow" tip overlapped the buttons at 360x600 (hidden on short screens, moved below the rug).
 Data: rl only open 1 (12-23) - too little for funnel work.
 Next: Finch-style "light walk" after the daily gift (Ranta comes back next day with a story line), a 3-5 s "house lights up" clip/GIF share for chapter ends (Unpacking lesson), chapter 4 (Hoshi's star). Check funnel when opens > 20.
+
+## 2026-12-24 (run 4) - "Send a little light" gift link (Sky lesson: the share is a gift)
+Built (index.html, one file, offline):
+- Share button now opens "Share the light": (1) Send a little light -> Web Share (or copy link) of ?s=gift&g=<your best-bond friend>; Ranta's flame dips and a spark flies out of the window, "When you share light, it comes back." (2) Save a picture of my house (old share card).
+- After the daily gift modal: "Send a little light to a friend" (the in-game share leads to a real-world share, same theme as CANON).
+- Receiving a gift link: new players see a glowing Light Jar "For you!" on the title, then "A little light for you! <Friend> says hi! +5 stars and a Light Jar"; returning players get the card in the house. Once per player (S.gotGift), URL cleaned after. Light Jar glows on the window sill (gift-only decor). Sender gets no reward (Sky: buying/sending to give, not to farm).
+- Paid fake door: "Gift a Chapter" $1.99 (give the next chapter to a friend) to measure gift-want vs buy-want.
+- Modals now scroll when taller than the screen (shop was cut off at 360x600).
+- Events: send-menu, light-send-tap, light-send-done, light-send-copy, gift-recv, src-gift, offer-view/tap/buy-intent-giftpass, price-2-tap (added to TremenVR/tools/vr_collect.py).
+- Strategy case #22 Sky: Children of the Light (40-50% of season passes gifted; ~22% of revenue is gifts).
+Tested (Playwright chromium, 390x844 + 1280x720 + 360x600): fresh player via gift link -> jar on title -> gift card -> +5 stars, jar -> intro -> bot solved puzzle 1 -> house shows jar; reopening the link gives nothing twice; returning player: share menu -> Web Share stub got the right text/url -> spark + sent card; daily gift -> modal with send button; clipboard fallback copies text+link; Gift a Chapter intent saved; returning player receiving ?g=5 gets +5 and jar; bad ?g=99 ignored; 0 console errors. Fixed after screenshots: title jar was hidden behind Ranta (moved to the side with "For you!"), shop cut off on short screens.
+Data: rl still only open 1 (12-23) - too little for funnel work.
+Next: Finch-style light walk (Ranta comes back next day with a story line), chapter 4 "Hoshi's star", watch src-gift / light-send-done vs share-done.
