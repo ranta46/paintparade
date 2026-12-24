@@ -56,6 +56,12 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipula
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(300px,100%)}
 .duo .btn{width:100%}
 .hub{display:grid;gap:8px;width:min(300px,100%);text-align:left}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 8px;width:min(300px,100%);margin-top:2px}
+.tile{position:relative;font:700 16px Fredoka,sans-serif;border:0;border-radius:16px;min-height:62px;padding:6px 3px;background:var(--gold);color:#4a3200;box-shadow:0 4px 0 #c99b00;cursor:pointer;line-height:1.1}
+.tile small{display:block;font:500 11.5px Inter,sans-serif;opacity:.85;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b.new{position:absolute;top:-7px;right:-5px;background:#ff3b5c;color:#fff;font:700 10px Inter,sans-serif;padding:2px 6px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tile:active{transform:translateY(3px);box-shadow:none}
+.tile:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .row{background:rgba(255,255,255,.1);border-radius:14px;padding:8px 12px;font-size:14px}
 .row b{color:var(--gold)}
 .bar{height:8px;border-radius:5px;background:rgba(255,255,255,.18);margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
@@ -332,19 +338,23 @@ function openPack(){audio();if(S.packs<=0)return home();S.packs--;const g=S.gold
 function album(){const have=Object.keys(S.stk).length;show(`<h2>Album</h2><p>${have}/${NST} stickers · finish a set for 1,000 coins</p>${SETS.map((st,si)=>`<p style="align-self:center;width:min(320px,100%);text-align:left"><b>${st[0]}</b> ${[0,1,2,3,4,5].filter(k=>S.stk[si*6+k]).length}/6</p><div class="stk">${[0,1,2,3,4,5].map(k=>{const i=si*6+k;return `<div title="${S.stk[i]?stName(i):'?'}"><canvas width="50" height="50" data-st="${i}" style="${S.stk[i]?'':'filter:brightness(0);opacity:.35'}"></canvas>${S.stk[i]>1?`<em>x${S.stk[i]}</em>`:''}</div>`}).join('')}</div>`).join('')}<button class="btn" data-a="home">Back</button>`,()=>ov.querySelectorAll('[data-st]').forEach(c=>drawSt(c,+c.dataset.st)))}
 const fmt=ms=>{const t=Math.max(0,Math.floor(ms/1000));return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(v=>String(v).padStart(2,'0')).join(':')};
 setInterval(()=>{const el=$('freeT');if(el)el.textContent=Date.now()>=S.nextFree?'ready!':'in '+fmt(S.nextFree-Date.now())},1000);
-function home(){RUN=null;L=null;paused=false;if(checkDaily())return;track('home-open');refCheck();const nfree=Date.now()>=S.nextFree,have=Object.keys(S.stk).length,db=S.daily[todayStr()]||0;
+function home(){RUN=null;L=null;paused=false;if(checkDaily())return;track('home-open');refCheck();const nfree=Date.now()>=S.nextFree,have=Object.keys(S.stk).length,db=S.daily[todayStr()]||0;let nbc=0;const NB=c=>c&&nbc++<2?'<b class="new">NEW</b>':'';
  show(`<div class="logo sm">${[...'Plink! Paint Parade'].map(c=>`<span>${c===' '?'&nbsp;':c}</span>`).join('')}</div>
  <canvas id="bs" width="640" height="400" aria-label="Plink's Bandstand. Tap Plink."></canvas>
  ${visNew()?`<button class="btn g" data-a="photo" style="min-height:44px;padding:6px;background:#fff;color:#2c1832;border:2px dashed var(--gold)">Visitor: ${MEM[visitor()][0]} is here!<small>Tap to take a photo</small></button>`:''}
  ${awayGain()?practiceRoom():''}
- <button class="btn" data-a="story">${S.ch1<6?'Story · Chapter 1':S.ch2<6?'Story · Chapter 2':S.ch3<6?'Story · Chapter 3':S.ch4<6?'Story · Chapter 4':'Story · Chapter 4 done!'}<small>${S.ch1<6?(S.ch1?'Next: '+CH1[S.ch1][0]+' · help '+MEM[CH1[S.ch1][1]][0]+'!':'Hue Town · '+S.ch1+'/6 painted'):S.ch2<6?(S.ch2?'Market Street · '+S.ch2+'/6 painted':'NEW! Follow the grey footprints'):S.ch3<6?(S.ch3?'Echo Park · '+S.ch3+'/6 painted':'NEW! Who has the grey baton?'):S.ch4<6?(S.ch4?'Sunny Harbor · '+S.ch4+'/6 painted':'NEW! Follow the grey look-alike'):'Chapter 5 coming soon · replay boards'}</small></button>
- ${evOn()&&(S.ch1||0)>=1?`<button class="btn" data-a="event" style="background:linear-gradient(#e9f5ff,#9fd0ff);color:#1d3557;box-shadow:0 5px 0 #5f9fd6">&#10052; Snow Day Parade!<small>${S.snow>=3?'Done! The Snow hat is yours':S.snow?'Snow boards '+S.snow+'/3 · '+evDays()+' days left':'NEW event · 3 snow boards · '+evDays()+' days left'}</small></button>`:''}
- <button class="btn y" data-a="notes">Plink's Notes ${S.notes||0}/${NOTES.length}<small>${noteAvail()?'NEW! Plink left you a note':(S.ch1||0)<1?'Paint board 1 to get a note':(S.notes||0)>=NOTES.length?'All notes read · more soon':'Next note tomorrow'}</small></button>
- ${(S.ch1||0)>=1?`<button class="btn" data-a="invite" style="background:linear-gradient(#fff0f8,#ffc2e2);color:#5a1840;box-shadow:0 5px 0 #e07ab0">Invite a friend<small>${S.refN?'Friends who came: '+S.refN+' · +5 stars each':'Plink needs more painters! +5 stars'}</small></button>`:''}
- <button class="btn b" data-a="play">Parade Practice<small>Endless boards · best ${S.best.toLocaleString()}</small></button>
- <div class="duo"><button class="btn y" data-a="members">Members ${memN()}/30</button><button class="btn y" data-a="shop">Shop</button></div>
- <div class="duo"><button class="btn y" data-a="fit">Dress up<small>${fitNew()?'NEW look!':'Hats and capes'}</small></button><button class="btn y" data-a="deco">Bandstand<small>&#9733; ${S.stars}${DECO.some(([k,n,o])=>o.some((v,i)=>!decoHas(k,i)&&S.stars>=v[1]))?' · NEW!':' stars'}</small></button></div>
- <button class="btn g" data-a="daily">Daily challenge<small>${db?'Today\'s best '+db.toLocaleString():'Same boards for everyone today'}</small></button>
+ <button class="btn" data-a="story" data-t="home-story">${S.ch1<6?'Story · Chapter 1':S.ch2<6?'Story · Chapter 2':S.ch3<6?'Story · Chapter 3':S.ch4<6?'Story · Chapter 4':'Story · Chapter 4 done!'}<small>${S.ch1<6?(S.ch1?'Next: '+CH1[S.ch1][0]+' · help '+MEM[CH1[S.ch1][1]][0]+'!':'Hue Town · '+S.ch1+'/6 painted'):S.ch2<6?(S.ch2?'Market Street · '+S.ch2+'/6 painted':'NEW! Follow the grey footprints'):S.ch3<6?(S.ch3?'Echo Park · '+S.ch3+'/6 painted':'NEW! Who has the grey baton?'):S.ch4<6?(S.ch4?'Sunny Harbor · '+S.ch4+'/6 painted':'NEW! Follow the grey look-alike'):'Chapter 5 coming soon · replay boards'}</small></button>
+ <div class="tiles">
+ ${evOn()&&(S.ch1||0)>=1?`<button class="tile" data-a="event" data-t="home-tile-event" style="background:linear-gradient(#e9f5ff,#9fd0ff);color:#1d3557;box-shadow:0 4px 0 #5f9fd6">&#10052; Snow Day<small>${S.snow>=3?'Snow hat!':S.snow+'/3 · '+evDays()+' days'}</small>${NB(S.snow<3)}</button>`:''}
+ <button class="tile" data-a="notes" data-t="home-tile-notes">Notes<small>${S.notes||0}/${NOTES.length}</small>${NB(noteAvail())}</button>
+ <button class="tile" data-a="members" data-t="home-tile-members">Members<small>${memN()}/30</small></button>
+ <button class="tile" data-a="fit" data-t="home-tile-fit">Dress up<small>Hats, capes</small>${NB(fitNew())}</button>
+ <button class="tile" data-a="deco" data-t="home-tile-deco">Bandstand<small>&#9733; ${S.stars}</small>${NB(DECO.some(([k,n,o])=>o.some((v,i)=>!decoHas(k,i)&&S.stars>=v[1])))}</button>
+ ${(S.ch1||0)>=1?`<button class="tile" data-a="invite" data-t="home-tile-invite" style="background:linear-gradient(#fff0f8,#ffc2e2);color:#5a1840;box-shadow:0 4px 0 #e07ab0">Invite<small>${S.refN?S.refN+' came':'+5 stars'}</small></button>`:''}
+ <button class="tile" data-a="play" data-t="home-tile-practice" style="background:#3a86ff;color:#fff;box-shadow:0 4px 0 #1f5fc4">Practice<small>Endless</small></button>
+ <button class="tile" data-a="daily" data-t="home-tile-daily" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,.4);box-shadow:none">Daily<small>${db?'Best '+db.toLocaleString():'Today'}</small>${NB(!db)}</button>
+ <button class="tile" data-a="shop" data-t="home-tile-shop" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,.4);box-shadow:none">Shop<small>Coins</small></button>
+ </div>
  ${awayGain()?'':practiceRoom()}
  <div class="hub">
   <div class="row"><b>Day ${S.dstreak} streak</b> · ${S.freezes} freeze${S.freezes===1?'':'s'}${cal()}</div>

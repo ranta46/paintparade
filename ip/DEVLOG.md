@@ -159,3 +159,14 @@ Built:
 Research: Among Us (friends + streamers -> 70M downloads Oct 2020, then -90% because the game stopped moving) -> GAME_IP_STRATEGY #46.
 Tested (Playwright chromium via local http, 390x844 + 1280x720): ?s=fr&r=abc123 shows the friend greeting (+3 stars); real-tap greedy bot cleared Ch1 board 1 on both sizes; home invite button, invite screen, send, simulated friend count -> +5 stars + Friend cape, dress up with Friend cape on, plain visit still shows old intro; 0 console errors. Counter read (abacus /get from the browser) not testable here (sandbox blocks the host) - fails silently if blocked.
 Next: read invite-open / invite-send / src-fr / fr-reward when 12-25+ data lands; if invite-send>0 but fr-reward=0 check the abacus /get CORS on the live site. Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
+
+## 2026-12-25 (02:41 run) - Home v2: one big Story button + a 3x3 tile grid (Capybara Go lesson: simple on top)
+Data first: play_data 12-24 unchanged (pp new 7, ret-d1 1, no story events) - still 0 new players since the story build; leak = before the game. No new content on purpose.
+Problem: after 9 builds the Bandstand home had ~10 tall stacked buttons (1,290 px at 390x844): Notes, Snow, Invite, Members, Shop, Dress up, Decorate, Practice, Daily all looked equally loud below Story.
+Built:
+- Home v2: Bandstand -> visitor -> big green Story button (unchanged text) -> a 3-column tile grid: Snow Day (event only), Notes, Members, Dress up, Bandstand, Invite (after board 1), Practice, Daily, Shop. Everything fits on the first screen on 390x844 and 1280x720 (page 1,293 -> 1,136 px; the grid ends at ~620 px).
+- Red "NEW" badges on tiles, max 2 at a time in priority order (Snow, Notes, Dress up, Bandstand, Daily) so the eye goes to 1-2 things, not 5.
+- Same actions (data-a) as before; tracking added: home-story, home-tile-event/notes/members/fit/deco/invite/practice/daily/shop (vr_collect.py pp list). All old events kept. build_portal.py updated (Invite tile hidden in the portal copy; build ok).
+Research: Capybara Go (Habby; $100M player spending in ~3 months, peak $33.3M/month Dec 2024; "streamlined gameplay on the surface, retention and monetization underneath") -> GAME_IP_STRATEGY #49.
+Tested (Playwright chromium via local http, 390x844 + 1280x720): ?s=tt greeting -> "Let's parade!" starts story; greedy bot cleared Ch1 board 1 on both sizes (ch1=1); every tile opens its screen (event map, note, members, dress up, decorate, invite, endless run, daily run, shop) and Story opens the map; 0 console errors.
+Next: read home-tile-* when data lands: which tile gets the first tap after board 1 tells which system players want (members vs dress up vs notes). Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
