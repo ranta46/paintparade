@@ -60,3 +60,15 @@ Research: Super Mario Run (one $10 gate after 3 free stages: ~3.4% of 90M paid) 
 Tested (Playwright chromium, 390x844 + 1280x720): Ch1 board 1 cleared by bot on both sizes; greedy bot cleared all 6 Ch3 boards first try (390x844); home, Ch3 intro, Ch3 board, win card, chapter end, 3-tab map, shop screenshots; 0 console errors.
 Data: newest play_data is still 12-23 (pre-story) - no leak to fix yet.
 Next: read the story funnel when 12-24+ data lands (story-start -> tap1 -> ch1-board-1 -> ch1-done -> ret-d1) and fix the biggest leak; then M3 step 3: Plink outfits (soft currency) + a weekly chapter beat for clips.
+
+## 2026-12-24 (late) - M3 step 3: Dress up Plink (outfits for paint stars)
+Built:
+- "Dress up Plink" screen from the Bandstand home (fit-open): Hat (Drum hat = canon default, Party hat 5, Flower crown 7, Crown 10), Cape (None, Red 6, Star 12), Baton (None, Gold 4, Rainbow 9). Paint stars only, never sold (fit-buy-hat/cape/baton). Big live preview, Plink reacts ("I look GREAT!").
+- The chosen look shows everywhere Plink is drawn: home Bandstand, the game HUD during boards, practice room preview. Clips (record.js, fresh state) keep the canon look.
+- Home button "Dress up Plink" says "NEW look to buy!" when you can afford one.
+- Fake door "Outfit Pack $0.99 - coming soon" (fit-pack-want + buy-intent), honest "No payment is taken".
+- vr_collect.py pp list: fit-open, fit-buy-hat, fit-buy-cape, fit-buy-baton, fit-pack-want.
+Research: Pou (one blob you dress up, 500M Play installs by 2017; IAP criticism) -> GAME_IP_STRATEGY #25.
+Tested (Playwright chromium, 390x844 + 1280x720): greedy bot cleared Ch1 board 1 (stars 3) on both sizes; dress screen buy/use all 3 slots, pack fake door, home with outfit, outfit Plink on a story board; save in localStorage; 0 console errors.
+Data: newest play_data still 12-23 (no story events) - no leak to fix yet.
+Next: read the story funnel when 12-24+ data lands and fix the biggest leak; then Chapter 4 (who is the grey look-alike?) or a weekly "Plink news" beat for clips.
