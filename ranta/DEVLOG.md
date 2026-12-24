@@ -36,3 +36,16 @@ Built (index.html, one file, offline, ~51 KB):
 Tested (Playwright chromium, 390x844 + 1280x720 + 360x600): returning player (10 friends) -> ch2 scene -> bot solved puzzles 11-15 (taps 8,12,19,17,22) -> ch2 end scene -> more modal -> bought rug + lights -> reload keeps 15 friends; fresh player still gets intro + 10-slot house; 0 console errors. Fixed after screenshots: tower-scene figures overlapped the caption.
 Data: rl open 1 (12-23) - still too little for funnel work.
 Next: Finch-style "light walk" after the daily gift (Ranta returns with a story line/shard next day), chapter 3 (clock tower: share light with the lonely one), check funnel when opens > 20.
+
+## 2026-12-24 (run 3) - M3 step 2: Chapter 3 "The clock tower" (story mystery solved by sharing)
+Built (index.html, one file, offline):
+- After chapter 2: house button "Chapter 3: The clock tower" -> 2-panel scene (climb; dark inside, gears) -> puzzles 16-20.
+- New beat (one new thing per chapter): DARK TOWER tiles - a tile is hidden ("?") until the light reaches next to it; taps on hidden tiles only buzz. Light literally shows the way (CANON: light = help).
+- 5 new friends: Clock, Book, Key, Pinecone + Dusk (a small lonely shadow). Before puzzle 20: 3-panel meet scene ("Dusk is cold and alone. So it took the lights." / "Ranta does not get angry. Ranta comes closer.") -> puzzle 20 sends light to Dusk (sharing, never fighting - CANON).
+- Chapter 3 end: Dusk opens the gray bag, lights fly home, town lit; new open mystery: "But far away, one big star is going out..." (Hoshi's home, chapter 4 hook) -> "I want Chapter 4 now!" (extra-want).
+- House: 4 shelf rows (20 friends, smaller on short screens), town in the window is lit after chapter 3. Bond memories for the 5 new friends.
+- Events: puzzle-16..20-start/done, ch3-start, dusk-meet, chapter-3-done, dark-reveal (added to TremenVR/tools/vr_collect.py).
+- Strategy case #19 Unpacking (story told by objects, no words; one GIF found its publisher).
+Tested (Playwright chromium, 390x844 + 1280x720 + 360x600): returning player (15 friends, ch2 done) -> ch3 scenes -> bot solved 16-20 in path order through the dark (taps 10,10,13,20,23) -> Dusk scene -> ch3 end -> 20 friends, reload keeps 20; fresh player still gets intro -> puzzle 1 with 10 slots; 0 console errors. Fixed after screenshots: Dusk was dark-on-dark (lighter body + cool glow), "Glow on." cut off at the top on short screens, "Tomorrow" tip overlapped the buttons at 360x600 (hidden on short screens, moved below the rug).
+Data: rl only open 1 (12-23) - too little for funnel work.
+Next: Finch-style "light walk" after the daily gift (Ranta comes back next day with a story line), a 3-5 s "house lights up" clip/GIF share for chapter ends (Unpacking lesson), chapter 4 (Hoshi's star). Check funnel when opens > 20.
