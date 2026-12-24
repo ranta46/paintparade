@@ -73,3 +73,16 @@ Built (index.html, one file, offline):
 Tested (Playwright chromium, 390x844 + 1280x720 + 360x600): returning player -> gift -> walk -> leaving animation -> walking state (friends still tappable) -> time jump -> back -> claim (+3, page 1) -> diary -> no 2nd walk same day; walk from yesterday comes back; walk cut by "Again" comes back on return; diary 3 pages; fresh player still gets the intro; 0 console errors. Fixed after screenshots: "Ranta is back!" button wrapped -> "New page!", "2 h 0 min" -> "2 h", one-line tip on short screens, brighter window light.
 Data: rl still only open 1 (12-23) - too little for funnel work.
 Next: chapter 4 "Hoshi's star" (new beat), short "house lights up" clip for chapter ends; check funnel when opens > 20.
+
+## 2026-12-24 (run 6) - M3 step 3: Chapter 4 "Hoshi's star" + chapter-end Chapter Pass offer (Monument Valley lesson)
+Built (index.html, one file, offline):
+- After chapter 3 the house button / end modal now opens "Chapter 4: Hoshi's star" (was "coming soon"): 3-panel scene (the big star is Hoshi's home; its light is going out; "Let's make a road of light to the star!") -> puzzles 21-25.
+- New beat (one new thing per chapter): STAR PAIRS - two path tiles with the same coloured star turn together (1-3 pairs per board, gold/blue/pink). Built solvable: both tiles of a pair need the same number of taps; the hint turns the pair together; the "already solved" guard skips paired tiles.
+- 5 new cozy friends (CANON partner rule): Candy Cane, Snow Boot, Wool Hat, Jam Jar + Big Star (Hoshi's home, puzzle 25 "Send your light to the Big Star"); bond memories; house shelf has 5 rows (smaller friends), a bright star appears in the window after chapter 4.
+- Chapter 4 end: 3-panel scene (light goes up, Ranta's flame dips to 0.32 and comes back 1.35; the big star shines, Hoshi bounces; "Then a little letter falls from the sky..." = chapter 5 hook). End modal: "Play Chapter 5 first" (Chapter Pass $2.99 fake door, honest coming soon) + "I want Chapter 5 now!" - the paid chapter offer sits exactly at the chapter end, for finishers (Monument Valley: 24% bought the $1.99 chapter pack, half of buyers finished).
+- Gift links now accept friends 0-24.
+- Events: puzzle-21..25-start/done, ch4-start, chapter-4-done, star-pair, ch5-offer-view, ch5-pass-tap (added to TremenVR/tools/vr_collect.py).
+- Strategy case #27 Monument Valley (GAME_IP_STRATEGY.md).
+Tested (Playwright chromium, 390x844 + 1280x720 + 360x600): returning player (20 friends, ch3 done) -> Chapter 4 button -> 3 scenes -> bot solved puzzles 21-25 with real canvas taps (taps 4,9,12,13,19; 1,1,2,2,3 star pairs) -> 3 end scenes -> end modal -> Chapter Pass offer -> reload keeps 25 friends; fresh player still gets intro with 10 slots; 0 console errors. Screenshots checked (stories, star tiles, win cards, 5-row house at all 3 sizes).
+Data: rl still only open 1 (12-23) - too little for funnel work.
+Next: chapter 5 "The letter" (new beat), short "house lights up" share clip for chapter ends; funnel work as soon as opens > 20.
