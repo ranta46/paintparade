@@ -109,3 +109,16 @@ Built (index.html, one file, offline):
 Tested (Playwright chromium over http with a non-localhost host so tracking fires; 390x844 + 1280x720 + 360x600): returning player (25 friends, ch4 done) -> Chapter 5 button -> 3 scenes -> bot solved puzzles 26-30 with real canvas taps (taps 6,8,16,18,21; paper 1,2,2,3,3) -> letter box grows on each win card -> 3 end scenes -> end modal -> Chapter Pass offer -> reload keeps 30 friends + ch5; all new events sent; fresh player still gets intro -> puzzle 1; 0 console errors. Fixed after screenshots: 6th shelf row hit Ranta's flame and the title (rows re-spaced, Ranta smaller after ch5), Ranta stood in the sea (sand shore added), win card with the letter was cut off at 360x600 (card moved up).
 Data: rl still only open 1 (12-23) - too little for funnel work; the leak is traffic before 'open'.
 Next: chapter 6 "The little lighthouse" (sea + boats beat), get the movie/shorts to bring players; funnel work as soon as opens > 20.
+
+## 2026-12-24 (run 9) - M3 step 5: Chapter 6 "The lighthouse" (boats beat) + strategy case #35 Dumb Ways to Die
+Built (index.html, one file, offline):
+- After chapter 5 the house button / end modal opens "Chapter 6: The lighthouse" (was a coming-soon fake door): 3 scenes at the sea (Ranta and Hoshi walk to the shore; the little lighthouse is cold and dark, shivering; lost boats with "?") -> puzzles 31-35 on a sea board.
+- New beat: BOAT tiles - 1-3 lost boats sit on the light path (blue badge). The moment the light reaches one, its lamp comes on with a chime and a pop - progress you can see before the puzzle is solved. Win card: "N boats found the way home! (M in all)".
+- 5 new friends, one trait each: Seashell (sings), Buoy (bobs, lamp on top), Bottle (note inside), Little Boat (lamp), Lighthouse (beam sweeps; puzzle 35 "Send your light to the Lighthouse"). Bond memories. House shelves go to 6 columns (35 friends in 6 rows); a lit boat appears in the window after chapter 6.
+- Chapter 6 end: Ranta's flame 1 -> 0.32 as a spark flies to the lamp, the lighthouse shines (two beams), flame returns 1.35; boats sail home; "A boat brings a little gray feather... Whose is it?" = chapter 7 hook. End modal: Chapter 7 Pass fake door + "I want Chapter 7 now!" + movie.
+- Gift links accept friends 0-34.
+- Events: puzzle-31..35-start/done, ch6-start, chapter-6-done, boat-lit, ch7-offer-view, ch7-pass-tap (added to TremenVR/tools/vr_collect.py).
+- Strategy case #35 Dumb Ways to Die: a fan CapCut template reused in 400k+ videos gave 3.5M downloads in 30 days -> keep the 6 s movie a fixed, copyable format.
+Tested (Playwright chromium, host mapped so tracking fires; 390x844 + 1280x720 + 360x600): returning player (30 friends, ch5 done) -> Chapter 6 button -> 3 scenes -> bot solved puzzles 31-35 with real canvas taps (taps 8,7,13,18,18; boats 1,2,2,3,3 = 11) -> 3 end scenes -> ch7 offer -> reload keeps 35 friends + ch6; all new events sent; fresh player still gets intro -> puzzle 1; gift link g=33 ok; 0 console errors. Fixed after screenshots: boats on tiles were too small/dark (now in a blue badge that turns gold when lit).
+Data: rl still only open 1 (12-23) - too little for funnel work; the leak is traffic before 'open'.
+Next: chapter 7 "The gray feather" (new beat); push the movie/shorts to bring players; funnel work as soon as opens > 20.
