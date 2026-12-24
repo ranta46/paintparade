@@ -8,6 +8,22 @@
 <meta name="theme-color" content="#1b1430">
 <meta property="og:title" content="Ranta's Lantern House">
 <meta property="og:description" content="A tiny lantern shares its light with cold little friends.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ranta46.github.io/paintparade/ranta/">
+<meta property="og:site_name" content="Ranta's Lantern House">
+<meta property="og:image" content="https://ranta46.github.io/paintparade/ranta/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ranta, a tiny lantern, with a mug, a mitten, a cookie and a teacup in the snow.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ranta's Lantern House">
+<meta name="twitter:description" content="A tiny lantern shares its light with cold little friends. Free. Play now.">
+<meta name="twitter:image" content="https://ranta46.github.io/paintparade/ranta/og.jpg">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Ranta">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:#120d22;overflow:hidden;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff4e0}
@@ -46,6 +62,7 @@ const TODAY=new Date().toLocaleDateString('en-CA');
 function save(){try{localStorage.setItem('rl1',JSON.stringify(S))}catch(e){}}
 (function(){const t=new Date().toLocaleDateString('en-CA');
  if(!S.first){S.first=t;track('open');try{const s=new URLSearchParams(location.search).get('s');if(s&&/^[a-z0-9-]{1,12}$/.test(s))track('src-'+s)}catch(e){}}
+ try{if(new URLSearchParams(location.search).get('s')==='home'){track('home-open');if(!S.homeIn){S.homeIn=1;track('home-install')}}}catch(e){}
  const dd=Math.round((new Date(t+'T12:00')-new Date(S.first+'T12:00'))/864e5);
  if(S.seen!==t){S.seen=t;track('day');if(dd===1)track('ret-d1');if(dd>=1&&dd<=7&&!S.w1){S.w1=1;track('ret-w1')}if(dd===30)track('ret-m1')}
  save()})();
@@ -345,7 +362,7 @@ const STORIES={
  ch1end:[{d:'hoshi',t:'Hoshi saw something in the sky.'},{d:'bag',t:'A big gray bag. It is full of little lights!'},{d:'q',t:'Who took the town\'s lights?'}]};
 let ST=null;
 function startStory(id,next){ST={id,i:0,next};go('story');storyUI()}
-function storyUI(){const p=STORIES[ST.id][ST.i];ui(`<div class="cap" style="top:${H*.08}px">${p.t}</div><div class="tip" style="bottom:22px">Tap to go on</div>`)}
+function storyUI(){const p=STORIES[ST.id][ST.i];ui(`<div class="cap" style="top:${H*.08}px">${p.t}</div><div class="tip" style="bottom:22px;opacity:1"><span style="background:rgba(27,20,48,.8);padding:8px 18px;border-radius:20px;font-size:16px">Tap to go on &#9656;</span></div>`)}
 function drawStory(){const p=STORIES[ST.id][ST.i];
  if(p.d==='lit'){sky(0);town(1);snowFall(30)}
  else if(p.d==='dark'||p.d==='cold'){sky(1);town(0);snowFall(50);if(p.d==='cold'){drawFriend(0,120,H*.86,60,0);drawFriend(1,200,H*.86,60,0);drawFriend(2,280,H*.86,56,0)}}

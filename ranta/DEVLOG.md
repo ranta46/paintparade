@@ -222,3 +222,14 @@ Built (index.html, one file, offline):
 Tested (Playwright chromium, host mapped to ranta46.github.io, abacus stubbed + recorded; 390x844 + 1280x720 + 360x600): 55-friend player (ch10 done) -> Chapter 11 button -> 3 scenes -> puzzle 56 waited for a breath (fur-breath sent) -> bot solved puzzles 56-60 with real canvas taps (4-19 taps; hint on 58, ice, star pair, lamp) -> 3 end scenes -> ch12 offer -> house 60/60 -> reload keeps 60 friends + ch11; all new events sent; 0 console errors. Fixed after screenshots: caption ran over the moon (moon lower in scenes), the cat and its bag were cut off at the right edge.
 Data: rl open 2, first-tap 1, src-ig 1, src-th 1 (to 12-24) - unchanged; too little for funnel work; the leak is still traffic before 'open'.
 Next: a "Ranta and the big gray cat" short (cat = cold object partner rule: big soft cat on a bag of lights) that ends with the play link; keepsake 11 (a gray whisker); chapter 12 "Whose blue light?"; funnel work as soon as opens > 20.
+
+## 2026-12-25 (run 18) - Link preview card + home-screen icon (fix traffic before 'open') + strategy case #56 Neko Atsume 2
+Built (paintparade/ranta, still offline, no CDNs):
+- og.jpg (1200x630, 69 KB): Ranta warm in the snow with Mug, Mitten, Cookie, Teacup + "Ranta's Lantern House / Share your light. Warm cold little friends. / Free - Play now". Drawn with the game's own drawRanta/drawFriend (canon look). Meta: og:image/url/type/size/alt + twitter summary_large_image. Before this, every link in captions/bios/LINE showed no picture.
+- Icons from the same drawing: favicon.png (64), apple-touch-icon.png (180), icon-512.png; manifest.webmanifest (start_url ./?s=home, portrait, standalone) = "Add to Home Screen" shows Ranta.
+- Events: home-install (first launch from the home-screen icon), home-open (every launch from it), src-home (added to TremenVR/tools/vr_collect.py).
+- First story screen: "Tap to go on" was nearly invisible on the white snow (the first screen after first-tap = funnel step) -> now a dark pill with an arrow.
+- Strategy case #56 Neko Atsume 2 (same loop + social visit after 10 years).
+Tested (Playwright chromium, host mapped to ranta46.github.io, abacus stubbed + recorded; 390x844 + 1280x720): ?s=home -> open, src-home, home-install (once), home-open (every load); manifest/og.jpg/favicon served 200 and parse; fresh player taps title -> story scenes -> reaches puzzle 1; 0 console errors. Looked at og.jpg + icons: first icon cut the flame (scaled down), "Free - Play now" was white on snow (now ink).
+Data: rl open 2, first-tap 1, src-ig 1, src-th 1 (to 12-24) - unchanged; the leak is still traffic before 'open'.
+Next: "Visit my Lantern House" link (Neko Atsume 2 lesson: see a friend's house + leave a gift); check link previews on Threads/Bluesky once deployed; keepsake 11 + chapter 12 "Whose blue light?"; funnel work as soon as opens > 20.
