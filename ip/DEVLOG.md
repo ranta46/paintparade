@@ -139,3 +139,12 @@ Research: Pokémon GO Winter Holiday 2026 (6.5-day event, free + $4.99 deluxe pa
 Tested (Playwright chromium, 390x844 + 1280x720): greedy bot cleared Ch1 board 1 and all 3 snow boards on both sizes; screenshots home (snow + event button), event map, board intro, snow board, win card, event end, home with Snow hat, dress up; 0 console errors.
 Data: play_data 12-24 still pre-story (new 7, ret-d1 1, no story events yet) - no leak to read.
 Next: read story funnel + ev-open/snow-done when 12-25+ data lands; fix the biggest leak first. Event ends 01-07: after that the button hides automatically.
+
+## 2026-12-25 (00:41 run) - Clip viewers land on Plink's "Hi! You saw me in a video!" + search (SEO) fix
+Data first: play_data is CUMULATIVE. pp 12-22 = 12-23 = 12-24 (new 7, instant 7, run-normal 8, ret-d1 1). So 0 new players since the story build: nobody has seen Plink's story yet. The biggest leak is BEFORE the game (views -> visits), not inside it. No new content this run on purpose.
+Built:
+- Players who arrive with a clip source (?s=tt/ig/yt/th/bs/sv/x/fb/pin) skip the "Hue Town" page and are greeted by Plink: "Hi! You saw me in a video! / Yes, it's me, Plink! ... Now YOU can help me paint Hue Town!" -> "Let's parade!" -> board 1 (one tap). Source is saved (S.src). Tracking: clip-hello (vr_collect.py pp list). Others still see the 2-page intro. All old events kept.
+- Search fix for the end card "search: paint parade game": og:description tells the story, og:url, canonical, keywords, JSON-LD VideoGame ("Plink! Paint Parade", alternateName "Paint Parade game", free), noscript h1 "Plink! Paint Parade - free paint parade game". <title> unchanged.
+Research: Suika Game (strangers streaming it -> daily downloads x50,000, 4M by Nov 2023) -> GAME_IP_STRATEGY #44.
+Tested (Playwright chromium via local http, 390x844 + 1280x720): ?s=tt shows the greeting, no source shows the old intro; real-tap greedy bot cleared Ch1 board 1 from the greeting on both sizes; 0 console errors.
+Next: still blocked on traffic. Owner: CrazyGames upload + game link in TikTok/Instagram bio. Next build idea from #44: a small "creator kit" page (free link, no sign-up, short fail moments) for small streamers/VTubers - only after bio link is live. Read clip-hello / src-* when 12-25+ data lands.

@@ -8,7 +8,11 @@
 <meta name="description" content="Help Plink bring colour back to Hue Town! Pop paint blobs, repaint the town, meet 30 parade members. Free, no ads.">
 <meta name="theme-color" content="#3a2340">
 <meta property="og:title" content="Plink! Paint Parade">
-<meta property="og:description" content="Tap. Pop. Combo. Can you beat my score?">
+<meta property="og:description" content="Help Plink, a rainbow paint blob, bring colour back to Hue Town. Free paint puzzle game in your browser.">
+<meta property="og:url" content="https://ranta46.github.io/paintparade/">
+<link rel="canonical" href="https://ranta46.github.io/paintparade/">
+<meta name="keywords" content="paint parade game, paint parade, plink, plink paint parade, free puzzle game, browser game">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Plink! Paint Parade","alternateName":["Paint Parade","Paint Parade game"],"url":"https://ranta46.github.io/paintparade/","description":"Help Plink, a rainbow paint blob and drum major of the Paint Parade, bring colour back to Hue Town. Pop paint blobs, repaint grey pictures, meet 30 parade members.","genre":["Puzzle","Casual"],"gamePlatform":["Web browser","Mobile"],"applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://ranta46.github.io/paintparade/og.png"}</script>
 <meta property="og:image" content="https://ranta46.github.io/paintparade/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -95,6 +99,7 @@ textarea{width:min(300px,100%);height:84px;border-radius:12px;border:0;padding:1
 </style>
 </head>
 <body>
+<noscript><h1>Plink! Paint Parade - free paint parade game</h1><p>Help Plink, a rainbow paint blob, bring colour back to Hue Town. Turn on JavaScript to play.</p></noscript>
 <div class="wrap">
  <h1>Plink! Paint Parade</h1>
  <p class="note">Tap a blob to send it around the belt. It pops its own colour. Don't fill every slot.</p>
@@ -122,7 +127,7 @@ window.claude?.hot?.snapshot?.(()=>({S}));
 // anonymous counts only (no personal data): GoatCounter, events as paths under /pp/
 function track(ev){try{if(!/^https?:/.test(location.href)||/localhost|127\.0\.0\.1/.test(location.hostname))return;const i=new Image();try{fetch('https://abacus.jasoncameron.dev/hit/tremenvr-play/pp.v1.'+ev.replace(/[^A-Za-z0-9_.-]/g,'.'),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}
  i.src='https://thehush.goatcounter.com/count?p='+encodeURIComponent('/pp/'+ev)+'&t='+encodeURIComponent('Paint Parade')+'&e=true&rnd='+Math.random().toString(36).slice(2)}catch(e){}}
-{const t=new Date().toLocaleDateString('en-CA');if(!S.first){S.first=t;track('new');try{const src=new URLSearchParams(location.search).get('s')||(/itch\.zone|hwcdn|itch\.io/.test(location.hostname+document.referrer)?'itch':/crazygames/.test(location.hostname+document.referrer)?'crazy':/reddit/.test(document.referrer)?'reddit':'');if(src&&/^[a-z0-9-]{1,12}$/.test(src))track('src-'+src)}catch(e){}}const dd=Math.round((new Date(t+'T12:00')-new Date(S.first+'T12:00'))/864e5);if(S.seen!==t){S.seen=t;track('day');if(dd===1)track('ret-d1');if(dd===7)track('ret-d7');if(dd===30)track('ret-d30');if(dd>=1&&dd<=7)track('ret-w1')}try{localStorage.setItem('pp2',JSON.stringify(S))}catch(e){}}
+{const t=new Date().toLocaleDateString('en-CA');if(!S.first){S.first=t;track('new');try{const src=new URLSearchParams(location.search).get('s')||(/itch\.zone|hwcdn|itch\.io/.test(location.hostname+document.referrer)?'itch':/crazygames/.test(location.hostname+document.referrer)?'crazy':/reddit/.test(document.referrer)?'reddit':'');if(src&&/^[a-z0-9-]{1,12}$/.test(src)){track('src-'+src);S.src=src}}catch(e){}}const dd=Math.round((new Date(t+'T12:00')-new Date(S.first+'T12:00'))/864e5);if(S.seen!==t){S.seen=t;track('day');if(dd===1)track('ret-d1');if(dd===7)track('ret-d7');if(dd===30)track('ret-d30');if(dd>=1&&dd<=7)track('ret-w1')}try{localStorage.setItem('pp2',JSON.stringify(S))}catch(e){}}
 const RM=()=>S.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
 function rnd(seed){let s=Math.abs(Math.floor(seed))%2147483646+1;return()=>(s=s*16807%2147483647)/2147483647}
 const pickR=(R,a)=>a[Math.floor(R()*a.length)];
@@ -542,13 +547,13 @@ function readNote(i,fresh){const N=NOTES[i],t0=performance.now(),last=i===NOTES.
    plinkDraw(84,104,34,x,{say:'',t:0,hop:fresh?Math.max(0,1-t*2):0},320);noteClue(x,N[2],222,88,t);
    x.fillStyle='#3a2340';x.font='700 13px Fredoka,sans-serif';x.textAlign='left';x.fillText('Note '+(i+1)+' / '+NOTES.length,10,18);requestAnimationFrame(f)};f()})}
 // ---- intro scene (story-start) ----
-function intro(){track('story-start');let page=0,t0=performance.now();const town=[CH1[0][4],CH1[1][4],CH1[4][4]];
+function intro(){track('story-start');const clip=/^(tt|tiktok|ig|yt|th|bs|sv|x|fb|pin)$/.test(S.src||'');if(clip)track('clip-hello');let page=clip?1:0,t0=performance.now();const town=[CH1[0][4],CH1[1][4],CH1[4][4]];
  const draw=()=>{const c=$('isc');if(!c)return;const x=c.getContext('2d'),W=c.width,H=c.height,t=(performance.now()-t0)/1000;x.fillStyle=page?'#2c2236':'#ffe9d2';x.fillRect(0,0,W,H);
   if(page===0){const drain=Math.min(1,Math.max(0,(t-1.6)/1.4));town.forEach((rows,i)=>{const s=7,ox=18+i*100,oy=40;rows.forEach((r,a)=>[...r].forEach((ch,b)=>{if(ch==='.')return;x.fillStyle=drain>=1?GREYC.dim(ch):COL[ch];if(drain>0&&drain<1&&(a*12+b)%10<drain*10)x.fillStyle=GREYC.dim(ch);x.fillRect(ox+b*s,oy+a*s,s-1,s-1)}))});
    if(drain>=1){x.fillStyle='rgba(40,36,48,.8)';for(let k=0;k<7;k++){const fx=20+k*45,fy=150+(k%2)*10;x.beginPath();x.ellipse(fx,fy,6,9,.3,0,7);x.fill()}}}
   else{plinkDraw(W/2,H*.58,52,x,{say:'',t:0,hop:Math.max(0,1-t*2)},W)}
   if(document.body.contains(c))requestAnimationFrame(draw)};
- const pages=[["Hue Town loves colour.","Then one night... the Grey came. All colour: gone!"],["I am Plink!","Drum major of the Paint Parade. Help me paint the town again!"]];
+ const pages=[["Hue Town loves colour.","Then one night... the Grey came. All colour: gone!"],["I am Plink!","Drum major of the Paint Parade. Help me paint the town again!"]]; if(clip)pages[1]=["Hi! You saw me in a video!","Yes, it's me, Plink! The Grey took all the colour. Now YOU can help me paint Hue Town!"];
  const render=()=>{t0=performance.now();show(`<canvas id="isc" width="320" height="200" style="width:min(320px,100%);border-radius:16px;height:auto"></canvas><h2>${pages[page][0]}</h2><p>${pages[page][1]}</p>
   <button class="btn" data-x="next">${page?"Let's parade!":'Next'}</button>${page?'':'<button class="btn g" data-x="skip">Skip</button>'}`);requestAnimationFrame(draw);
   ov.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>{audio();if(b.dataset.x==='next'&&page===0){page=1;render();tone(660,.08,.05,'triangle')}else startStory(0,true)}))};
