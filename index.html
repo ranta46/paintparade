@@ -362,9 +362,18 @@ function home(){RUN=null;L=null;paused=false;if(checkDaily())return;track('home-
   <div class="row">Next pack: clear ${3-S.prog} more practice board${3-S.prog===1?'':'s'}<div class="bar"><i style="width:${S.prog/3*100}%"></i></div></div></div>
  ${S.packs>0?`<button class="btn y" data-a="pack">Open pack (${S.packs})</button>`:''}
  <div class="duo"><button class="btn g" data-a="album">Album ${have}/${NST}</button><button class="btn g" data-a="stats">Stats</button><button class="btn g" data-a="freeze" ${S.coins<300?'disabled':''}>Freeze · 300c</button><button class="btn g" data-a="settings">Settings</button></div>
- <p style="font-size:13px">${S.coins.toLocaleString()} coins</p>`,()=>{const pv=$('prv');if(pv){const f=()=>{if(pv.isConnected){S.visit?drawMember(pv,S.visit,!S.mem[S.visit]):plinkDraw(32,38,20,pv.getContext('2d'),PLH,64);requestAnimationFrame(f)}};f()}const c=$('bs');if(!PLH.t)Object.assign(PLH,{say:S.ch1?pick(HOMEL):'Hi! Help me paint Hue Town!',t:2.5,hop:1});
-  c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;if(visitor()&&px>.57&&px<.74&&py>.35&&py<.75){track('visit-tap');takePhoto();return}if(Math.abs(px-.5)<.16&&py>.25&&py<.8){audio();Object.assign(PLH,{say:pick(HOMEL),t:2,hop:1});tone(880,.08,.05,'triangle');tone(1320,.1,.04,'triangle',.08)}});
+ <p style="font-size:13px">${S.coins.toLocaleString()} coins</p>`,()=>{const pv=$('prv');if(pv){const f=()=>{if(pv.isConnected){S.visit?drawMember(pv,S.visit,!S.mem[S.visit]):plinkDraw(32,38,20,pv.getContext('2d'),PLH,64);requestAnimationFrame(f)}};f()}const c=$('bs');if(!PLH.t)Object.assign(PLH,{say:S.ch1?(S.pokeD?pick(HOMEL):'Psst... tap me! Hee hee!'):'Hi! Help me paint Hue Town!',t:2.5,hop:1});
+  c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;if(visitor()&&px>.57&&px<.74&&py>.35&&py<.75){track('visit-tap');takePhoto();return}if(Math.abs(px-.5)<.16&&py>.25&&py<.8){audio();pokePlink()}});
   const f=()=>{if(c.isConnected){bandstand(c);requestAnimationFrame(f)}};f()})}
+// Poke Plink (Talking Tom lesson: the character itself is the toy). Fast taps escalate: squish -> giggle -> tickle; 7 fast taps once a day = +1 paint star.
+let POKE={n:0,t:0};
+function pokePlink(){const now=performance.now();POKE.n=now-POKE.t<1300?POKE.n+1:1;POKE.t=now;const n=POKE.n,d=todayStr();
+ if(S.pokeD!==d){S.pokeD=d;S.pokeStar=0;save();track('plink-poke')}
+ PLH.sq=Math.min(1.4,(PLH.sq||0)+.7);
+ if(n<4){Object.assign(PLH,{say:n===1?pick(HOMEL):pick(['Boing!','Hey! Hee hee!','Squish!','Oof! Again?']),t:1.6,hop:1});tone(700+n*180,.08,.05,'triangle');tone(1100+n*180,.1,.04,'triangle',.07)}
+ else if(n<7){Object.assign(PLH,{say:pick(['Hee hee! That tickles!','Ha ha! Not my belly!','Stop! Hee hee!']),t:1.8,hop:1.6,gig:1.2});[988,1175,1319].forEach((f,i)=>tone(f+n*20,.07,.05,'triangle',i*.06))}
+ else{Object.assign(PLH,{t:2.4,hop:2.4,gig:2});if(!S.pokeStar){S.pokeStar=1;S.stars=(S.stars||0)+1;save();track('plink-tickle');PLH.say='Tickle star! +1 \u2605';[784,988,1175,1568].forEach((f,i)=>tone(f,.12,.06,'triangle',i*.08))}else{PLH.say=pick(['HA HA HA! You win!','I can\'t stop laughing!']);[1319,1568].forEach((f,i)=>tone(f,.08,.05,'triangle',i*.06))}POKE.n=0}
+ try{if(S.vib&&navigator.vibrate)navigator.vibrate(12)}catch(e){}}
 function stats(){const fav=Object.entries(S.ups).sort((a,b)=>b[1]-a[1])[0];
  show(`<h2>Stats</h2><table class="stats"><tr><td>Best score</td><td>${S.best.toLocaleString()}</td></tr><tr><td>Runs</td><td>${S.runs}</td></tr><tr><td>Furthest board</td><td>${S.bestBoard}</td></tr><tr><td>Best combo</td><td>${S.bestCombo}</td></tr><tr><td>Pixels popped</td><td>${S.pops.toLocaleString()}</td></tr><tr><td>Stickers</td><td>${Object.keys(S.stk).length}/${NST}</td></tr><tr><td>Daily streak</td><td>${S.dstreak} day${S.dstreak===1?'':'s'}</td></tr><tr><td>Favourite power</td><td>${fav?UPS[fav[0]][0]:'-'}</td></tr></table><button class="btn" data-a="home">Back</button>`)}
 const TG=[['snd','Sound'],['mus','Music'],['vib','Vibration'],['cb','Colour-blind marks'],['rm','Reduce motion']];
@@ -856,11 +865,11 @@ function plinkOn(k,v){if(k==='board')plinkSay(v<=1?pick(["Let's parade!","Pop it
  else if(k==='combo')plinkSay(v>=50?pick(['WOW!!','Unstoppable!',"I can't look!"]):v>=20?pick(['On fire!','Keep going!','Pop pop pop!']):pick(['Nice!','Yes!']),1.2);
  else if(k==='clear')plinkSay(pick(['YES! Pop it!','Parade time!','So clean!']),1.8);
  else if(k==='lose')plinkSay('One more parade!',3)}
-function plinkDraw(x,y,R,c2,st,BW=352,FS=14){const ctx=c2||CTX,PL=st||PLm;const t=performance.now()/1000;PL.hop*=.9;const by=y-Math.abs(Math.sin(t*3))*2-PL.hop*6;ctx.save();ctx.translate(x,by);
+function plinkDraw(x,y,R,c2,st,BW=352,FS=14){const ctx=c2||CTX,PL=st||PLm;const t=performance.now()/1000;PL.hop*=.9;const by=y-Math.abs(Math.sin(t*3))*2-PL.hop*6;ctx.save();ctx.translate(x,by);if(PL.sq){PL.sq*=.9;if(PL.sq<.02)PL.sq=0;const w=Math.sin(t*28)*PL.sq;ctx.scale(1+w*.16,1-w*.16)}if(PL.gig>0)PL.gig-=1/60;
  const FT=PL.fit||(typeof S!=='undefined'&&S.fit)||{};plinkFit(ctx,R,FT,t,0);
  const g=ctx.createLinearGradient(-R,-R,R,R);['#ff7ac6','#ff4d5e','#ff9f1c','#ffd23f','#3ecf6e','#3a86ff'].forEach((c,i)=>g.addColorStop(i/5,c));
  ctx.fillStyle=g;ctx.strokeStyle='#3a2340';ctx.lineWidth=R*.12;ctx.beginPath();ctx.moveTo(-R,0);ctx.bezierCurveTo(-R,-R*1.15,R,-R*1.15,R,0);ctx.bezierCurveTo(R,R*.6,R*.75,R*.95,R*.5,R*.95);ctx.bezierCurveTo(R*.4,R*1.2,R*.2,R*1.2,R*.15,R*.95);ctx.bezierCurveTo(-R*.1,R,-R*.3,R,-R*.4,R*.92);ctx.bezierCurveTo(-R*.5,R*1.1,-R*.66,R*1.05,-R*.68,R*.85);ctx.bezierCurveTo(-R*.92,R*.7,-R,R*.4,-R,0);ctx.closePath();ctx.fill();ctx.stroke();
- const talk=PL.t>0;[-.33,.33].forEach(dx=>{ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(dx*R,-R*.18,R*.2,R*.23,0,0,7);ctx.fill();ctx.fillStyle='#3a2340';ctx.beginPath();ctx.arc(dx*R+R*.04,-R*.15,R*.1,0,7);ctx.fill()});
+ const talk=PL.t>0;if(PL.gig>0){ctx.strokeStyle='#3a2340';ctx.lineWidth=R*.08;[-.33,.33].forEach(dx=>{ctx.beginPath();ctx.moveTo(dx*R-R*.15,-R*.1);ctx.lineTo(dx*R,-R*.28);ctx.lineTo(dx*R+R*.15,-R*.1);ctx.stroke()})}else [-.33,.33].forEach(dx=>{ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(dx*R,-R*.18,R*.2,R*.23,0,0,7);ctx.fill();ctx.fillStyle='#3a2340';ctx.beginPath();ctx.arc(dx*R+R*.04,-R*.15,R*.1,0,7);ctx.fill()});
  ctx.fillStyle='#3a2340';ctx.beginPath();if(talk){const o=.3+.25*Math.abs(Math.sin(t*14));ctx.ellipse(0,R*.25,R*.2,R*o,0,0,7);ctx.fill()}else{ctx.lineWidth=R*.08;ctx.arc(0,R*.12,R*.16,.3,Math.PI-.3);ctx.stroke()}
  plinkFit(ctx,R,FT,t,1);ctx.restore();
  if(PL.t>0){PL.t-=1/60;if(PL.say){ctx.globalAlpha=Math.min(1,PL.t*4);ctx.font=`700 ${FS}px Fredoka,sans-serif`;const k=FS/14,w=ctx.measureText(PL.say).width+18*k,bx=Math.max(4,Math.min(x-12*k,BW-w-4)),byy=y+R+8;

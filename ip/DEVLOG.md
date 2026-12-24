@@ -180,3 +180,10 @@ Built:
 Research: Wordle (90 players -> ~300k in ~2 months after the emoji share grid) -> GAME_IP_STRATEGY #51.
 Tested (Playwright chromium via local http, 390x844 + 1280x720): ?s=pic / ?s=tt / plain intros correct; greedy bot cleared Ch1 board 1 on both sizes (ch1=1); Share it -> save link + card image looked at (clean); 0 console errors.
 Next: read pic-share / src-pic / invite-send / home-tile-* when 12-25+ data lands; fix the biggest funnel leak first. Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
+
+## 2026-12-25 (04:41 run) - Poke Plink: squish -> giggle -> daily "Tickle star" (Talking Tom lesson)
+Data first: play_data 12-24 unchanged (pp new 7, ret-d1 1, no story events) - still 0 new players since the story build; leak = before the game. So only a small character-love step this run.
+Built: tapping Plink on the Bandstand now escalates with fast taps: 1-3 = wobble squish + "Boing!/Squish!", 4-6 = closed happy eyes ^ ^ + "Hee hee! That tickles!", 7 = big hop + "Tickle star! +1" (+1 paint star, once a day; later 7-streaks just laugh). Players who never poked see "Psst... tap me! Hee hee!". Tracking (once per day each): plink-poke, plink-tickle (vr_collect.py pp list). All old events kept.
+Research: Talking Tom (poke-the-character toy -> 10B+ downloads, 40B video views) -> GAME_IP_STRATEGY #54.
+Tested (Playwright chromium via local http, 390x844 + 1280x720): greedy bot cleared Ch1 board 1 on both sizes; home -> 5 taps giggle face, 7 taps +1 star (3->4), 7 more taps no extra star; 0 console errors; screenshots looked at.
+Next: read plink-poke / home-tile-* / pic-share when data lands. Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
