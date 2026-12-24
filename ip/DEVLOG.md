@@ -48,3 +48,15 @@ Research: Duolingo / Duo (mascot personality as the social channel, clips point 
 Tested (Playwright chromium, 390x844 + 1280x720): fresh intro; bot cleared Ch1 board 1 (stars 3); decorate screen buy/use, home with decor variants, member page + share card render; 0 console errors.
 Data: newest play_data (12-23) has no story events yet - no leak to fix.
 Next: read story funnel once data arrives (story-start -> tap1 -> ch1-board-1 -> ch1-done -> ret-d1) and fix the biggest leak; then M3 step 2: Chapter 3 (who holds the grey baton?), more decor slots.
+
+## 2026-12-24 (night) - M3 step 2: Chapter 3 "Echo Park"
+Built:
+- Chapter 2 end now opens Chapter 3 ("Find the grey baton's owner!"); Story button "NEW! Who has the grey baton?". Intro: dark hill, glowing grey baton, footprints up to the old bandstand (ch3-start).
+- 6 new grey-picture boards (difficulty 3-5): Lucky Garden (Clover), Skate Pond (Skate), Echo Tunnel (Coco), Prism Fountain (Prism), Park Swings (Linky), Old Bandstand (Blaze) (ch3-board-N, ch3-fail-N). Map has 3 tabs. 18 of 30 members now join through the story; 12 stay visitor/practice members.
+- Cliffhanger (ch3-done): a grey blob that looks like Plink drops its drum and runs away: "Wait... It looks like ME?!" -> "I want Chapter 4!" (ch4-want). Lore line in PLINK.md (look unchanged).
+- Story stays free (Super Mario Run lesson, GAME_IP_STRATEGY #23); shop fake door is now "Chapter 4 Pass $2.99" (same event ids).
+- record.js: `story 12..17` records Chapter 3. vr_collect.py pp list: ch3-start, ch3-board-1..6, ch3-fail-1..6, ch3-done, ch4-want.
+Research: Super Mario Run (one $10 gate after 3 free stages: ~3.4% of 90M paid) -> GAME_IP_STRATEGY #23.
+Tested (Playwright chromium, 390x844 + 1280x720): Ch1 board 1 cleared by bot on both sizes; greedy bot cleared all 6 Ch3 boards first try (390x844); home, Ch3 intro, Ch3 board, win card, chapter end, 3-tab map, shop screenshots; 0 console errors.
+Data: newest play_data is still 12-23 (pre-story) - no leak to fix yet.
+Next: read the story funnel when 12-24+ data lands (story-start -> tap1 -> ch1-board-1 -> ch1-done -> ret-d1) and fix the biggest leak; then M3 step 3: Plink outfits (soft currency) + a weekly chapter beat for clips.

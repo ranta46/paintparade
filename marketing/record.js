@@ -1,6 +1,6 @@
 // Records real gameplay of Paint Parade with a simple bot and logs game events with timestamps.
 //   node record.js <out_dir> <seconds> [mode normal|daily|story] [seed]
-// 12-24: seed 6..11 = Chapter 2 Market Street boards 1..6 (12-24 PM). mode story plays Plink's Chapter 1 (Hue Town grey pictures -> colour) board 0..5 in order, holds each 'joins the parade' card ~2.6 s, logs {k:'story', v:i}
+// 12-24: seed 12..17 = Chapter 3 Echo Park boards 1..6 (12-24 night). seed 6..11 = Chapter 2 Market Street boards 1..6 (12-24 PM). mode story plays Plink's Chapter 1 (Hue Town grey pictures -> colour) board 0..5 in order, holds each 'joins the parade' card ~2.6 s, logs {k:'story', v:i}
 // Output: <out_dir>/session.webm + <out_dir>/events.json  (event t = seconds from video start)
 const {chromium} = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -46,7 +46,7 @@ const fs = require('fs'), path = require('path');
       if (best) { __bot[best[0]](best[1]); return {sent: true}; }
       return {wait: true};
     }, sloppy);
-    if (st.card) { if (!cardAt) cardAt = Date.now(); if (Date.now() - cardAt > 2600) { cardAt = 0; const won = await p.evaluate(() => __g().L && __g().L.done && __bot.left() === 0); si = won ? Math.min(si >= 6 ? 11 : 5, si + 1) : si; await story(si); } await p.waitForTimeout(120); continue; }
+    if (st.card) { if (!cardAt) cardAt = Date.now(); if (Date.now() - cardAt > 2600) { cardAt = 0; const won = await p.evaluate(() => __g().L && __g().L.done && __bot.left() === 0); si = won ? Math.min(Math.floor(si / 6) * 6 + 5, si + 1) : si; await story(si); } await p.waitForTimeout(120); continue; }
     if (st.offer) { await p.waitForTimeout(1600); const pick = st.offer[Math.floor(Math.random() * st.offer.length)]; await p.evaluate(k => __bot.up(k), pick); }
     else if (st.over) { if (!loseAt) loseAt = Date.now(); if (Date.now() - loseAt > 3500) { loseAt = 0; await p.evaluate(m => __bot.start(m), mode === 'daily' ? 'normal' : mode); } }
     else if (st.menu) { await p.evaluate(() => __bot.start('normal')); }
