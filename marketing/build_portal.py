@@ -24,6 +24,8 @@ rep('<div class="duo"><button class="btn b" data-a="share">Challenge a friend</b
     '<button class="btn g" data-a="home">Home</button>')
 rep("const base='https://ranta46.github.io/paintparade/';", "const base='';")
 rep("x.fillText('ranta46.github.io/paintparade',540,1230);", "")
+rep("x.fillStyle=col;x.fillText('ranta46.github.io/paintparade',620,1230);", "")   # member card (M3)
+rep(" Play free: https://ranta46.github.io/paintparade/?s=mcard", "")
 # challenge links are our own feature only
 rep("function route(){", "function route(){return false;")
 assert 'ranta46.github.io' not in h.split('</head>',1)[1].replace("track(",""), 'external link left'
