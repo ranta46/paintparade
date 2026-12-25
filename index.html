@@ -726,11 +726,28 @@ function storyLose(){const c=RUN.chap||0;track(CHX(c).k+'-fail-'+(RUN.story+1));
   ${helpOk?(track('help-offer'),`<button class="btn" data-a="go" data-help="1" data-c="${c}" data-b="${i}">Plink helps: easy try<small>2 more slots. Same picture, same friend!</small></button>`):''}
   ${!RUN.quit&&!RUN.revived?(track('ad-offer-revive'),`<button class="btn y" data-a="adrev">&#9654; Watch a short ad: +1 slot<small>Keep this board and go on!</small></button>`):''}<button class="btn${helpOk?' g':''}" data-a="go" data-c="${c}" data-b="${i}">Try again</button><button class="btn b" data-a="members">Change my team</button><button class="btn g" data-a="map" data-c="${c}">Map</button>`,
   ()=>plinkDraw(32,38,20,$('lp').getContext('2d'),{say:'',t:1,hop:0},64)),RUN.quit?0:600)}
-function chapterEnd(){track('ch1-done');show(`<canvas id="ce" width="320" height="180" style="width:min(320px,100%);height:auto;border-radius:16px"></canvas><h2>Hue Town has colour again!</h2>
+function chapterEnd(){track('ch1-done');const t0=performance.now(),ks=CH1.map(b=>b[1]),nm=ks.map(k=>MEM[k][0]),cheer={h:0,tapped:0};
+ show(`<canvas id="ce" width="320" height="200" style="width:min(320px,100%);height:auto;border-radius:16px;touch-action:manipulation"></canvas><h2>Hue Town has colour again!</h2>
+ <div class="say"><canvas id="cep" width="64" height="64"></canvas><span>Look! It's OUR parade! Thank you${S.nm?', '+S.nm:''}!</span></div>
+ <p style="font-size:13px">Your parade: ${nm.join(', ')}</p>
  <p>But look... grey footprints. They go out of town. Who is the Grey?</p><p><b style="color:var(--gold)">Chapter 2 is open: Market Street!</b></p>
- <button class="btn y" data-a="ch2go">Follow the footprints!</button><button class="btn g" data-a="starter">Later</button>`,()=>{const c=$('ce'),x=c.getContext('2d');x.fillStyle='#ffe9d2';x.fillRect(0,0,320,180);
-  CH1.forEach((b,i)=>{const s=4;b[4].forEach((r,a)=>[...r].forEach((ch,j)=>{if(ch!=='.'){x.fillStyle=COL[ch];x.fillRect(8+i*52+j*s,20+a*s,s-1,s-1)}}))});
-  x.fillStyle='rgba(60,55,70,.85)';for(let k=0;k<8;k++){x.beginPath();x.ellipse(30+k*38,150-(k%2)*10,6,9,.4,0,7);x.fill()}})}
+ <button class="btn y" data-a="ch2go">Follow the footprints!</button><button class="btn g" data-a="starter">Later</button>`,()=>{const c=$('ce'),x=c.getContext('2d'),rm=RM();
+  plinkDraw(32,38,20,$('cep').getContext('2d'),{say:'',t:0,hop:0},64);
+  const mc=ks.map(()=>{const o=document.createElement('canvas');o.width=o.height=44;return o}),PS={say:'',t:0,hop:0};
+  const conf=[...Array(rm?0:28)].map((_,i)=>({x:Math.random()*320,y:Math.random()*-200,v:30+Math.random()*40,c:'prywgbo'[i%7],r:Math.random()*6}));
+  const march=w=>{[523,659,784,659,523,659,784,1047].forEach((f,i)=>{tone(f,.12,.045,'triangle',w+i*.22);if(i%2===0)tone(98,.08,.06,'square',w+i*.22)})};march(.1);
+  c.addEventListener('pointerdown',()=>{audio();cheer.h=1;PS.hop=1;tone(784,.1,.05,'triangle');tone(1047,.14,.05,'triangle',.1);if(!cheer.tapped){cheer.tapped=1;track('parade-tap')}});
+  const f=()=>{if(!c.isConnected)return;const t=(performance.now()-t0)/1000;x.fillStyle='#ffe9d2';x.fillRect(0,0,320,200);
+   CH1.forEach((b,i)=>{const s=4;b[4].forEach((r,a)=>[...r].forEach((ch,j)=>{if(ch!=='.'){x.fillStyle=COL[ch];x.fillRect(8+i*52+j*s,8+a*s,s-1,s-1)}}))});
+   x.strokeStyle='#b58b6a';x.lineWidth=1.5;x.beginPath();x.moveTo(0,66);x.quadraticCurveTo(160,96,320,66);x.stroke();for(let k=0;k<13;k++){const bx=8+k*24.5,by=66+Math.sin(Math.PI*bx/320)*15;x.fillStyle=COL['roygbvp'[k%7]];x.beginPath();x.moveTo(bx-7,by);x.lineTo(bx+7,by);x.lineTo(bx,by+13+(rm?0:Math.sin(t*4+k)*2));x.fill()}
+   x.fillStyle='#f2c79c';x.fillRect(0,118,320,82);x.fillStyle='#e8b386';for(let k=0;k<8;k++)x.fillRect(((k*48-t*20)%384+384)%384-32,176,24,4);
+   x.fillStyle='rgba(60,55,70,.55)';for(let k=0;k<5;k++){x.beginPath();x.ellipse(250+k*16,196-(k%2)*5,3,5,.4,0,7);x.fill()}
+   cheer.h*=.93;const lead=rm?250:(t*55%680)-30;
+   for(let i=ks.length-1;i>=0;i--){const mx=lead-42-i*40,bob=rm?0:Math.abs(Math.sin(t*6+i*.9))*5+cheer.h*10;if(mx<-40||mx>360)continue;drawMember(mc[i],ks[i]);x.drawImage(mc[i],mx-26,132-bob,52,52)}
+   plinkDraw(lead,146,21,x,PS,320,11);
+   if(!rm){x.fillStyle='#2c1832';x.font='bold 16px sans-serif';for(let k=0;k<3;k++){const ny=110-((t*30+k*30)%60);x.globalAlpha=Math.max(0,(ny-50)/60);x.fillText('\u266A',lead-60-k*70,ny)}x.globalAlpha=1}
+   conf.forEach(p=>{p.y+=p.v/60;p.r+=.05;if(p.y>205){p.y=-8;p.x=Math.random()*320}x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=COL[p.c]||'#f5c';x.fillRect(-3,-2,6,4);x.restore()});
+   requestAnimationFrame(f)};f()})}
 
 // ---- Snow Day Parade screens ----
 function eventMap(){if(!evOn()&&(S.snow||0)<3)return home();track('ev-open');const CB=EVC.b,done=Math.min(3,S.snow||0),all=done>=3,EP={say:all?'Snow hat on!':'A Snow hat for me?',t:2.4,hop:1,fit:Object.assign({},S.fit,{hat:4})};
