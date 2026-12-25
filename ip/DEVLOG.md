@@ -234,3 +234,11 @@ Built: Settings "Keep my parade (save link)" -> screen with Plink ("Keep me safe
 Tracking: keep-open, keep-nudge, keep-copy, keep-shared, keep-load-open, keep-load, keep-bad (vr_collect.py pp list). All old events kept.
 Tested (Playwright chromium via local http, Instagram UA, 390x844 + 1280x720): ?s=tt cold start -> real-tap greedy bot cleared Ch1 board 1 ("Bun joins the parade!") on both sizes; home -> daily -> nudge once, second home no nudge; settings button; save link loaded in a fresh browser (ch1=1, hash cleared); bad link message; 0 console errors; screenshots looked at.
 Next: read keep-* and story events when 12-25+ data lands; fix the biggest leak first. Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
+
+## 2026-12-25 (11:41 run) - "Plink helps: easy try" after 2 fails (customer value: no one gets stuck; Candy-Crush-like personalized difficulty lesson)
+Data first: no 12-25 play_data yet; pp 12-24 unchanged (new 7, ret-d1 1, no story events). Leak = before the game (owner levers); inside, a stuck board is where a new fan quits.
+Built: each story board counts fails (save key fl, cleared on win). From the 2nd fail on the same board the fail card shows Plink "This one is hard! Let me help you." + big green "Plink helps: easy try" (2 more slots, same picture, same friend; Try again becomes the outline button). Starting it: Plink "I help you! 2 more slots!". Free, no mark on the save, never sold. Works in every chapter + Snow Day.
+Tracking: help-offer, help-on, help-win (vr_collect.py pp list). All old events kept.
+Research: Netzer/Ascarza/Runge field test (300k players: easier boards for at-risk players = +1 play day/month, ads +21%, IAP up to +79%) -> GAME_IP_STRATEGY.
+Tested (Playwright chromium via local http, 390x844 + 1280x720, ?s=tt fresh storage): real-tap greedy bot cleared Ch1 board 1 on both sizes; 2 fails on Clock Tower -> help card; easy try = 7 slots (was 5) -> bot cleared it, fail count cleared; 0 console errors; screenshots looked at.
+Next: read help-* / story events when data lands; fix the biggest leak first. Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
