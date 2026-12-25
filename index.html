@@ -136,8 +136,12 @@ if(window.claude?.hot?.data?.S)Object.assign(S,window.claude.hot.data.S);
 const save=()=>{try{localStorage.setItem('pp2',JSON.stringify(S))}catch(e){}};
 window.claude?.hot?.snapshot?.(()=>({S}));
 // anonymous counts only (no personal data): GoatCounter, events as paths under /pp/
-function track(ev){try{if(!/^https?:/.test(location.href)||/localhost|127\.0\.0\.1/.test(location.hostname))return;const i=new Image();try{fetch('https://abacus.jasoncameron.dev/hit/tremenvr-play/pp.v1.'+ev.replace(/[^A-Za-z0-9_.-]/g,'.'),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}
+// 12-26: a cold start fired ~8 hits in the same millisecond and some were lost (12-25: instant +2 but cold-start +1). Hits now go out one by one, 260 ms apart; the rest are flushed when the page hides.
+const TQ=[];let TQt=0;function trackSend(ev){try{const i=new Image();try{fetch('https://abacus.jasoncameron.dev/hit/tremenvr-play/pp.v1.'+ev.replace(/[^A-Za-z0-9_.-]/g,'.'),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}
  i.src='https://thehush.goatcounter.com/count?p='+encodeURIComponent('/pp/'+ev)+'&t='+encodeURIComponent('Paint Parade')+'&e=true&rnd='+Math.random().toString(36).slice(2)}catch(e){}}
+function trackPump(){TQt=0;const ev=TQ.shift();if(ev===undefined)return;trackSend(ev);if(TQ.length)TQt=setTimeout(trackPump,260)}
+function trackFlush(){if(TQt){clearTimeout(TQt);TQt=0}while(TQ.length)trackSend(TQ.shift())}
+function track(ev){try{if(!/^https?:/.test(location.href)||/localhost|127\.0\.0\.1/.test(location.hostname))return;TQ.push(ev);if(!TQt)TQt=setTimeout(trackPump,TQ.length>1?260:0)}catch(e){}}
 {const t=new Date().toLocaleDateString('en-CA');if(!S.first){S.first=t;track('new');try{const src=new URLSearchParams(location.search).get('s')||(/itch\.zone|hwcdn|itch\.io/.test(location.hostname+document.referrer)?'itch':/crazygames/.test(location.hostname+document.referrer)?'crazy':/reddit/.test(document.referrer)?'reddit':'');if(src&&/^[a-z0-9-]{1,12}$/.test(src)){track('src-'+src);S.src=src;if(src==='fr'){const r=new URLSearchParams(location.search).get('r')||'';if(/^[a-z0-9]{6}$/.test(r)&&r!==S.rid){S.refBy=r;S.stars=(S.stars||0)+3;if(/^https?:/.test(location.href)&&!/localhost|127\.0\.0\.1/.test(location.hostname))fetch('https://abacus.jasoncameron.dev/hit/tremenvr-play/pp.v1.ref.'+r,{mode:'no-cors',keepalive:true}).catch(()=>{})}}}}catch(e){}}const dd=Math.round((new Date(t+'T12:00')-new Date(S.first+'T12:00'))/864e5);if(S.seen!==t){S.seen=t;track('day');if(dd===1)track('ret-d1');if(dd===7)track('ret-d7');if(dd===30)track('ret-d30');if(dd>=1&&dd<=7)track('ret-w1')}try{localStorage.setItem('pp2',JSON.stringify(S))}catch(e){}}
 const RM=()=>S.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
 function rnd(seed){let s=Math.abs(Math.floor(seed))%2147483646+1;return()=>(s=s*16807%2147483647)/2147483647}
@@ -698,7 +702,9 @@ function intro(){track('story-start');const clip=/^(tt|tiktok|ig|yt|th|bs|sv|x|f
 // 12-25 cold open (Apple 'start play at launch' + Google Play 'first ten minutes', GAME_IP_STRATEGY #64/#65): a new player lands ON board 1 - the picture is in colour, the Grey drains it in 2 s, Plink says hi, TAP ring. 0 taps before play (was 2 story pages).
 function coldStart(){track('story-start');track('cold-start');const src=S.src||'',clip=/^(tt|tiktok|ig|yt|th|bs|sv|x|fb|pin)$/.test(src);if(src==='stk')track('stk-hello');if(clip)track('clip-hello');if(src==='fr')track('fr-hello');if(src==='pic')track('pic-hello');
  startStory(0,'cold');banner=null;RUN.cold=performance.now();PL.say='';const hi=clip?'Hi! You saw me in a video!':src==='fr'?'Hi! Your friend sent you! +3 stars':src==='pic'?'Hi! Your friend painted this!':src==='stk'?'Hi! You got my sticker!':src==='vote'?'Hi! Paint one, then vote!':"Hi! I'm Plink!";
- setTimeout(()=>{if(RUN&&RUN.mode==='story')plinkSay(hi,2.4)},300);setTimeout(()=>{if(RUN&&RUN.mode==='story'&&RUN.story===0&&L&&!L.done)plinkSay('Help me paint it back!',3.4)},2800)}
+ setTimeout(()=>{if(RUN&&RUN.mode==='story')plinkSay(hi,2.4)},300);setTimeout(()=>{if(RUN&&RUN.mode==='story'&&RUN.story===0&&L&&!L.done)plinkSay('Help me paint it back!',3.4)},2800);
+ // 12-26: 0 of the 12-25 new players tapped at all (tap1 0). If no tap after 7 s, Plink asks again and we count it.
+ setTimeout(()=>{if(!S.tap1&&RUN&&RUN.mode==='story'&&L&&!L.done&&!paused){track('notap-7s');plinkSay('Tap the big blob! Down there!',4);if(tut)tut.t=0}},7000)}
 
 // ---- chapter 1 map ----
 function storyMap(c){c=c??curCh();if(!chOpen(c))c=0;const C=CHS[c],CB=C.b,done=S[C.k]||0;show(`<div class="duo" style="grid-template-columns:repeat(${CHS.length},minmax(0,1fr))">${CHS.map((X,j)=>`<button class="btn ${j===c?'':'g'}" style="min-height:40px;padding:6px;font-size:14px" data-a="map" data-c="${j}" ${chOpen(j)?'':'disabled'}>${CHS.length>4?'Ch. ':'Chapter '}${j+1}</button>`).join('')}</div><h2>Chapter ${c+1}</h2><p>${C.name} · ${done}/6 painted</p><div class="bar" style="width:min(300px,100%)"><i style="width:${done/6*100}%"></i></div>
@@ -1009,10 +1015,14 @@ function startDaily(){const d=todayStr();startRun('daily',Number(d.replace(/-/g,
 function toLogical(e){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*sc)/2,oy=(H-640*sc)/2;return{x:((e.clientX-r.left)*d-ox)/sc,y:((e.clientY-r.top)*d-oy)/sc}}
 cv.addEventListener('pointerdown',e=>{audio();if(!L||L.done||paused||!ov.hidden)return;if(!S.tap1){S.tap1=1;save();track('tap1')}const p=toLogical(e),hit=r=>p.x>=r.x-4&&p.x<=r.x+r.w+4&&p.y>=r.y-4&&p.y<=r.y+r.h+4;
  if(p.x<56&&p.y<58)return pause();
+ let any=false;L.slots.forEach((s,i)=>{if(s&&hit(slotRect(i)))any=true});
  L.slots.forEach((s,i)=>{if(s&&hit(slotRect(i))&&send(s))L.slots[i]=null});
- L.cols.forEach((c,i)=>{if(c.length&&hit(colRect(i))&&send(c[0]))c.shift()})});
+ L.cols.forEach((c,i)=>{if(hit(colRect(i)))any=true});
+ L.cols.forEach((c,i)=>{if(c.length&&hit(colRect(i))&&send(c[0]))c.shift()});
+ // 12-26: a tap near the blobs that hits no column (fat finger, gap between columns) sends from the nearest column, so the first tap always does something.
+ if(!any&&p.y>=colRect(0).y-24){let bi=-1,bd=1e9;L.cols.forEach((c,i)=>{if(!c.length)return;const r=colRect(i),d=Math.abs(p.x-(r.x+r.w/2));if(d<bd){bd=d;bi=i}});if(bi>=0&&send(L.cols[bi][0])){L.cols[bi].shift();if(!S.tnr){S.tnr=1;save();track('tap-near')}}}});
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'){if(paused){paused=false;ov.hidden=true}else pause()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(RUN&&L&&!S.tap1&&!S.lnt){S.lnt=1;save();track('left-notap')}pause();trackFlush()}});addEventListener('pagehide',()=>{if(RUN&&L&&!S.tap1&&!S.lnt){S.lnt=1;save();track('left-notap')}trackFlush()});
 
 /* ---------- drawing ---------- */
 const THEMES=[{bg:'#ffe3c7',st:'#ffd9b8',belt:'#5b4a63',dash:'#7d6a86',board:'#4a4560',slot:'#f7d3b0',deck:'#f2c79e'},
@@ -1095,7 +1105,7 @@ function draw(){const W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*
  // tutorial
  if(tut){const msg=tut.step===0?'Tap a blob to send it':tut.step===1?'It pops pixels of its own colour':'Leftover ammo waits in a slot. Don\'t fill them all!';
   if(tut.step===1&&tut.t>6)tut={step:3,t:0};if(tut.step===2&&tut.t>6)tut={step:3,t:0};
-  if(tut.step<3){ctx.fillStyle='rgba(44,24,50,.9)';ctx.beginPath();ctx.roundRect(20,490,320,26,13);ctx.fill();ctx.fillStyle='#fff';ctx.font='600 13px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(msg,180,508);
+  if(tut.step<3){ctx.fillStyle='rgba(44,24,50,.9)';ctx.beginPath();ctx.roundRect(20,490,320,26,13);ctx.fill();ctx.fillStyle='#fff';ctx.font='600 13px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(msg,tut.step===0?222:180,508);
    if(tut.step===0){const r=colRect(0),bob=Math.sin(now/180)*7,cx=r.x+r.w/2,cy=r.y+30,pr=26+6*Math.abs(Math.sin(now/260));
     // 12-23 funnel: 7 new players, 0 cleared board 1 -> the tiny arrow was easy to miss on a phone. Big pulsing ring + arrow + "TAP!" on the first blob.
     ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,pr,0,Math.PI*2);ctx.stroke();
