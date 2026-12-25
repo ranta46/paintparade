@@ -1,5 +1,7 @@
 # Paint Parade: goals (set 2026-12-12)
 
+> TOP RULE (owner 2026-12-25): the purpose is to maximise the customer's experience value. Read https://github.com/ranta46/TremenVR/blob/main/CUSTOMER_VALUE.md (the whole journey: finding us, first minute, use, paying, after buying, staying, sharing) and do at least one customer-value improvement per run.
+
 Purpose (CHANGED 2026-12-23 by the owner): the old "money only" rule is CANCELLED. Paint Parade is now a character IP business:
 Plink! Paint Parade exists to grow Plink into an IP people love AND pay for (game + story + shorts + books/goods later).
 Revenue still matters and still helps fund the VR business, but it comes from people loving the character, not from any game that happens to earn.
