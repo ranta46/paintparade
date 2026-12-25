@@ -46,7 +46,7 @@ const fs = require('fs'), path = require('path');
       if (best) { __bot[best[0]](best[1]); return {sent: true}; }
       return {wait: true};
     }, sloppy);
-    if (st.card) { if (!cardAt) cardAt = Date.now(); if (Date.now() - cardAt > 2600) { cardAt = 0; const won = await p.evaluate(() => __g().L && __g().L.done && __bot.left() === 0); si = won ? Math.min(Math.floor(si / 6) * 6 + 5, si + 1) : si; await story(si); } await p.waitForTimeout(120); continue; }
+    if (st.card) { if (!cardAt) cardAt = Date.now(); if (Date.now() - cardAt > 2600) { cardAt = 0; const won = await p.evaluate(() => __g().L && __g().L.done && __bot.left() === 0); si = won ? Math.min(Math.floor(si / 6) * 6 + (Math.floor(si / 6) === 9 ? 2 : 5), si + 1) : si;   /* 12-25: chapter 9 = Snow Day event, 3 boards (seed 54..56) */ await story(si); } await p.waitForTimeout(120); continue; }
     if (st.offer) { await p.waitForTimeout(1600); const pick = st.offer[Math.floor(Math.random() * st.offer.length)]; await p.evaluate(k => __bot.up(k), pick); }
     else if (st.over) { if (!loseAt) loseAt = Date.now(); if (Date.now() - loseAt > 3500) { loseAt = 0; await p.evaluate(m => __bot.start(m), mode === 'daily' ? 'normal' : mode); } }
     else if (st.menu) { await p.evaluate(() => __bot.start('normal')); }

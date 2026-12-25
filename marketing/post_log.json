@@ -359,5 +359,36 @@
   "format": "plink-story",
   "hook": "Plink vs the Grey: grey pixel art turns back to colour",
   "file": "paintparade/2026-12-24/plink_story_a.mp4"
+ },
+ {
+  "date": "2026-12-25",
+  "slot": "21:40",
+  "format": "plink-guess",
+  "hook": "WHAT IS PLINK PAINTING?",
+  "file": "paintparade/2026-12-25/plink_guess_snow.mp4",
+  "note": "NEW format GUESS (AEON Mall Akinator VTuber guess-along; Virlo 0-100% loading): Snow Day Snowman/Ice Rink/Winter Tree, name hidden until clear, 'WHAT IS IT? N% colour', Plink 'Guess! Comment it!'; animated search-bar end card; 28.6 s"
+ },
+ {
+  "date": "2026-12-26",
+  "slot": "12:20",
+  "format": "plink-guess",
+  "hook": "GUESS PLINK'S PICTURE",
+  "file": "paintparade/2026-12-25/plink_guess_kite.mp4",
+  "note": "short side 15.6 s, Ch2 Kite Shop"
+ },
+ {
+  "date": "2026-12-26",
+  "slot": "17:40 youtube",
+  "format": "plink-guess",
+  "hook": "Can you guess what Plink is painting? #shorts",
+  "file": "paintparade/2026-12-25/plink_guess_yt.mp4",
+  "note": "35.6 s, own post, ENTERTAINMENT, no URL"
+ },
+ {
+  "date": "2026-12-26",
+  "slot": "18:00 pinterest",
+  "format": "plink-guess",
+  "hook": "Guess what Plink is painting: winter pixel art game",
+  "file": "paintparade/2026-12-25/plink_guess_snow.mp4"
  }
 ]

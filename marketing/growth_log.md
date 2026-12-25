@@ -1,6 +1,21 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-25 (run 10:11 JST)
+| Metric | Actual | 2-week target (12-26) |
+|---|---|---|
+| Players total (works.pp new) | 7 (unchanged since 12-22) | 1,000 |
+| Runs | 8 | - |
+| D1 return | 1 ret-d1 | 30% |
+| tap1 / board-1 | not in the file (owner PC collector still old?) | - |
+| TT views 7 d | 2,178 (12-24: 2,339) | - |
+| IG views 7 d | 1,746 (12-24: 1,743) | - |
+| YT | nothing listed after 12-19 | - |
+| Plink likeability | 0 / 1,000 views | >0 |
+Dropped: FLASH (2 posts under 100 TT and IG). Story 12-24 21:40 at 12 h: TT 31 / IG 82, skip 68% -> judge 12-26.
+Shipped: NEW GUESS format (Snow Day event boards, Akinator-style guess-along + % colour counter); FUNNEL: animated search-bar end card. record.js: chapter 9 (Snow Day, seed 54..56) no longer crashes after board 3.
+Posts: 12-25 21:40 guess-snow 28.6 s, 12-26 12:20 guess-kite 15.6 s, YT 12-26 17:40 guess 35.6 s (own post), pin 12-26 18:00 guess-snow.
+
 ## 2026-12-24 (run 10:10 JST)
 | Metric | Actual | 2-week target (12-26) |
 |---|---|---|

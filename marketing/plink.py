@@ -133,6 +133,14 @@ LINES = {"open_reveal": ["YES! POP IT!", "ZERO! YES!", "WOOO! Pop it!"],
 # Chapter 1 (index.html CH1 + MEM): board name, resident, Plink's board line
 STORY = [("BAKERY", "Bun", "Bun's bakery is grey!"), ("FLOWER SHOP", "Petal", "Petal's flowers lost their red!"), ("ICE CREAM CART", "Scoop", "No colour, no ice cream!"),
          ("FISH POND", "Finn", "The pond is grey. Finn is sad!"), ("PAINTER HOUSE", "Dot", "Even the roof is grey!"), ("CLOCK TOWER", "Tock", "The Grey went up there!")]
+# 12-25 Snow Day event (index.html EVC, record seed 54..56) + Chapter 2 Market Street (seed 6..11)
+STORYX = {54: ("SNOWMAN", "Dice", "Dice made a snowman!"), 55: ("ICE RINK", "Revvy", "The ice is grey!"), 56: ("WINTER TREE", "Penny", "The tree lost its lights!"),
+          6: ("FRUIT STAND", "Nickel", "The fruit is grey!"), 7: ("PEPPER STALL", "Chili", "No red peppers!"), 8: ("KITE SHOP", "Gusty", "Grey kites?!"),
+          9: ("TOY SHOP", "Mags", "The toys are grey!"), 10: ("GOLD SHOP", "Goldie", "Where is the gold?!"), 11: ("RAINBOW BRIDGE", "Shelly", "The bridge is grey!")}
+def story_row(d): return STORY[d] if d < len(STORY) else STORYX.get(d, ("PICTURE", "A friend", "It's all grey!"))
+# 12-25 GUESS format (Real Sound Feb 2026: "AEON Mall Akinator" VTuber 3.21M - viewers guess along, premise clear in seconds, comment bait;
+# Virlo Dec 2026 rising "0 to 100 percent loading transformation"): the board name is hidden, counter = "WHAT IS IT? N% colour", name revealed on clear.
+GUESS = os.environ.get("GUESS", "") == "1"
 ENDCARD = float(os.environ.get("ENDCARD", "2.6"))
 
 def main():
@@ -221,7 +229,7 @@ def main():
         cues = [(0.05, LINES["open_story"][0], "shock")]
         segp = [p for p in parts if p[4] not in ("tail", "cold")]
         for k_, p in enumerate(segp):
-            o, a, b, sp, d = p; nm, mem, line = STORY[d]
+            o, a, b, sp, d = p; nm, mem, line = story_row(d)
             if k_: cues.append((o + .1, line, "shock"))
             elif b - a > 0: cues.append((o + 1.6, line, "shock"))
             cues.append((o + (b - a) / sp * .5, random.choice(LINES["mid_story"]), "hype"))
@@ -231,10 +239,21 @@ def main():
             ce = o + (b - a) / sp
             cues.append((ce + .05, random.choice(LINES["clear_story"]), "hype"))
             if p is segp[-1]: cues.append((ce + 1.5, f"{mem} joins the parade!", "smile")); cues.append((ce + 2.9 if len(segp) == 1 else ce + 2.6, LINES["end_story"][0], "flat"))
+        if GUESS:                                  # guess-along: no spoilers before the clear, Plink asks viewers to comment
+            cues = [(0.05, "What IS this?", "shock")]
+            for k_, p in enumerate(segp):
+                o, a, b, sp, d = p; nm, mem, line = story_row(d); ce = o + (b - a) / sp
+                if k_: cues.append((o + .1, "Next one! Guess!", "hype"))
+                cues.append((o + (b - a) / sp * .45, "Guess! Comment it!" if k_ == 0 else "Hmm... a hat?" if d == 54 else "Got it yet?", "hype"))
+                for st in np.arange(a, b, .1):
+                    lf = left_at(samples, st)
+                    if 0 < lf <= 3: cues.append((out_t(st, p), "Last one... come on!", "shock")); break
+                cues.append((ce + .05, f"It's {'an' if nm[0] in 'AEIOU' else 'a'} {nm.lower()}!", "hype"))
+                if p is segp[-1]: cues.append((ce + 1.5, f"{mem} joins the parade!", "smile")); cues.append((ce + 2.7, "Did you guess it?", "smile"))
     if ENDCARD: cues.append((game_dur + .15, LINES["endcard"][0], "hype"))
     cues.sort()
     cache = os.path.join(HERE, ".voice_cache"); kept, busy = [], -1
-    prio = lambda txt: txt in LINES["endcard"] or "joins the parade" in txt or txt in LINES["end_story"] or txt.startswith("...") or any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
+    prio = lambda txt: txt.startswith("It's a") or txt == "Did you guess it?" or txt in LINES["endcard"] or "joins the parade" in txt or txt in LINES["end_story"] or txt.startswith("...") or any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
     for t, txt, mood in cues:
         if not txt: kept.append((t, txt, mood, np.zeros(1, np.float32), 1.2)); continue     # silent reaction (glance only)
         x = say_wav(txt, cache); ln = len(x) / SR
@@ -291,8 +310,9 @@ def main():
         if story:
             cs = next((p for p in parts if p[4] not in ("tail", "cold") and p[0] <= t), None)
             cur_seg = [p for p in parts if p[4] not in ("tail", "cold") and p[0] <= t]
-            nm = STORY[cur_seg[-1][4]][0] if cur_seg else STORY[segs[0]["d"]][0]
+            nm = story_row(cur_seg[-1][4])[0] if cur_seg else story_row(segs[0]["d"])[0]
             txt = f"{nm}: COLOUR BACK!" if cleared else f"{nm}: {lf} grey left"
+            if GUESS: txt = f"IT'S {'AN' if nm[0] in 'AEIOU' else 'A'} {nm}!" if cleared else f"WHAT IS IT?  {int(100 * max(0, min(1, 1 - lf / max(1, total))))}% colour"
         fn_ = f_num
         while d.textlength(txt, font=fn_) > W * .94: fn_ = ImageFont.truetype(FONT, fn_.size - 4)
         col = (255, 90, 100) if lost else (120, 255, 140) if cleared else (255, 210, 63)
@@ -300,6 +320,9 @@ def main():
         frac = 1 if cleared else max(0, min(1, 1 - lf / max(1, total)))
         d.rounded_rectangle((90, 178, W - 90, 196), 11, fill=(80, 60, 95)); d.rounded_rectangle((90, 178, 90 + int((W - 180) * frac), 196), 11, fill=col)
         d.text(((W - d.textlength(cut.FOOTER, font=f_small)) / 2, 204), cut.FOOTER, font=f_small, fill=(255, 210, 63), stroke_width=3, stroke_fill=(20, 10, 26))
+        if GUESS and story and not cleared:     # hide the in-game board name (header, top right) = no spoiler
+            sx, sy = GW / 720, GH / 1280
+            d.rectangle((GX + int(470 * sx), TOP + int(78 * sy), GX + int(712 * sx), TOP + int(122 * sy)), fill=(224, 245, 232, 255))
         # Plink: current cue
         cur = None
         for c_ in kept:
@@ -344,7 +367,16 @@ def main():
             for txt_, fnt, y_, colr in (("PAINT PARADE", f_end, int(H * .27), (255, 210, 63)), ("free browser game · no ads", f_small2, int(H * .27) + 150, (255, 255, 255)),
                                         ("search:", f_small2, int(H * .40), (200, 190, 220)), ('"paint parade game"', f_mid, int(H * .40) + 66, (255, 255, 255)),
                                         ("ranta46.github.io/paintparade", f_small2, int(H * .40) + 190, (255, 210, 63))):
+                if txt_ == '"paint parade game"': continue
                 d.text(((W - d.textlength(txt_, font=fnt)) / 2, y_), txt_, font=fnt, fill=colr + (a_,), stroke_width=6, stroke_fill=(20, 10, 26, a_))
+            # 12-25 FUNNEL: a phone search bar types "paint parade game" letter by letter, then a finger taps search (show the action, not just the words)
+            q = "paint parade game"; k_ = int(min(len(q), max(0, (t - game_dur - .2) / 1.3 * len(q))))
+            sy0 = int(H * .40) + 62; d.rounded_rectangle((70, sy0, W - 70, sy0 + 112), 56, fill=(255, 255, 255, a_), outline=(255, 210, 63, a_), width=6)
+            d.ellipse((104, sy0 + 30, 146, sy0 + 72), outline=(120, 110, 140, a_), width=6); d.line((140, sy0 + 66, 160, sy0 + 86), fill=(120, 110, 140, a_), width=7)
+            fq = ImageFont.truetype(FONT, 64); d.text((184, sy0 + 20), q[:k_] + ("|" if int(t * 4) % 2 else ""), font=fq, fill=(40, 20, 50, a_))
+            if k_ >= len(q):
+                fx, fy = W - 190, sy0 + 70 + int(12 * abs(math.sin(t * 10)))
+                d.ellipse((fx, fy, fx + 70, fy + 70), fill=(255, 210, 63, 200), outline=(20, 10, 26, 255), width=5)
             im.alpha_composite(spr, (px, py))
             d.text((int(R * .55), FEET + int(R * .1)), "PLINK", font=f_tag, fill=(255, 210, 63), stroke_width=4, stroke_fill=(20, 10, 26))
             if cur and cur[1]:
