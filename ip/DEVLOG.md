@@ -242,3 +242,11 @@ Tracking: help-offer, help-on, help-win (vr_collect.py pp list). All old events 
 Research: Netzer/Ascarza/Runge field test (300k players: easier boards for at-risk players = +1 play day/month, ads +21%, IAP up to +79%) -> GAME_IP_STRATEGY.
 Tested (Playwright chromium via local http, 390x844 + 1280x720, ?s=tt fresh storage): real-tap greedy bot cleared Ch1 board 1 on both sizes; 2 fails on Clock Tower -> help card; easy try = 7 slots (was 5) -> bot cleared it, fail count cleared; 0 console errors; screenshots looked at.
 Next: read help-* / story events when data lands; fix the biggest leak first. Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
+
+## 2026-12-25 (12:41 run) - "Plink learns your name" (customer value: connection - the character remembers you)
+Data first: no 12-25 play_data yet; pp 12-24 unchanged (new 7, ret-d1 1, no story events). Leak = before the game (owner levers).
+Built: after Ch1 board 1, the next Bandstand visit asks once (never before play, never in #rec): "Plink wants to know you!" + "What is your name? I want to say it at every parade!", name box (12 letters, letters/numbers only, kept only on this phone), live "Hi, Mia!", "That's me!" / "Not now". Then Plink greets by name on home (once per session), cheers on board wins ("Thank you, Mia!"), and the before/after share card says "Mia painted it back! / Bun joined Mia's parade!" (long names shrink). Settings: "Tell Plink your name" / "My name: Mia". Name rides in the save link. __g() also exposes PLH, settings, picCard (tests).
+Tracking: name-ask, name-edit, name-set, name-change, name-skip (vr_collect.py pp list). All old events kept.
+Research: Bside AI companion (D1 ~60% self-reported; doing > chatting) -> GAME_IP_STRATEGY #74.
+Tested (Playwright chromium via local http, fresh storage, ?s=tt, 390x844 + 1280x720): real-tap greedy bot cleared Ch1 board 1 on both sizes; daily -> name ask; empty -> "Type your name first!"; "Mia<b>" -> "Miab" (sanitised); Enter saves -> home "Hi, Miab! Yay!"; reload -> greeting by name; settings button; 12-letter name fits the share card; 0 console errors; screenshots looked at.
+Next: read name-set vs name-skip + ret-d1 when data lands; fix the biggest leak first. Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
