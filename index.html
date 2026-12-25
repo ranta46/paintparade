@@ -726,28 +726,37 @@ function storyLose(){const c=RUN.chap||0;track(CHX(c).k+'-fail-'+(RUN.story+1));
   ${helpOk?(track('help-offer'),`<button class="btn" data-a="go" data-help="1" data-c="${c}" data-b="${i}">Plink helps: easy try<small>2 more slots. Same picture, same friend!</small></button>`):''}
   ${!RUN.quit&&!RUN.revived?(track('ad-offer-revive'),`<button class="btn y" data-a="adrev">&#9654; Watch a short ad: +1 slot<small>Keep this board and go on!</small></button>`):''}<button class="btn${helpOk?' g':''}" data-a="go" data-c="${c}" data-b="${i}">Try again</button><button class="btn b" data-a="members">Change my team</button><button class="btn g" data-a="map" data-c="${c}">Map</button>`,
   ()=>plinkDraw(32,38,20,$('lp').getContext('2d'),{say:'',t:1,hop:0},64)),RUN.quit?0:600)}
-function chapterEnd(){track('ch1-done');const t0=performance.now(),ks=CH1.map(b=>b[1]),nm=ks.map(k=>MEM[k][0]),cheer={h:0,tapped:0};
+function chapterEnd(){track('ch1-done');const ks=CH1.map(b=>b[1]),nm=ks.map(k=>MEM[k][0]);
  show(`<canvas id="ce" width="320" height="200" style="width:min(320px,100%);height:auto;border-radius:16px;touch-action:manipulation"></canvas><h2>Hue Town has colour again!</h2>
  <div class="say"><canvas id="cep" width="64" height="64"></canvas><span>Look! It's OUR parade! Thank you${S.nm?', '+S.nm:''}!</span></div>
  <p style="font-size:13px">Your parade: ${nm.join(', ')}</p>
  <p>But look... grey footprints. They go out of town. Who is the Grey?</p><p><b style="color:var(--gold)">Chapter 2 is open: Market Street!</b></p>
- <button class="btn y" data-a="ch2go">Follow the footprints!</button><button class="btn g" data-a="starter">Later</button>`,()=>{const c=$('ce'),x=c.getContext('2d'),rm=RM();
-  plinkDraw(32,38,20,$('cep').getContext('2d'),{say:'',t:0,hop:0},64);
+ <button class="btn y" data-a="ch2go">Follow the footprints!</button><button class="btn g" data-a="starter">Later</button>`,()=>{plinkDraw(32,38,20,$('cep').getContext('2d'),{say:'',t:0,hop:0},64);paradeDraw($('ce'),ks,CH1,'parade-tap',1)})}
+// Victory parade canvas: Plink leads members ks across the chapter's repainted pictures (pics). Tap = all hop.
+function paradeDraw(c,ks,pics,ev,steps){const x=c.getContext('2d'),rm=RM(),t0=performance.now(),cheer={h:0,tapped:0},n=ks.length,big=n>8,sz=big?40:52,gap=big?27:40,H=c.height,gy=H-68;
   const mc=ks.map(()=>{const o=document.createElement('canvas');o.width=o.height=44;return o}),PS={say:'',t:0,hop:0};
-  const conf=[...Array(rm?0:28)].map((_,i)=>({x:Math.random()*320,y:Math.random()*-200,v:30+Math.random()*40,c:'prywgbo'[i%7],r:Math.random()*6}));
+  const conf=[...Array(rm?0:28)].map((_,i)=>({x:Math.random()*320,y:Math.random()*-H,v:30+Math.random()*40,c:'prywgbo'[i%7],r:Math.random()*6}));
   const march=w=>{[523,659,784,659,523,659,784,1047].forEach((f,i)=>{tone(f,.12,.045,'triangle',w+i*.22);if(i%2===0)tone(98,.08,.06,'square',w+i*.22)})};march(.1);
-  c.addEventListener('pointerdown',()=>{audio();cheer.h=1;PS.hop=1;tone(784,.1,.05,'triangle');tone(1047,.14,.05,'triangle',.1);if(!cheer.tapped){cheer.tapped=1;track('parade-tap')}});
-  const f=()=>{if(!c.isConnected)return;const t=(performance.now()-t0)/1000;x.fillStyle='#ffe9d2';x.fillRect(0,0,320,200);
-   CH1.forEach((b,i)=>{const s=4;b[4].forEach((r,a)=>[...r].forEach((ch,j)=>{if(ch!=='.'){x.fillStyle=COL[ch];x.fillRect(8+i*52+j*s,8+a*s,s-1,s-1)}}))});
-   x.strokeStyle='#b58b6a';x.lineWidth=1.5;x.beginPath();x.moveTo(0,66);x.quadraticCurveTo(160,96,320,66);x.stroke();for(let k=0;k<13;k++){const bx=8+k*24.5,by=66+Math.sin(Math.PI*bx/320)*15;x.fillStyle=COL['roygbvp'[k%7]];x.beginPath();x.moveTo(bx-7,by);x.lineTo(bx+7,by);x.lineTo(bx,by+13+(rm?0:Math.sin(t*4+k)*2));x.fill()}
-   x.fillStyle='#f2c79c';x.fillRect(0,118,320,82);x.fillStyle='#e8b386';for(let k=0;k<8;k++)x.fillRect(((k*48-t*20)%384+384)%384-32,176,24,4);
-   x.fillStyle='rgba(60,55,70,.55)';for(let k=0;k<5;k++){x.beginPath();x.ellipse(250+k*16,196-(k%2)*5,3,5,.4,0,7);x.fill()}
-   cheer.h*=.93;const lead=rm?250:(t*55%680)-30;
-   for(let i=ks.length-1;i>=0;i--){const mx=lead-42-i*40,bob=rm?0:Math.abs(Math.sin(t*6+i*.9))*5+cheer.h*10;if(mx<-40||mx>360)continue;drawMember(mc[i],ks[i]);x.drawImage(mc[i],mx-26,132-bob,52,52)}
-   plinkDraw(lead,146,21,x,PS,320,11);
-   if(!rm){x.fillStyle='#2c1832';x.font='bold 16px sans-serif';for(let k=0;k<3;k++){const ny=110-((t*30+k*30)%60);x.globalAlpha=Math.max(0,(ny-50)/60);x.fillText('\u266A',lead-60-k*70,ny)}x.globalAlpha=1}
-   conf.forEach(p=>{p.y+=p.v/60;p.r+=.05;if(p.y>205){p.y=-8;p.x=Math.random()*320}x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=COL[p.c]||'#f5c';x.fillRect(-3,-2,6,4);x.restore()});
-   requestAnimationFrame(f)};f()})}
+  c.addEventListener('pointerdown',()=>{audio();cheer.h=1;PS.hop=1;tone(784,.1,.05,'triangle');tone(1047,.14,.05,'triangle',.1);if(!cheer.tapped){cheer.tapped=1;track(ev)}});
+  const loop=320+60+42+n*gap,g2=rm?Math.min(gap,230/Math.max(1,n)):gap;
+  const f=()=>{if(!c.isConnected)return;const t=(performance.now()-t0)/1000;x.fillStyle='#ffe9d2';x.fillRect(0,0,320,H);
+   pics.forEach((b,i)=>{const s=4;b[4].forEach((r,a)=>[...r].forEach((ch,j)=>{if(ch!=='.'){x.fillStyle=COL[ch];x.fillRect(8+i*52+j*s,8+a*s,s-1,s-1)}}))});
+   const by0=66;x.strokeStyle='#b58b6a';x.lineWidth=1.5;x.beginPath();x.moveTo(0,by0);x.quadraticCurveTo(160,by0+30,320,by0);x.stroke();for(let k=0;k<13;k++){const bx=8+k*24.5,by=by0+Math.sin(Math.PI*bx/320)*15;x.fillStyle=COL['roygbvp'[k%7]];x.beginPath();x.moveTo(bx-7,by);x.lineTo(bx+7,by);x.lineTo(bx,by+13+(rm?0:Math.sin(t*4+k)*2));x.fill()}
+   x.fillStyle='#f2c79c';x.fillRect(0,gy-14,320,H-gy+14);x.fillStyle='#e8b386';for(let k=0;k<8;k++)x.fillRect(((k*48-t*20)%384+384)%384-32,H-24,24,4);
+   if(steps){x.fillStyle='rgba(60,55,70,.55)';for(let k=0;k<5;k++){x.beginPath();x.ellipse(250+k*16,H-4-(k%2)*5,3,5,.4,0,7);x.fill()}}
+   cheer.h*=.93;const lead=rm?300:(t*(big?70:55)%loop)-30;
+   for(let i=n-1;i>=0;i--){const mx=lead-42-i*g2,bob=rm?0:Math.abs(Math.sin(t*6+i*.9))*5+cheer.h*10;if(mx<-40||mx>360)continue;drawMember(mc[i],ks[i]);x.drawImage(mc[i],mx-sz/2,gy+(52-sz)-bob,sz,sz)}
+   plinkDraw(lead,gy+14,21,x,PS,320,11);
+   if(!rm){x.fillStyle='#2c1832';x.font='bold 16px sans-serif';for(let k=0;k<3;k++){const ny=gy-22-((t*30+k*30)%60);x.globalAlpha=Math.max(0,(ny-(gy-82))/60);x.fillText('\u266A',lead-60-k*70,ny)}x.globalAlpha=1}
+   conf.forEach(p=>{p.y+=p.v/60;p.r+=.05;if(p.y>H+5){p.y=-8;p.x=Math.random()*320}x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=COL[p.c]||'#f5c';x.fillRect(-3,-2,6,4);x.restore()});
+   requestAnimationFrame(f)};f()}
+// Chapter 2-5 end: the parade grows (all members won so far), then the cliffhanger scene.
+function paradeEnd(c){const ch=CHS[c],seen={},ks=[];CHS.slice(0,c+1).forEach(h=>h.b.forEach(b=>{if(!seen[b[1]]){seen[b[1]]=1;ks.push(b[1])}}));
+ const nw=ch.b.map(b=>MEM[b[1]][0]).filter((v,i,a)=>a.indexOf(v)===i),nx=[chapter2End,chapter3End,chapter4End,chapter5End][c-1];track('ch'+(c+1)+'-done');track('parade-'+(c+1));
+ show(`<canvas id="cpe" width="320" height="200" style="width:min(320px,100%);height:auto;border-radius:16px;touch-action:manipulation"></canvas><h2>${ch.name} has colour again!</h2>
+ <div class="say"><canvas id="cpp" width="64" height="64"></canvas><span>Our parade is ${ks.length+1} long now! Thank you${S.nm?', '+S.nm:''}!</span></div>
+ <p style="font-size:13px">With us: ${nw.join(', ')}</p>
+ <button class="btn y" data-a="pnext" data-c="${c}">Wait... what is that?</button><button class="btn g" data-a="home">Back to the Bandstand</button>`,()=>{plinkDraw(32,38,20,$('cpp').getContext('2d'),{say:'',t:0,hop:1},64);paradeDraw($('cpe'),ks,ch.b,'parade-tap-'+(c+1),0)})}
 
 // ---- Snow Day Parade screens ----
 function eventMap(){if(!evOn()&&(S.snow||0)<3)return home();track('ev-open');const CB=EVC.b,done=Math.min(3,S.snow||0),all=done>=3,EP={say:all?'Snow hat on!':'A Snow hat for me?',t:2.4,hop:1,fit:Object.assign({},S.fit,{hat:4})};
@@ -779,7 +788,7 @@ function ch2Intro(){track('ch2-start');S.ch2Intro=1;save();const t0=performance.
    [0,2,4].forEach((bi,j)=>{const s=6,ox=14+j*102,oy=24;CH2[bi][4].forEach((r,a)=>[...r].forEach((ch,q)=>{if(ch!=='.'){x.fillStyle=GREYC.dim(ch);x.fillRect(ox+q*s,oy+a*s,s-1,s-1)}}))});
    const n=Math.min(8,Math.floor(t*4));x.fillStyle='rgba(20,18,26,.85)';for(let k=0;k<n;k++){x.beginPath();x.ellipse(20+k*38,180-(k%2)*10,6,9,.4,0,7);x.fill()}
    requestAnimationFrame(f)};f()})}
-function chapter2End(){track('ch2-done');const t0=performance.now();
+function chapter2End(q){q||track('ch2-done');const t0=performance.now();
  show(`<canvas id="c2e" width="320" height="180" style="width:min(320px,100%);height:auto;border-radius:16px"></canvas><h2>Market Street has colour again!</h2>
  <p>Under the bridge, Plink finds something... a grey baton.</p><div class="say"><canvas id="c2q" width="64" height="64"></canvas><span>Wait. It looks just like MY baton...</span></div>
  <p><b style="color:var(--gold)">Chapter 3 is open: Echo Park!</b></p>
@@ -803,7 +812,7 @@ function ch3Intro(){track('ch3-start');S.ch3Intro=1;save();const t0=performance.
    const n=Math.min(7,Math.floor(t*3));x.fillStyle='rgba(20,18,26,.9)';for(let k=0;k<n;k++){x.beginPath();x.ellipse(24+k*20,190-k*16,5,8,.6,0,7);x.fill()}
    x.save();x.translate(60,170);x.rotate(-.7+Math.sin(t*3)*.15);x.shadowColor='#fff';x.shadowBlur=8+Math.sin(t*4)*6;x.fillStyle='#a19bab';x.fillRect(-30,-3,48,6);x.fillStyle='#d8d3e0';x.beginPath();x.arc(20,0,6,0,7);x.fill();x.restore();
    requestAnimationFrame(f)};f()})}
-function chapter3End(){track('ch3-done');const t0=performance.now();
+function chapter3End(q){q||track('ch3-done');const t0=performance.now();
  show(`<canvas id="c3e" width="320" height="180" style="width:min(320px,100%);height:auto;border-radius:16px"></canvas><h2>Echo Park has colour again!</h2>
  <p>At the old bandstand, a grey blob drops its drum and runs away.</p><div class="say"><canvas id="c3q" width="64" height="64"></canvas><span>Wait... It looks like ME?!</span></div>
  <p><b style="color:var(--gold)">Chapter 4 is open: Sunny Harbor!</b></p>
@@ -831,7 +840,7 @@ function ch4Intro(){track('ch4-start');S.ch4Intro=1;save();const t0=performance.
    x.strokeStyle='rgba(220,215,230,.7)';x.lineWidth=2;for(let k=0;k<3;k++){const ph=(t*.8+k/3)%1;x.globalAlpha=1-ph;x.beginPath();x.arc(234,108,10+ph*60,0,7);x.stroke()}x.globalAlpha=1;
    x.fillStyle='rgba(225,225,235,.12)';for(let k=0;k<4;k++){x.beginPath();x.ellipse((k*110+t*14)%420-50,120+k*10,70,14,0,0,7);x.fill()}
    requestAnimationFrame(f)};f()})}
-function chapter4End(){track('ch4-done');const t0=performance.now();
+function chapter4End(q){q||track('ch4-done');const t0=performance.now();
  show(`<canvas id="c4e" width="320" height="180" style="width:min(320px,100%);height:auto;border-radius:16px"></canvas><h2>Sunny Harbor has colour again!</h2>
  <p>On the drum stage, the grey blob sits alone. It looks up and says one word: "...Plink?" Then the fog takes it.</p><div class="say"><canvas id="c4q" width="64" height="64"></canvas><span>It knows my NAME?!</span></div>
  <p><b style="color:var(--gold)">Chapter 5 is open: Misty Hills!</b></p>
@@ -858,7 +867,7 @@ function ch5Intro(){track('ch5-start');S.ch5Intro=1;save();const t0=performance.
    x.fillStyle='rgba(40,38,50,.75)';for(let k=0;k<7;k++){const fx=40+k*24,fy=185-k*15+(k%2)*5;x.beginPath();x.ellipse(fx,fy,4,6,.5,0,7);x.fill()}
    x.fillStyle='rgba(225,225,235,.16)';for(let k=0;k<6;k++){x.beginPath();x.ellipse((k*90+t*12)%440-60,60+k*24,80,16,0,0,7);x.fill()}
    requestAnimationFrame(f)};f()})}
-function chapter5End(){track('ch5-done');const t0=performance.now();
+function chapter5End(q){q||track('ch5-done');const t0=performance.now();
  show(`<canvas id="c5e" width="320" height="180" style="width:min(320px,100%);height:auto;border-radius:16px"></canvas><h2>Misty Hills has colour again!</h2>
  <p>On the first parade stage, the grey blob waits. It puts a tiny grey hat down. It looks just like Plink's hat... but small. "You forgot me," it says, and walks into the hills.</p><div class="say"><canvas id="c5q" width="64" height="64"></canvas><span>My old hat?! Who ARE you?!</span></div>
  <p><b style="color:var(--gold)">Who is the Grey? Chapter 6: Coming soon</b></p>
@@ -983,7 +992,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b
  else if(a==='revive'){if(S.coins>=200){track('revive-use');S.coins-=200;save();RUN.revived=true;RUN.quit=0;if(RUN.overflow){RUN.overflow=0;L.grid[N-1]=Array(N).fill(null);L.grid[N-2]=Array(N).fill(null);L.creep=creepEvery(L.d)*1.5}else L.slots.push(null);L.done=false;ov.hidden=true}}
  else if(a==='picshare')picShare(+b.dataset.c,+b.dataset.b);else if(a==='share')share();else if(a==='card')shareCard();else if(a==='install'){try{deferredInstall&&deferredInstall.prompt();track('install-click')}catch(e){}}else if(a==='back')showEnd();
  else if(a==='copy'){const t=$('st').value;try{navigator.clipboard.writeText(t).then(()=>$('cp').textContent='Copied!',()=>{$('st').select();$('cp').textContent='Select the text and copy it.'})}catch(e){$('st').select()}}
- else if(a==='story')S.ch1===0&&!S.storyIntro?(S.storyIntro=1,save(),intro()):S.ch1>=6&&!S.ch2Intro?ch2Intro():S.ch2>=6&&!S.ch3Intro?ch3Intro():S.ch3>=6&&!S.ch4Intro?ch4Intro():S.ch4>=6&&!S.ch5Intro?ch5Intro():storyMap();else if(a==='map')b.dataset.c==='9'?eventMap():storyMap(b.dataset.c!=null?+b.dataset.c:undefined);else if(a==='event')eventMap();else if(a==='sb')boardIntro(+b.dataset.b,+(b.dataset.c||0));else if(a==='go')startStory(+b.dataset.b,false,+(b.dataset.c||0),b.dataset.help?1:0);else if(a==='chend'){const c=+(b.dataset.c||0);c===9?snowEnd():c===4?chapter5End():c===3?chapter4End():c===2?chapter3End():c?chapter2End():chapterEnd()}else if(a==='ch2go')ch2Intro();else if(a==='ch3go')ch3Intro();else if(a==='ch4go')ch4Intro();else if(a==='ch5go')ch5Intro();
+ else if(a==='story')S.ch1===0&&!S.storyIntro?(S.storyIntro=1,save(),intro()):S.ch1>=6&&!S.ch2Intro?ch2Intro():S.ch2>=6&&!S.ch3Intro?ch3Intro():S.ch3>=6&&!S.ch4Intro?ch4Intro():S.ch4>=6&&!S.ch5Intro?ch5Intro():storyMap();else if(a==='map')b.dataset.c==='9'?eventMap():storyMap(b.dataset.c!=null?+b.dataset.c:undefined);else if(a==='event')eventMap();else if(a==='sb')boardIntro(+b.dataset.b,+(b.dataset.c||0));else if(a==='go')startStory(+b.dataset.b,false,+(b.dataset.c||0),b.dataset.help?1:0);else if(a==='chend'){const c=+(b.dataset.c||0);c===9?snowEnd():c?paradeEnd(c):chapterEnd()}else if(a==='pnext'){const c=+b.dataset.c;track('pnext-'+(c+1));[chapter2End,chapter3End,chapter4End,chapter5End][c-1](1)}else if(a==='ch2go')ch2Intro();else if(a==='ch3go')ch3Intro();else if(a==='ch4go')ch4Intro();else if(a==='ch5go')ch5Intro();
  else if(a==='vote')vote6();else if(a==='v6')vote6Pick(b.dataset.k);
  else if(a==='notes')notes();else if(a==='note')readNote(+b.dataset.n);else if(a==='members')members();else if(a==='mem')member(b.dataset.k);else if(a==='team'){const k=b.dataset.k,i=S.team.indexOf(k);if(i>=0)S.team.splice(i,1);else{if(S.team.length>=3)S.team.shift();S.team.push(k)}save();member(k)}
  else if(a==='want'){const k=b.dataset.k;track(k==='ch2'?'ch2-want':k==='ch3'?'ch3-want':k==='ch4'?'ch4-want':k==='ch5'?'ch5-want':k==='ch6'?'ch6-want':'member-want');b.disabled=true;b.textContent=k==='ch6'?'Thank you! Chapter 6 is coming.':k==='ch5'?'Thank you! Chapter 5 is coming.':k==='ch4'?'Thank you! Chapter 4 is coming.':'Thank you! We will tell you.'}
