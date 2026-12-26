@@ -142,6 +142,14 @@ def story_row(d): return STORY[d] if d < len(STORY) else STORYX.get(d, ("PICTURE
 # Virlo Dec 2026 rising "0 to 100 percent loading transformation"): the board name is hidden, counter = "WHAT IS IT? N% colour", name revealed on clear.
 GUESS = os.environ.get("GUESS", "") == "1"
 ENDCARD = float(os.environ.get("ENDCARD", "2.6"))
+# 12-26 RANK format (Volume gaming Dec 24 2026 "reverse countdown with one-line verdicts", 5 accounts ~35x, 3rd week in the list; Marcel's lab
+# Dec 22 2026: winning mascots have a readable personality + "room to play"; Whizzy: personality readable in one image): Plink ranks his parade
+# members #N -> #1, each member's grey picture is repainted fast, Plink gives ONE loud verdict line, ends "Who is YOUR number one?" (comment bait).
+RANK = os.environ.get("RANK", "") == "1"
+VERDICT = {"Bun": "Saves me a seat. Always!", "Petal": "Flowers go BOOM!", "Scoop": "Ice cream hugs!", "Finn": "Swims wide. Pops wide!",
+           "Dot": "Paints ANY colour!", "Tock": "Last pixels? His!", "Nickel": "Takes ALL the leftovers.", "Chili": "Spicy! Too spicy!",
+           "Gusty": "Whoosh! Never gives up!", "Mags": "Saves every little blob!", "Goldie": "Shiny show-off!", "Shelly": "Slow... but always there.",
+           "Dice": "Lucky snowman!", "Revvy": "Fast on ice!", "Penny": "Lights up the tree!"}
 
 def main():
     rec, out, mode, target, hook, first, nb = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5], int(sys.argv[6]), int(sys.argv[7])
@@ -250,10 +258,19 @@ def main():
                     if 0 < lf <= 3: cues.append((out_t(st, p), "Last one... come on!", "shock")); break
                 cues.append((ce + .05, f"It's {'an' if nm[0] in 'AEIOU' else 'a'} {nm.lower()}!", "hype"))
                 if p is segp[-1]: cues.append((ce + 1.5, f"{mem} joins the parade!", "smile")); cues.append((ce + 2.7, "Did you guess it?", "smile"))
+        if RANK:
+            cues = []; nseg = len(segp)
+            for k_, p in enumerate(segp):
+                o, a, b, sp, d = p; nm, mem, line = story_row(d); ce = o + (b - a) / sp; r_ = nseg - k_
+                cues.append((o + .05, f"Number {r_}... {mem}!" if r_ > 1 else f"Number one... {mem}!", "shock" if r_ == 1 else "hype"))
+                cues.append((o + max(1.3, (b - a) / sp * .45), VERDICT.get(mem, "Love this one!"), "smile" if r_ > 1 else "hype"))
+                cues.append((ce + .05, "YES! Pop it!" if r_ == 1 else random.choice(["So clean!", "Colour back!"]), "hype"))
+            ce_last = segp[-1][0] + (segp[-1][2] - segp[-1][1]) / segp[-1][3]
+            cues.append((ce_last + 1.3, "Who is YOUR number one?", "smile"))
     if ENDCARD: cues.append((game_dur + .15, LINES["endcard"][0], "hype"))
     cues.sort()
     cache = os.path.join(HERE, ".voice_cache"); kept, busy = [], -1
-    prio = lambda txt: txt.startswith("It's a") or txt == "Did you guess it?" or txt in LINES["endcard"] or "joins the parade" in txt or txt in LINES["end_story"] or txt.startswith("...") or any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
+    prio = lambda txt: txt.startswith("Number ") or txt in VERDICT.values() or txt == "Who is YOUR number one?" or txt.startswith("It's a") or txt == "Did you guess it?" or txt in LINES["endcard"] or "joins the parade" in txt or txt in LINES["end_story"] or txt.startswith("...") or any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
     for t, txt, mood in cues:
         if not txt: kept.append((t, txt, mood, np.zeros(1, np.float32), 1.2)); continue     # silent reaction (glance only)
         x = say_wav(txt, cache); ln = len(x) / SR
@@ -312,6 +329,9 @@ def main():
             cur_seg = [p for p in parts if p[4] not in ("tail", "cold") and p[0] <= t]
             nm = story_row(cur_seg[-1][4])[0] if cur_seg else story_row(segs[0]["d"])[0]
             txt = f"{nm}: COLOUR BACK!" if cleared else f"{nm}: {lf} grey left"
+            if RANK:
+                r_ = len(segs) - max(0, len(cur_seg) - 1); mem_ = story_row(cur_seg[-1][4] if cur_seg else segs[0]["d"])[1]
+                txt = f"#{r_}  {mem_.upper()}" + ("  COLOUR BACK!" if cleared else f"  {int(100 * max(0, min(1, 1 - lf / max(1, total))))}%")
             if GUESS: txt = f"IT'S {'AN' if nm[0] in 'AEIOU' else 'A'} {nm}!" if cleared else f"WHAT IS IT?  {int(100 * max(0, min(1, 1 - lf / max(1, total))))}% colour"
         fn_ = f_num
         while d.textlength(txt, font=fn_) > W * .94: fn_ = ImageFont.truetype(FONT, fn_.size - 4)
@@ -346,6 +366,12 @@ def main():
             y0 = int(H * .40) - len(cap_lines) * 55
             for k_, l_ in enumerate(cap_lines):
                 d.text(((W - d.textlength(l_, font=f_cap)) / 2, y0 + k_ * 112), l_, font=f_cap, fill=(255, 255, 255, a_), stroke_width=9, stroke_fill=(20, 10, 26, a_))
+        if RANK and story:                        # big "#N" stamp for the first 0.9 s of each member
+            sp_l = [p for p in parts if p[4] not in ("tail", "cold") and p[0] <= t]
+            if sp_l and t - sp_l[-1][0] < .9 and t < game_dur:
+                r_ = len(segs) - (len(sp_l) - 1); a_ = int(255 * min(1, (.9 - (t - sp_l[-1][0])) / .2)); stamp = f"#{r_}"
+                fs_ = ImageFont.truetype(FONT, 300 if r_ > 1 else 340)
+                d.text(((W - d.textlength(stamp, font=fs_)) / 2, int(H * .30)), stamp, font=fs_, fill=((255, 210, 63) if r_ == 1 else (255, 255, 255)) + (a_,), stroke_width=14, stroke_fill=(20, 10, 26, a_))
         if cur and cur[1]:
             bt = cur[1]; fb = f_bub
             while d.textlength(bt, font=fb) > (800 if bt in LINES["endcard"] else 640): fb = ImageFont.truetype(FONT, fb.size - 4)

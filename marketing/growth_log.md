@@ -1,6 +1,22 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-26 (run 10:11 JST)
+| Metric | Actual (works.pp 12-25) | 2-week target (12-26) |
+|---|---|---|
+| Players total (new) | 9 (+2 vs 12-24) | 1,000 |
+| Runs (normal + story) | 9 (+1) | - |
+| D1 return (ret-d1) | 1 (unchanged) | 30% |
+| Shares | 0 | 3% |
+Sources: src-th 2 (Threads own clickable post 12-25 08:10 = first measured funnel win), src-sv 4 (+1), clip-hello 2, story-start 3. tap1/board-1 keys still absent.
+Social 7-day (posts 12-19..12-25): TT 1,948 (vs 2,178), IG 1,704 (vs 1,746); median TT 112 / IG 131.5. Plink likeability 0 / 1,000 views. YouTube: only the 12-21 normal video listed (2 views).
+Per post: STORY 12-24 21:40 TT 122 / IG 103 (75.8%); STORY short 12-25 12:20 TT 83 / IG 117 (65.5%); GUESS 12-25 21:40 TT 25 / IG 46 at 12 h.
+Decide: no format under 100 on both networks twice (story kept); nothing beat 2x median. TikTok trend since calm Plink keeps falling -> today's new format uses LOUD Plink.
+Shipped: NEW format RANK (plink.py RANK=1: #N stamp, one-line verdicts, "Who is YOUR number one?"), funnel change = daily own Threads/Bluesky clickable posts (19:10/19:12).
+Posts: 12-26 19:10 TH / 19:12 BS funnel, 21:40 rank long, 12-27 12:20 rank short, 17:40 YT rank, 18:00 pin rank.
+Plink: no canon change (slot opens 12-27). Plan for 12-27: if GUESS and RANK both stay at 0 comments, use the slot to change Plink's ROLE to a loud host who talks to the viewer in every clip (clip voice register = loud by default), measured by TT views + comments.
+
+
 ## 2026-12-25 (run 10:11 JST)
 | Metric | Actual | 2-week target (12-26) |
 |---|---|---|
