@@ -1042,7 +1042,7 @@ function blob(x,y,r,c,ammo,sq=0){const sx=1+sq*.35,sy=1-sq*.25;ctx.save();ctx.tr
 function outline(t,x,y,size,fill,align='center'){ctx.font=`700 ${size}px Fredoka,sans-serif`;ctx.textAlign=align;ctx.lineWidth=Math.max(3,size/6);ctx.strokeStyle='#3a2340';ctx.strokeText(t,x,y);ctx.fillStyle=fill;ctx.fillText(t,x,y)}
 
 // ---- Plink: the parade leader (IP character). Lives in the header, reacts to play. Canon: ip/PLINK.md
-let PL={say:'',t:0,hop:0};const PLm=PL;const pick=a=>a[Math.floor(Math.random()*a.length)];
+let PL={say:'',t:0,hop:0};const PLm=PL;const PLG={say:'',t:0,hop:0};const pick=a=>a[Math.floor(Math.random()*a.length)];
 function plinkSay(s,d=1.6){PL.say=s;PL.t=d;PL.hop=1}
 function plinkOn(k,v){if(k==='board')plinkSay(v<=1?pick(["Let's parade!","Pop it!","Ready? Go!"]):pick([`Board ${v}! Let's go!`,'Here we go!','Next parade!']));
  else if(k==='combo')plinkSay(v>=50?pick(['WOW!!','Unstoppable!',"I can't look!"]):v>=20?pick(['On fire!','Keep going!','Pop pop pop!']):pick(['Nice!','Yes!']),1.2);
@@ -1110,7 +1110,11 @@ function draw(){const W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*
     // 12-23 funnel: 7 new players, 0 cleared board 1 -> the tiny arrow was easy to miss on a phone. Big pulsing ring + arrow + "TAP!" on the first blob.
     ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,pr,0,Math.PI*2);ctx.stroke();
     ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.moveTo(cx,r.y-6+bob);ctx.lineTo(cx-16,r.y-28+bob);ctx.lineTo(cx+16,r.y-28+bob);ctx.fill();
-    ctx.font='700 20px Inter,sans-serif';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#2c1832';ctx.strokeText('TAP!',cx,r.y-34+bob);ctx.fillText('TAP!',cx,r.y-34+bob)}}}
+    ctx.font='700 20px Inter,sans-serif';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#2c1832';ctx.strokeText('TAP!',cx,r.y-34+bob);ctx.fillText('TAP!',cx,r.y-34+bob);
+    // 12-26 16:41: players come from a Plink video but Plink was a 15px icon at the top; tap1 still 0. Big Plink stands by the first blob and points at it until the first tap.
+    if(L.cols.length>=2){const r1=colRect(1),gx=(r.x+r.w+r1.x)/2;if(r1.x-(r.x+r.w)>=60){const gy=r.y+52,wv=Math.sin(now/160)*.25;
+     ctx.save();ctx.strokeStyle='#3a2340';ctx.lineWidth=5;ctx.lineCap='round';const ax=gx-22,ay=gy+2,hx=r.x+r.w-2+Math.sin(now/180)*4,hy=cy+14+wv*10;ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo((ax+hx)/2,ay-10,hx,hy);ctx.stroke();ctx.strokeStyle='#ff9f1c';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#ffd23f';ctx.strokeStyle='#3a2340';ctx.lineWidth=2;ctx.beginPath();ctx.arc(hx,hy,5,0,7);ctx.fill();ctx.stroke();ctx.restore();
+     plinkDraw(gx,gy,24,null,PLG);if(!PLG.tr){PLG.tr=1;track('guide-plink')}}}}}}
  plinkDraw(92,34,15);
  if(flash>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(255,255,255,${(rm?.15:.7)*flash})`;ctx.fillRect(0,0,W,H);flash-=.04}}
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
