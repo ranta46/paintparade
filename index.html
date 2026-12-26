@@ -157,7 +157,7 @@ function music(dt){if(!S.mus||!ac||!RUN||paused||L.done)return;musT-=dt;if(musT>
  if(beat%8===0)tone(c[0]/2,.8,.035,'triangle',0,1);tone(c[beat%3]*2,.18,.012,'sine',0,1);beat++}
 
 /* ---------- state ---------- */
-let RUN=null,L=null,paused=false,parts=[],shots=[],pops=[],floats=[],combo=0,comboT=0,shake=0,flash=0,banner=null,hb=0,last=0,disp=0,tut=null,multPulse=0;
+let RUN=null,L=null,paused=false,parts=[],shots=[],pops=[],floats=[],combo=0,comboT=0,shake=0,flash=0,banner=null,hb=0,last=0,disp=0,tut=null,multPulse=0,ltap=0,b1n=0,IDG=null;
 const TIERS=[['BLUE','#3a86ff',1,50],['GREEN','#3ecf6e',1.5,25],['RED','#ff4d5e',2,15],['GOLD','#ffc400',3,8],['RAINBOW','rainbow',5,2]];
 function pickTier(R){let r=R()*100;for(const t of TIERS){if((r-=t[3])<0)return t}return TIERS[0]}
 const tierCol=t=>t[1]==='rainbow'?`hsl(${(performance.now()/6)%360},90%,60%)`:t[1];
@@ -1013,7 +1013,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b
  else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Tap again to erase everything';return}S=Object.assign({},DEF,{lastDay:todayStr(),dstreak:1});save();resetArm=false;location.reload()}});
 function startDaily(){const d=todayStr();startRun('daily',Number(d.replace(/-/g,''))*7+3)}
 function toLogical(e){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*sc)/2,oy=(H-640*sc)/2;return{x:((e.clientX-r.left)*d-ox)/sc,y:((e.clientY-r.top)*d-oy)/sc}}
-cv.addEventListener('pointerdown',e=>{audio();if(!L||L.done||paused||!ov.hidden)return;if(!S.tap1){S.tap1=1;save();track('tap1')}const p=toLogical(e),hit=r=>p.x>=r.x-4&&p.x<=r.x+r.w+4&&p.y>=r.y-4&&p.y<=r.y+r.h+4;
+cv.addEventListener('pointerdown',e=>{audio();if(!L||L.done||paused||!ov.hidden)return;if(!S.tap1){S.tap1=1;save();track('tap1')}ltap=performance.now();if(tut){b1n++;if(b1n===3&&!S.b13){S.b13=1;save();track('b1-tap3')}}const p=toLogical(e),hit=r=>p.x>=r.x-4&&p.x<=r.x+r.w+4&&p.y>=r.y-4&&p.y<=r.y+r.h+4;
  if(p.x<56&&p.y<58)return pause();
  let any=false;L.slots.forEach((s,i)=>{if(s&&hit(slotRect(i)))any=true});
  L.slots.forEach((s,i)=>{if(s&&hit(slotRect(i))&&send(s))L.slots[i]=null});
@@ -1022,7 +1022,7 @@ cv.addEventListener('pointerdown',e=>{audio();if(!L||L.done||paused||!ov.hidden)
  // 12-26: a tap near the blobs that hits no column (fat finger, gap between columns) sends from the nearest column, so the first tap always does something.
  if(!any&&p.y>=colRect(0).y-24){let bi=-1,bd=1e9;L.cols.forEach((c,i)=>{if(!c.length)return;const r=colRect(i),d=Math.abs(p.x-(r.x+r.w/2));if(d<bd){bd=d;bi=i}});if(bi>=0&&send(L.cols[bi][0])){L.cols[bi].shift();if(!S.tnr){S.tnr=1;save();track('tap-near')}}}});
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'){if(paused){paused=false;ov.hidden=true}else pause()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(RUN&&L&&!S.tap1&&!S.lnt){S.lnt=1;save();track('left-notap')}pause();trackFlush()}});addEventListener('pagehide',()=>{if(RUN&&L&&!S.tap1&&!S.lnt){S.lnt=1;save();track('left-notap')}trackFlush()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(RUN&&L&&!S.tap1&&!S.lnt){S.lnt=1;save();track('left-notap')}if(RUN&&L&&S.tap1&&tut&&!L.done&&!S.lb1){S.lb1=1;save();track('left-b1')}pause();trackFlush()}});addEventListener('pagehide',()=>{if(RUN&&L&&!S.tap1&&!S.lnt){S.lnt=1;save();track('left-notap')}if(RUN&&L&&S.tap1&&tut&&!L.done&&!S.lb1){S.lb1=1;save();track('left-b1')}trackFlush()});
 
 /* ---------- drawing ---------- */
 const THEMES=[{bg:'#ffe3c7',st:'#ffd9b8',belt:'#5b4a63',dash:'#7d6a86',board:'#4a4560',slot:'#f7d3b0',deck:'#f2c79e'},
@@ -1115,6 +1115,12 @@ function draw(){const W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*
     if(L.cols.length>=2){const r1=colRect(1),gx=(r.x+r.w+r1.x)/2;if(r1.x-(r.x+r.w)>=60){const gy=r.y+52,wv=Math.sin(now/160)*.25;
      ctx.save();ctx.strokeStyle='#3a2340';ctx.lineWidth=5;ctx.lineCap='round';const ax=gx-22,ay=gy+2,hx=r.x+r.w-2+Math.sin(now/180)*4,hy=cy+14+wv*10;ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo((ax+hx)/2,ay-10,hx,hy);ctx.stroke();ctx.strokeStyle='#ff9f1c';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#ffd23f';ctx.strokeStyle='#3a2340';ctx.lineWidth=2;ctx.beginPath();ctx.arc(hx,hy,5,0,7);ctx.fill();ctx.stroke();ctx.restore();
      plinkDraw(gx,gy,24,null,PLG);if(!PLG.tr){PLG.tr=1;track('guide-plink')}}}}}}
+ // 12-27: data 12-26 = first tap1 ever, then no ch1-board-1. After the first tap the board went silent (no ring, no Plink, no text) - a new player can stop and wait. If no tap for 3.5 s on the first board, Plink comes back and points at the next blob to tap.
+ if(tut&&tut.step>=1&&!L.done&&ltap&&now-ltap>3500&&!L.belt.length&&ov.hidden&&!paused){let r=null;const ex=new Set();for(let i=0;i<12;i++)for(const sd of[0,1,2,3]){const t=target(sd,i);if(t)ex.add(L.grid[t[0]][t[1]])}const ok=c=>c==='x'||ex.has(c);let si=L.slots.findIndex(q=>q&&ok(q.c)),ci=L.cols.findIndex(c=>c.length&&ok(c[0].c));if(si<0&&ci<0){si=L.slots.findIndex(Boolean);ci=L.cols.findIndex(c=>c.length)}if(si>=0){const q=slotRect(si);r={x:q.x,y:q.y,w:q.w,cy:q.y+q.h/2}}else if(ci>=0){const q=colRect(ci);r={x:q.x,y:q.y,w:q.w,cy:q.y+30}}
+  if(r){if(tut.step<3)tut={step:3,t:0};const cx=r.x+r.w/2,cy=r.cy,bob=Math.sin(now/180)*7,pr=26+6*Math.abs(Math.sin(now/260));ctx.save();ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,pr,0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.moveTo(cx,cy-pr-4+bob);ctx.lineTo(cx-14,cy-pr-24+bob);ctx.lineTo(cx+14,cy-pr-24+bob);ctx.fill();ctx.font='700 18px Inter,sans-serif';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#2c1832';ctx.strokeText('TAP!',cx,cy-pr-28+bob);ctx.fillText('TAP!',cx,cy-pr-28+bob);ctx.restore();
+   const px=cx<180?cx+r.w/2+34:cx-r.w/2-34,py=cy+6;plinkDraw(px,py,20,null,PLG);
+   if(!IDG||IDG!==ltap){IDG=ltap;plinkSay(pick(['Again! Tap a blob!','More! Tap one more!','Keep going! Tap!']),2.4);if(!S.idb1){S.idb1=1;save();track('idle-b1')}}}}
  plinkDraw(92,34,15);
  if(flash>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(255,255,255,${(rm?.15:.7)*flash})`;ctx.fillRect(0,0,W,H);flash-=.04}}
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
