@@ -399,6 +399,7 @@ function town(lit){ctx.fillStyle='#e8eef8';ctx.fillRect(0,H*.72,W,H*.28);const h
 // ---------- UI helpers ----------
 function ui(html){UI.innerHTML=html;UI.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();audio();act(b.dataset.a,b)}))}
 let scene='title',sceneT=0;function go(s){scene=s;sceneT=0}
+addEventListener('pagehide',()=>{if(!S.tap1&&!S.lnt){S.lnt=1;try{save()}catch(e){}track('left-notap'+(TS&&TS.auto?'-auto':''))}});
 let tapped=!!S.tap1;function firstTap(){audio();if(!S.tap1){S.tap1=1;save();track('first-tap')}}
 // ---------- STORY scenes ----------
 const STORIES={
@@ -948,8 +949,17 @@ function tapHouse(x,y){const fy=H*(H<700?.78:.74);if(giftMode){for(let i=0;i<tot
  for(let i=0;i<total();i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<32&&y>sy-56&&y<sy+6){hop[i]=T;tone(880+i*60,.3,.08,'triangle');return}}}
 // ---------- TITLE ----------
 let TS=null;// title share: new players warm Mug with one tap (first 10 seconds = the whole game in one beat)
-function titleUI(){const hook=GIFTIN===null&&!S.intro;if(hook&&!TS)track('title-v2');ui(`<div class="cap" style="top:${H*.07}px;font-size:34px">Ranta's<br>Lantern House</div>`+(hook?`<div id="tcap" class="tip" style="bottom:${H*.07}px;opacity:1"><span style="background:rgba(27,20,48,.85);padding:10px 20px;border-radius:22px;font-size:19px">${TS?'Thank you! The light came back.':'Mug is cold! Tap Ranta &#9757;'}</span></div>`:`<div class="tip" style="bottom:${H*.1}px;font-size:20px;opacity:1">Tap to start</div>`))}
-function titleTap(){if(!TS){TS={t:T};track('title-share');tone(523,.3,.1,'triangle');tone(784,.4,.08,'triangle',.85);tone(1047,.5,.07,'triangle',1.5);return}if(T-TS.t>.6){startStory('intro2','p0')}}
+function titleUI(){const hook=GIFTIN===null&&!S.intro;if(hook&&!TS)track('title-v2');ui(`<div class="cap" style="top:${H*.07}px;font-size:34px">Ranta's<br>Lantern House</div>`+(hook?`<div id="tcap" class="tip" style="bottom:${H*.07}px;opacity:1"><span style="background:rgba(27,20,48,.85);padding:10px 20px;border-radius:22px;font-size:19px">${TS?(TS.auto?'The light came back! Now you. Tap!':'Thank you! The light came back.'):'Mug is cold! Tap Ranta &#9757;'}</span></div>`:`<div class="tip" style="bottom:${H*.1}px;font-size:20px;opacity:1">Tap to start</div>`))}
+function titleTap(){if(!TS){TS={t:T};track('title-share');tone(523,.3,.1,'triangle');tone(784,.4,.08,'triangle',.85);tone(1047,.5,.07,'triangle',1.5);return}if(T-TS.t>.6){if(TS.auto&&!TS.at){TS.at=1;track('title-auto-tap')}startStory('intro2','p0')}}
+// no-tap rescue (12-26 data: 1 new player saw the title and never tapped; Poki/Roblox lessons: gesture, not text; character nudges; then show it by itself)
+function drawHand(x,y,sc,press){ctx.save();ctx.translate(x+press*4*sc,y+press*8*sc);ctx.rotate(-.5);ctx.scale(sc,sc);ctx.translate(0,57);ctx.fillStyle='#fff7ea';ctx.strokeStyle=INK;ctx.lineWidth=3;ctx.lineJoin='round';
+ ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(-9,-46);ctx.arc(0,-46,9,Math.PI,0);ctx.lineTo(9,-8);ctx.quadraticCurveTo(30,-14,32,6);ctx.quadraticCurveTo(32,34,10,40);ctx.lineTo(-14,40);ctx.quadraticCurveTo(-30,30,-30,10);ctx.quadraticCurveTo(-30,-2,-9,0);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(9,8);ctx.lineTo(20,8);ctx.moveTo(9,20);ctx.lineTo(22,20);ctx.stroke();ctx.restore()}
+function titleNudge(rx,ry,rs){const t=sceneT;if(t>2){const ph=(t*1.1)%1,press=ph<.25?Math.sin(ph/.25*Math.PI):0,tx=rx+34,ty=ry-rs*95;if(press>.5){ctx.strokeStyle=`rgba(255,236,170,${press})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(tx,ty,18+30*(1-press),0,7);ctx.stroke()}drawHand(tx,ty,1,press)}
+ if(t>5&&!TN.n){TN.n=1;TN.h=T;track('title-nudge');tone(660,.2,.07,'triangle')}
+ if(t>9&&!TS){track('title-auto');TS={t:T,auto:1}}
+ if(TN.h){const k=T-TN.h;if(k<.7){/* hop drawn by Ranta squash is enough; small sparkle */ctx.fillStyle=`rgba(255,240,190,${1-k/.7})`;for(let i=0;i<5;i++){const a=i*1.26+k*3;ctx.beginPath();ctx.arc(rx+Math.cos(a)*(50+k*40),ry-rs*200+Math.sin(a)*(50+k*40),3,0,7);ctx.fill()}}}}
+let TN={};
 function drawTitle(){sky(.5);snowFall(40);const a=Math.min(1,sceneT/.8);
  if(GIFTIN!==null||S.intro){drawRanta(195,H*.68,.5,{flame:.6+.5*a,mouth:'smile',blink:blinkAt(),looky:.2});drawFriend(0,80,H*.8,48,0);drawFriend(1,315,H*.8,48,0);if(GIFTIN!==null){drawJar(318,H*.6,1.5);ctx.fillStyle='#fff4e0';ctx.font='700 16px Trebuchet MS,sans-serif';ctx.textAlign='center';ctx.fillText('For you!',318,H*.6+22)}return}
  const rx=130,ry=H*.74,rs=.42,mx=285,my=H*.8,fx=rx,fy=ry-rs*330;const u=TS?T-TS.t:-1;
@@ -957,14 +967,16 @@ function drawTitle(){sky(.5);snowFall(40);const a=Math.min(1,sceneT/.8);
  const fl=u<0?.75:u<.8?.75-.43*(u/.8):u<1.5?.32:u<2.2?.32+1.03*((u-1.5)/.7):1.35-.25*Math.min(1,(u-2.2)/1.5);
  const warm=u<.8?0:Math.min(1,(u-.8)/.6);
  if(u<0){const p=(T*1.4)%1;ctx.strokeStyle=`rgba(255,220,150,${1-p})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(rx,ry-rs*170,60+p*40,0,7);ctx.stroke()}
- drawRanta(rx,ry,rs,{flame:fl,mouth:u>1.4?'smile':u>=0?'o':'line',blink:blinkAt(),lookx:.6,looky:.1,squash:u>=0&&u<.25?1-.12*Math.sin(u/.25*Math.PI):1});
- drawFriend(0,mx,my,82,warm,{hop:u>1.4&&u<2.6});
+ const hk=TN.h&&u<0?T-TN.h:9,hy=hk<.5?-Math.sin(hk/.5*Math.PI)*22:0;drawRanta(rx,ry+hy,rs,{flame:fl,mouth:u>1.4?'smile':u>=0?'o':hk<1.2?'grin':'line',blink:blinkAt(),lookx:hk<1.6?0:.6,looky:hk<1.6?.35:.1,squash:u>=0&&u<.25?1-.12*Math.sin(u/.25*Math.PI):1});
+ if(u<0){const sh=Math.sin(T*38)*2.2*(Math.sin(T*2.2)>-.2?1:0);drawFriend(0,mx+sh,my,82,0);ctx.strokeStyle='rgba(200,225,255,.85)';ctx.lineWidth=2.5;ctx.lineCap='round';for(let k=0;k<3;k++){const ox=mx+(k-1)*22,oy=my-118-Math.abs(Math.sin(T*3+k))*6;ctx.beginPath();ctx.moveTo(ox-5,oy);ctx.quadraticCurveTo(ox,oy-6,ox+5,oy);ctx.stroke()}
+  titleNudge(rx,ry,rs)}else drawFriend(0,mx,my,82,warm,{hop:u>1.4&&u<2.6});
  const arc=(k)=>{const x=fx+(mx-fx)*k,y=fy+(my-50-fy)*k-Math.sin(k*Math.PI)*70;return[x,y]};
  if(u>=0&&u<.8){const[x,y]=arc(u/.8);glow(x,y,30,[255,200,110],.95);ctx.fillStyle='#fff4d0';ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill()}
  if(u>=1.5&&u<2.2){const[x,y]=arc(1-(u-1.5)/.7);glow(x,y,38,[255,210,120],.95);ctx.fillStyle='#fff4d0';ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill()}
  if(u>=.8&&u<1.6)glow(mx,my-30,90*(u-.8),[255,200,110],.5*(1.6-u));
  if(u>1.4&&!TS.ui){TS.ui=1;titleUI()}
- if(u>3.4&&scene==='title')startStory('intro2','p0')}
+ if(u>3.4&&scene==='title'&&!TS.auto)startStory('intro2','p0');
+ if(TS&&TS.auto&&u>2.4){const ph=(T*1.1)%1,press=ph<.25?Math.sin(ph/.25*Math.PI):0;drawHand(rx+34,ry-rs*95,1,press)}}
 // ---------- modal / shop ----------
 function modal(html,top){const t=top??H*.18;ui(`<div style="position:absolute;inset:0;background:rgba(10,6,20,.45)"></div><div class="card" style="top:${t}px;max-height:${H-t-12}px;overflow-y:auto">${html}</div>`)}
 const OFFERS=[{id:'daypass',name:'Day Pass',what:'Free hints all day + 2x stars for one day',price:'0.49',tier:0},{id:'starter',name:'Starter Pack',what:'A cozy house set + 100 stars',price:'0.99',tier:1},{id:'giftpass',name:'Gift a Chapter',what:'Give the next chapter to a friend. They play it free.',price:'1.99',tier:2},{id:'pass',name:'Chapter Pass',what:'Play the next chapter first + a special Ranta scene',price:'2.99',tier:3},{id:'support',name:'Thank-you Pack',what:'Ranta and friends say thank you, with a cozy house light',price:'4.99',tier:5}];
