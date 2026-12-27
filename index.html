@@ -255,7 +255,7 @@ function update(dt){if(!L||L.done||paused||!ov.hidden)return;L.t+=dt;music(dt);i
  for(const b of back){const p0=posAt(0);
   if(U('cash')&&b.ammo<=3*U('cash')){addPts(100*b.ammo*RUN.mult,p0.x+30,p0.y-20,true);continue}
   if(U('magnet')&&L.belt.length<beltMax()){L.belt.push({...b,s:-40,li:-1,ls:-1});continue}
-  const i=L.slots.indexOf(null);if(i>=0){L.slots[i]={c:b.c,ammo:b.ammo};if(tut&&tut.step<2)tut={step:2,t:0};if(L.slots.filter(Boolean).length>=L.slots.length-1){tone(200,.2,.06,'square');buzz(40)}continue}
+  const i=L.slots.indexOf(null);if(i>=0){L.slots[i]={c:b.c,ammo:b.ammo};if(tut&&tut.step<2&&S.tap1)tut={step:2,t:0};if(L.slots.filter(Boolean).length>=L.slots.length-1){tone(200,.2,.06,'square');buzz(40)}continue}
   if(U('shield')&&!L.shieldUsed){L.shieldUsed=true;banner=['SHIELD!','#3a86ff',.8];tone(300,.2,.08);continue}
   if(U('wind')&&!RUN.windUsed){RUN.windUsed=true;L.slots.push({c:b.c,ammo:b.ammo});banner=['SECOND WIND!','#3ecf6e',1];flash=.6;continue}
   return lose()}
@@ -706,7 +706,11 @@ function coldStart(){track('story-start');track('cold-start');const src=S.src||'
  startStory(0,'cold');banner=null;RUN.cold=performance.now();PL.say='';const hi=clip?'Hi! You saw me in a video!':src==='fr'?'Hi! Your friend sent you! +3 stars':src==='pic'?'Hi! Your friend painted this!':src==='stk'?'Hi! You got my sticker!':src==='vote'?'Hi! Paint one, then vote!':"Hi! I'm Plink!";
  setTimeout(()=>{if(RUN&&RUN.mode==='story')plinkSay(hi,2.4)},300);setTimeout(()=>{if(RUN&&RUN.mode==='story'&&RUN.story===0&&L&&!L.done)plinkSay('Help me paint it back!',3.4)},2800);
  // 12-26: 0 of the 12-25 new players tapped at all (tap1 0). If no tap after 7 s, Plink asks again and we count it.
- setTimeout(()=>{if(!S.tap1&&RUN&&RUN.mode==='story'&&L&&!L.done&&!paused){track('notap-7s');plinkSay('Tap the big blob! Down there!',4);if(tut)tut.t=0}},7000)}
+ setTimeout(()=>{if(!S.tap1&&RUN&&RUN.mode==='story'&&L&&!L.done&&!paused){track('notap-7s');plinkSay('Tap anywhere! Go!',4);if(tut)tut.t=0}},7000);
+ // 12-28: still no tap at 10.5 s -> Plink does the first move himself so the player SEES the magic (grey -> colour), then 'Now you!'.
+ setTimeout(demoTap,10500)}
+function demoTap(){if(S.tap1||!RUN||RUN.mode!=='story'||RUN.story!==0||!L||L.done||paused||!ov.hidden||!tut||tut.step!==0||!L.cols[0]||!L.cols[0].length)return;if(!send(L.cols[0][0]))return;L.cols[0].shift();tut={step:0,t:0};RUN.demo=1;track('auto-demo');plinkSay('Look! Like this!',2.4);
+ setTimeout(()=>{if(!S.tap1&&RUN&&RUN.mode==='story'&&L&&!L.done)plinkSay('Now you! Tap anywhere!',5)},2600)}
 
 // ---- chapter 1 map ----
 function storyMap(c){c=c??curCh();if(!chOpen(c))c=0;const C=CHS[c],CB=C.b,done=S[C.k]||0;show(`<div class="duo" style="grid-template-columns:repeat(${CHS.length},minmax(0,1fr))">${CHS.map((X,j)=>`<button class="btn ${j===c?'':'g'}" style="min-height:40px;padding:6px;font-size:14px" data-a="map" data-c="${j}" ${chOpen(j)?'':'disabled'}>${CHS.length>4?'Ch. ':'Chapter '}${j+1}</button>`).join('')}</div><h2>Chapter ${c+1}</h2><p>${C.name} · ${done}/6 painted</p><div class="bar" style="width:min(300px,100%)"><i style="width:${done/6*100}%"></i></div>
@@ -1015,14 +1019,16 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b
  else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Tap again to erase everything';return}S=Object.assign({},DEF,{lastDay:todayStr(),dstreak:1});save();resetArm=false;location.reload()}});
 function startDaily(){const d=todayStr();startRun('daily',Number(d.replace(/-/g,''))*7+3)}
 function toLogical(e){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*sc)/2,oy=(H-640*sc)/2;return{x:((e.clientX-r.left)*d-ox)/sc,y:((e.clientY-r.top)*d-oy)/sc}}
-cv.addEventListener('pointerdown',e=>{audio();if(!L||L.done||paused||!ov.hidden)return;if(!S.tap1){S.tap1=1;save();track('tap1')}ltap=performance.now();if(tut){b1n++;if(b1n===3&&!S.b13){S.b13=1;save();track('b1-tap3')}}const p=toLogical(e),hit=r=>p.x>=r.x-4&&p.x<=r.x+r.w+4&&p.y>=r.y-4&&p.y<=r.y+r.h+4;
+cv.addEventListener('pointerdown',e=>{audio();if(!L||L.done||paused||!ov.hidden)return;if(!S.tap1){S.tap1=1;save();track('tap1');if(RUN&&RUN.demo)track('demo-tap1')}ltap=performance.now();if(tut){b1n++;if(b1n===3&&!S.b13){S.b13=1;save();track('b1-tap3')}}const p=toLogical(e),hit=r=>p.x>=r.x-4&&p.x<=r.x+r.w+4&&p.y>=r.y-4&&p.y<=r.y+r.h+4;
  if(p.x<56&&p.y<58)return pause();
  let any=false;L.slots.forEach((s,i)=>{if(s&&hit(slotRect(i)))any=true});
  L.slots.forEach((s,i)=>{if(s&&hit(slotRect(i))&&send(s))L.slots[i]=null});
  L.cols.forEach((c,i)=>{if(hit(colRect(i)))any=true});
  L.cols.forEach((c,i)=>{if(c.length&&hit(colRect(i))&&send(c[0]))c.shift()});
  // 12-26: a tap near the blobs that hits no column (fat finger, gap between columns) sends from the nearest column, so the first tap always does something.
- if(!any&&p.y>=colRect(0).y-24){let bi=-1,bd=1e9;L.cols.forEach((c,i)=>{if(!c.length)return;const r=colRect(i),d=Math.abs(p.x-(r.x+r.w/2));if(d<bd){bd=d;bi=i}});if(bi>=0&&send(L.cols[bi][0])){L.cols[bi].shift();if(!S.tnr){S.tnr=1;save();track('tap-near')}}}});
+ if(!any&&p.y>=colRect(0).y-24){let bi=-1,bd=1e9;L.cols.forEach((c,i)=>{if(!c.length)return;const r=colRect(i),d=Math.abs(p.x-(r.x+r.w/2));if(d<bd){bd=d;bi=i}});if(bi>=0&&send(L.cols[bi][0])){L.cols[bi].shift();if(!S.tnr){S.tnr=1;save();track('tap-near')}}}
+ // 12-28: 12-27 data = a new player saw big Plink pointing, waited 7 s, left without a tap. On the first board ANY tap on the screen sends the ringed blob (Stack: 'start the game by tapping anywhere').
+ if(tut&&tut.step===0&&L.cols[0]&&L.cols[0].length&&send(L.cols[0][0])){L.cols[0].shift();if(!S.tany){S.tany=1;save();track('tap-any')}}});
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'){if(paused){paused=false;ov.hidden=true}else pause()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(RUN&&L&&!S.tap1&&!S.lnt){S.lnt=1;save();track('left-notap')}if(RUN&&L&&S.tap1&&tut&&!L.done&&!S.lb1){S.lb1=1;save();track('left-b1')}pause();trackFlush()}});addEventListener('pagehide',()=>{if(RUN&&L&&!S.tap1&&!S.lnt){S.lnt=1;save();track('left-notap')}if(RUN&&L&&S.tap1&&tut&&!L.done&&!S.lb1){S.lb1=1;save();track('left-b1')}trackFlush()});
 
@@ -1105,7 +1111,7 @@ function draw(){const W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*
   c.slice(0,3).reverse().forEach((s,k,arr)=>{const d=arr.length-1-k;ctx.globalAlpha=d?.55:1;blob(r.x+r.w/2,r.y+30+d*30,d?15:22,s.c,s.ammo);ctx.globalAlpha=1});
   if(c.length>3){ctx.fillStyle='#7a5a6e';ctx.font='600 11px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(`+${c.length-3}`,r.x+r.w/2,r.y+r.h+12)}});
  // tutorial
- if(tut){const msg=tut.step===0?'Tap a blob to send it':tut.step===1?'It pops pixels of its own colour':'Leftover ammo waits in a slot. Don\'t fill them all!';
+ if(tut){const msg=tut.step===0?'Tap anywhere to send a blob':tut.step===1?'It pops pixels of its own colour':'Leftover ammo waits in a slot. Don\'t fill them all!';
   if(tut.step===1&&tut.t>6)tut={step:3,t:0};if(tut.step===2&&tut.t>6)tut={step:3,t:0};
   if(tut.step<3){ctx.fillStyle='rgba(44,24,50,.9)';ctx.beginPath();ctx.roundRect(20,490,320,26,13);ctx.fill();ctx.fillStyle='#fff';ctx.font='600 13px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(msg,tut.step===0?222:180,508);
    if(tut.step===0){const r=colRect(0),bob=Math.sin(now/180)*7,cx=r.x+r.w/2,cy=r.y+30,pr=26+6*Math.abs(Math.sin(now/260));
@@ -1116,7 +1122,12 @@ function draw(){const W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*
     // 12-26 16:41: players come from a Plink video but Plink was a 15px icon at the top; tap1 still 0. Big Plink stands by the first blob and points at it until the first tap.
     if(L.cols.length>=2){const r1=colRect(1),gx=(r.x+r.w+r1.x)/2;if(r1.x-(r.x+r.w)>=60){const gy=r.y+52,wv=Math.sin(now/160)*.25;
      ctx.save();ctx.strokeStyle='#3a2340';ctx.lineWidth=5;ctx.lineCap='round';const ax=gx-22,ay=gy+2,hx=r.x+r.w-2+Math.sin(now/180)*4,hy=cy+14+wv*10;ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo((ax+hx)/2,ay-10,hx,hy);ctx.stroke();ctx.strokeStyle='#ff9f1c';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#ffd23f';ctx.strokeStyle='#3a2340';ctx.lineWidth=2;ctx.beginPath();ctx.arc(hx,hy,5,0,7);ctx.fill();ctx.stroke();ctx.restore();
-     plinkDraw(gx,gy,24,null,PLG);if(!PLG.tr){PLG.tr=1;track('guide-plink')}}}}}}
+     plinkDraw(gx,gy,24,null,PLG);if(!PLG.tr){PLG.tr=1;track('guide-plink')}}}
+    // 12-28: a tapping hand on the ringed blob (Supersonic FTUE: 'visual cues like tap fingers'), press + ripple every 1.2 s.
+    {const ph=(now%1200)/1200,pr2=ph<.35?Math.sin(ph/.35*Math.PI)*9:0,hx=cx+6,hy=cy+10+(9-pr2);ctx.save();
+     if(ph>.12&&ph<.6){const k=(ph-.12)/.48;ctx.globalAlpha=1-k;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,10+k*26,0,7);ctx.stroke();ctx.globalAlpha=1}
+     ctx.fillStyle='#fff';ctx.strokeStyle='#2c1832';ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect(hx-6,hy,12,30,6);ctx.fill();ctx.stroke();ctx.beginPath();ctx.roundRect(hx-8,hy+18,30,26,10);ctx.fill();ctx.stroke();
+     ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(hx-4.5,hy+14,9,10,3);ctx.fill();ctx.strokeStyle='#2c1832';ctx.lineWidth=1.5;[6,12,18].forEach(dx=>{ctx.beginPath();ctx.moveTo(hx+dx,hy+20);ctx.lineTo(hx+dx,hy+28);ctx.stroke()});ctx.restore()}}}}
  // 12-27: data 12-26 = first tap1 ever, then no ch1-board-1. After the first tap the board went silent (no ring, no Plink, no text) - a new player can stop and wait. If no tap for 3.5 s on the first board, Plink comes back and points at the next blob to tap.
  if(tut&&tut.step>=1&&!L.done&&ltap&&now-ltap>3500&&!L.belt.length&&ov.hidden&&!paused){let r=null;const ex=new Set();for(let i=0;i<12;i++)for(const sd of[0,1,2,3]){const t=target(sd,i);if(t)ex.add(L.grid[t[0]][t[1]])}const ok=c=>c==='x'||ex.has(c);let si=L.slots.findIndex(q=>q&&ok(q.c)),ci=L.cols.findIndex(c=>c.length&&ok(c[0].c));if(si<0&&ci<0){si=L.slots.findIndex(Boolean);ci=L.cols.findIndex(c=>c.length)}if(si>=0){const q=slotRect(si);r={x:q.x,y:q.y,w:q.w,cy:q.y+q.h/2}}else if(ci>=0){const q=colRect(ci);r={x:q.x,y:q.y,w:q.w,cy:q.y+30}}
   if(r){if(tut.step<3)tut={step:3,t:0};const cx=r.x+r.w/2,cy=r.cy,bob=Math.sin(now/180)*7,pr=26+6*Math.abs(Math.sin(now/260));ctx.save();ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,pr,0,Math.PI*2);ctx.stroke();
