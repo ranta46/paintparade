@@ -260,6 +260,8 @@ function update(dt){if(!L||L.done||paused||!ov.hidden)return;L.t+=dt;music(dt);i
   if(U('wind')&&!RUN.windUsed){RUN.windUsed=true;L.slots.push({c:b.c,ammo:b.ammo});banner=['SECOND WIND!','#3ecf6e',1];flash=.6;continue}
   return lose()}
  if(left()===0)return win();
+ // 12-27 16:41: story boards show how much is painted; Plink cheers at half and at 80% (new players left board 1 mid-way with no sense of progress)
+ if(L.orig){const pr=paintPr();if(pr>=.5&&!L.m50){L.m50=1;plinkSay(pick(['Half done! Go go!','Yes! Half of it!']),1.8);if(tut&&!S.b1h){S.b1h=1;save();track('b1-half')}}if(pr>=.8&&!L.m80){L.m80=1;plinkSay(pick(['Almost! A little more!','So close! Keep going!']),1.8);if(tut&&!S.b1a){S.b1a=1;save();track('b1-almost')}}}
  L.creep-=dt*(reach?0:1);if(L.creep<=0){L.creep=creepEvery(L.d);if(L.grid[N-1].some(Boolean)){RUN.overflow=1;return lose()}
   for(let r=N-1;r>0;r--)L.grid[r]=L.grid[r-1];L.grid[0]=Array.from({length:N},()=>L.creepR()<.55?L.pal[Math.floor(L.creepR()*L.pal.length)]:null);
   L.gold=new Set([...L.gold].map(i=>i+N).filter(i=>i<N*N));shake=Math.max(shake,4);tone(160,.18,.07,'square');banner=['NEW ROW!','#ff9f1c',.5];ev('creep',L.d)}
@@ -716,7 +718,7 @@ function boardIntro(i,c=0){const b=CHX(c).b[i],m=MEM[b[1]];show(`<canvas id="bi"
  ()=>{drawPic($('bi'),b[4],'grey',true);plinkDraw(32,38,20,$('bp').getContext('2d'),{say:'',t:0,hop:0},64)})}
 function startStory(i,fromIntro,c=0,help=0){audio();const b=CHX(c).b[i];RUN={mode:'story',chap:c,story:i,seed:4242+c*7001+i*101,target:0,depth:b[3],score:0,mult:1,pops:0,bestCombo:0,up:{},windUsed:false,revived:false,rerolls:0,coins0:S.coins,help:help?1:0};if(help)track('help-on');
  S.team.forEach(k=>{if(S.mem[k])RUN.up[k]=Math.min(lvl(k),UPS[k][3])});RUN.rng=rnd(RUN.seed+17);disp=0;track('run-story');if(!S.tut)tut={step:0,t:0};startBoard();
- L.orig=L.grid.map(r=>r.slice());banner=[`${b[0].toUpperCase()}`,'#ff9f1c',1.6];if(help)setTimeout(()=>plinkSay('I help you! 2 more slots!',2.6),200);else if(fromIntro!=='cold')setTimeout(()=>plinkSay(b[2].length>28?pick(["Let's paint it!",'Pop the grey!']):b[2],2.6),fromIntro?400:200)}
+ L.orig=L.grid.map(r=>r.slice());prD=0;L.tot=0;banner=[`${b[0].toUpperCase()}`,'#ff9f1c',1.6];if(help)setTimeout(()=>plinkSay('I help you! 2 more slots!',2.6),200);else if(fromIntro!=='cold')setTimeout(()=>plinkSay(b[2].length>28?pick(["Let's paint it!",'Pop the grey!']):b[2],2.6),fromIntro?400:200)}
 function storyWin(){const i=RUN.story,c=RUN.chap||0,C=CHX(c),b=C.b[i],k=b[1],m=MEM[k];track(C.k+'-board-'+(i+1));if(i===0&&c===0)track('board-1');if(RUN.help)track('help-win');if(S.fl&&S.fl[c+'-'+i]){delete S.fl[c+'-'+i];save()}shake=14;flash=1;buzz([20,40,20]);
  for(let q=0;q<70;q++)parts.push({x:180,y:250,vx:(Math.random()-.5)*600,vy:-Math.random()*600,c:Math.random()<.5?'#ffd23f':'#fff',t:-Math.random()*.3});[523,659,784,1047].forEach((f,j)=>tone(f,.28,.08,'triangle',j*.1));
  const first=i>=(S[C.k]||0);if(first)S[C.k]=i+1;S.stars=(S.stars||0)+(first?3:1);const nw=joinMember(k);if(!nw)giveShard(k,2);S.team.forEach(t=>{if(S.mem[t])giveShard(t,1)});S.coins+=first?50:10;if(!S.tut){S.tut=1;tut=null}save();plinkSay(pick(['YES! Colour is back!','So clean!','Parade time!'].concat(S.nm?['Thank you, '+S.nm+'!','Go, '+S.nm+'!']:[])),2);
@@ -1042,7 +1044,7 @@ function blob(x,y,r,c,ammo,sq=0){const sx=1+sq*.35,sy=1-sq*.25;ctx.save();ctx.tr
 function outline(t,x,y,size,fill,align='center'){ctx.font=`700 ${size}px Fredoka,sans-serif`;ctx.textAlign=align;ctx.lineWidth=Math.max(3,size/6);ctx.strokeStyle='#3a2340';ctx.strokeText(t,x,y);ctx.fillStyle=fill;ctx.fillText(t,x,y)}
 
 // ---- Plink: the parade leader (IP character). Lives in the header, reacts to play. Canon: ip/PLINK.md
-let PL={say:'',t:0,hop:0};const PLm=PL;const PLG={say:'',t:0,hop:0};const pick=a=>a[Math.floor(Math.random()*a.length)];
+let PL={say:'',t:0,hop:0};const PLm=PL;const PLG={say:'',t:0,hop:0};const pick=a=>a[Math.floor(Math.random()*a.length)];const paintPr=()=>{if(!L||!L.orig)return 0;if(!L.tot)L.tot=L.orig.reduce((a,r)=>a+r.filter(Boolean).length,0)||1;return Math.max(0,Math.min(1,1-left()/L.tot))};var prD=0;
 function plinkSay(s,d=1.6){PL.say=s;PL.t=d;PL.hop=1}
 function plinkOn(k,v){if(k==='board')plinkSay(v<=1?pick(["Let's parade!","Pop it!","Ready? Go!"]):pick([`Board ${v}! Let's go!`,'Here we go!','Next parade!']));
  else if(k==='combo')plinkSay(v>=50?pick(['WOW!!','Unstoppable!',"I can't look!"]):v>=20?pick(['On fire!','Keep going!','Pop pop pop!']):pick(['Nice!','Yes!']),1.2);
@@ -1096,7 +1098,7 @@ function draw(){const W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*
  if(banner&&banner[2]>0){banner[2]-=1/60;ctx.globalAlpha=Math.min(1,banner[2]*2);ctx.fillStyle='rgba(30,16,36,.75)';ctx.fillRect(0,BT+BS/2-40,360,70);ctx.fillStyle=banner[1]==='rainbow'?tierCol(L.tier):banner[1];ctx.font='700 30px Fredoka,sans-serif';ctx.textAlign='center';ctx.fillText(banner[0],180,BT+BS/2+8);ctx.globalAlpha=1}
  // slots
  const used=L.slots.filter(Boolean).length,danger=used>=L.slots.length-1;
- ctx.fillStyle=danger?'#c2185b':'#3a2340';ctx.font='600 13px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(danger?`Slots ${used}/${L.slots.length} · careful!`:`Slots ${used}/${L.slots.length}`,180,424);
+ ctx.fillStyle=danger?'#c2185b':'#3a2340';ctx.font='600 13px Inter,sans-serif';if(L.orig){ctx.textAlign='left';ctx.fillText(danger?`Slots ${used}/${L.slots.length} · careful!`:`Slots ${used}/${L.slots.length}`,22,424);const pr=paintPr();prD+=(pr-prD)*.15;if(Math.abs(pr-prD)<.002)prD=pr;const bx=196,bw=144,by=413,bh=15;ctx.fillStyle='rgba(58,35,64,.15)';ctx.beginPath();ctx.roundRect(bx,by,bw,bh,8);ctx.fill();if(prD>.01){const g=ctx.createLinearGradient(bx,0,bx+bw,0);['#ff4d5e','#ff9f1c','#ffd23f','#3ecf6e','#3a86ff','#9b6bff'].forEach((c,k)=>g.addColorStop(k/5,c));ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(bx,by,Math.max(bh,bw*prD),bh,8);ctx.fill()}ctx.font='700 11px Inter,sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(58,35,64,.85)';ctx.lineWidth=3;const tx=`Painted ${Math.round(prD*100)}%`;ctx.strokeText(tx,bx+bw/2,by+11.5);ctx.fillText(tx,bx+bw/2,by+11.5)}else ctx.textAlign='center',ctx.fillText(danger?`Slots ${used}/${L.slots.length} · careful!`:`Slots ${used}/${L.slots.length}`,180,424);
  L.slots.forEach((s,i)=>{const r=slotRect(i);ctx.fillStyle=danger?`rgba(255,120,140,${.45+.25*Math.sin(now/150)})`:th.slot;ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,14);ctx.fill();if(s)blob(r.x+r.w/2,r.y+r.h/2-2,Math.min(19,r.w*.34),s.c,s.ammo)});
  // deck
  L.cols.forEach((c,i)=>{const r=colRect(i);ctx.fillStyle=th.deck;ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,16);ctx.fill();

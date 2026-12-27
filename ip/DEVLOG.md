@@ -308,3 +308,11 @@ Tracking: idle-b1 (once), b1-tap3 (3 taps on board 1, once), left-b1 (page hidde
 Research: Nordcurrent 80.lv interview ("clear goals, quick wins", progressive disclosure) -> GAME_IP_STRATEGY #91.
 Tested (Playwright chromium via local http, ?s=tt fresh storage, 390x844 + 1280x720): 1 tap then wait -> Plink + ring on the next blob at 3.5 s, line shown, no overlap; idle-b1 + b1-tap3 flags set; qa_journey real-tap greedy bot cleared Ch1 board 1 on both sizes; 0 console errors; screenshots looked at.
 Next: read b1-tap3 / idle-b1 / left-b1 vs ch1-board-1. If players leave after 3+ taps, board 1 should end sooner (5 taps) or show progress ("2 more!"). Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
+
+## 2026-12-27 (16:41 run) - "Painted N%" bar + Plink cheers at half / almost (customer value: first minute; leak tap1 -> board-1)
+Data first: no 12-27 play_data yet; pp 12-26 unchanged since the 05:41 run (new 10, tap1 1, no ch1-board-1). Leak = the one player who tapped left mid board 1. Finding: a story board showed no progress at all (only "Bakery" + score), so a new player could not see how close the picture was.
+Built: on every story board (grey picture) the Slots line now holds a rainbow "Painted N%" bar (smooth fill, Slots text moved left; endless keeps the old centred line). Plink cheers once at 50% ("Half done! Go go!") and once at 80% ("Almost! A little more!").
+Tracking: b1-half, b1-almost (first board only, once) (vr_collect.py pp list). All old events kept.
+Research: Stankovic "Density of goals" (ironSource LevelUp) -> GAME_IP_STRATEGY #93 (Columbia easier-boards study already #71).
+Tested (Playwright chromium via local http, ?s=tt fresh storage, 390x844 + 1280x720): bar shows 46% / 67% mid board, no overlap with slots or TAP!; b1-half + b1-almost flags set; qa_journey real-tap greedy bot cleared Ch1 board 1 (and 2-3) on both sizes; 0 console errors; screenshots looked at.
+Next: read b1-tap3 / b1-half / b1-almost / left-b1 vs ch1-board-1. If players still leave before half, make board 1 smaller (5 taps). Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
