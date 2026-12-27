@@ -379,3 +379,14 @@ Built (index.html, one file, offline; customer value = the first 10 seconds expl
 - Strategy case #90 Hello Kitty Island Adventure (daily gifts to characters with their own likes, friendship opens story, no decay).
 Tested (Playwright chromium, host mapped to ranta46.github.io, abacus stubbed + recorded; 390x844 + 1280x720): screenshots at 1 / 3 / 5.3 / 9.6 / 12.5 s (hand, nudge, auto payoff, "Now you" card); A) tap at 1.5 s -> title-share -> story -> puzzle 1 solved by bot with real canvas taps (first-tap, puzzle-1-start, puzzle-1-done, core-done); B) no tap -> nudge -> auto -> tap -> story (first-tap, title-auto-tap); C) no tap -> leave -> pagehide hit sent; returning players skip the title as before; 0 console errors. Fixed after screenshots: the hand covered Ranta's face (moved to point at the lower body from the right).
 Next: read title-auto / title-auto-tap / left-notap when opens > 10; daily gift to one friend with likes + no decay (case #90); ch16 "The big light"; shorts with ch15 friends ending on the play link.
+
+## 2026-12-27 (run 31) - Friend likes for the daily gift (case #90 Hello Kitty Island Adventure)
+Data: no new play_data file (latest vr_2026-12-26: rl open 3, day 4, title-v2 1, first-tap 1, src-ig 1, src-th 2) - already used by run 30 (title rescue). Leak is still traffic before 'open'.
+Research: Neko Atsume (no timers, "doesn't make you feel bad for leaving it alone") - already in strategy #5/#39/#56, nothing new added.
+Built (index.html, one file, offline; customer value = each friend becomes someone you know):
+- Gift button now opens "Pick a gift": Cocoa / Song / Snowflake. Then tap a friend.
+- Every friend likes one thing best (warm / song / snow, set by what the friend is: Bell = song, Snow Globe = snow, Mug = cocoa...). The right gift: "<Friend> LOVES it!" and +2 hearts. Any other gift: "<Friend> says thank you!" +1 heart and the friend tells what it likes best. No loss, no decay, a missed day costs nothing.
+- Known likes show as a small badge on the friend while choosing who gets the gift (all 3 house layouts). Memory line now opens when hearts pass 3 (also on a +2 jump).
+- Events (added to TremenVR/tools/vr_collect.py): gift-pick-warm/song/snow, gift-love, gift-ok, gift-like-known, gift-love-known.
+Tested (Playwright chromium, host mapped to ranta46.github.io, abacus stubbed + recorded; 390x844 + 1280x720): 25-friend player -> Gift -> Cocoa -> tap Mug -> LOVES it, bond 2, likes saved; next day -> Song -> cocoa badge on Mug -> tap Mug -> thank you + "likes warm cocoa best", bond 3 + memory; 80-friend layout badges placed on friends; fresh player ?s=ig title tap (open, first-tap, title-share); 0 console errors. Fixed after screenshots: badges floated between rows (moved onto each friend's corner, smaller in 50/80 layouts).
+Next: read gift-love-known / gift-like-known when opens > 10; ch16 "The big light"; shorts with ch15 friends ending on the play link.
