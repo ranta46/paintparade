@@ -136,6 +136,7 @@ STORY = [("BAKERY", "Bun", "Bun's bakery is grey!"), ("FLOWER SHOP", "Petal", "P
 # 12-25 Snow Day event (index.html EVC, record seed 54..56) + Chapter 2 Market Street (seed 6..11)
 STORYX = {54: ("SNOWMAN", "Dice", "Dice made a snowman!"), 55: ("ICE RINK", "Revvy", "The ice is grey!"), 56: ("WINTER TREE", "Penny", "The tree lost its lights!"),
           6: ("FRUIT STAND", "Nickel", "The fruit is grey!"), 7: ("PEPPER STALL", "Chili", "No red peppers!"), 8: ("KITE SHOP", "Gusty", "Grey kites?!"),
+          12: ("LUCKY GARDEN", "Clover", "Clover's garden is grey!"), 13: ("SKATE POND", "Skate", "The ice is grey!"), 14: ("ECHO TUNNEL", "Coco", "Hello? Hello? Grey!"), 15: ("PRISM FOUNTAIN", "Prism", "The fountain is grey!"), 16: ("PARK SWINGS", "Linky", "The swings are grey!"),
           9: ("TOY SHOP", "Mags", "The toys are grey!"), 10: ("GOLD SHOP", "Goldie", "Where is the gold?!"), 11: ("RAINBOW BRIDGE", "Shelly", "The bridge is grey!")}
 def story_row(d): return STORY[d] if d < len(STORY) else STORYX.get(d, ("PICTURE", "A friend", "It's all grey!"))
 # 12-25 GUESS format (Real Sound Feb 2026: "AEON Mall Akinator" VTuber 3.21M - viewers guess along, premise clear in seconds, comment bait;
@@ -146,6 +147,11 @@ ENDCARD = float(os.environ.get("ENDCARD", "2.6"))
 # Dec 22 2026: winning mascots have a readable personality + "room to play"; Whizzy: personality readable in one image): Plink ranks his parade
 # members #N -> #1, each member's grey picture is repainted fast, Plink gives ONE loud verdict line, ends "Who is YOUR number one?" (comment bait).
 RANK = os.environ.get("RANK", "") == "1"
+# 12-27 HOST format + PLINK CANON CHANGE week 2 (ip/PLINK.md): Plink talks TO the viewer ("you") as his helper, loud by default. Why: GUESS long
+# ("Guess! Comment it!") = TT 157, best TikTok since loud Plink; third-person/calm Plink fell to 28-55 on TT; 0 comments on 14 clips; Volume Dec 26
+# 2026 "countdown / climax first" + yotrends Dec 26 top trend = kids' character cartoons. Viewer = Plink's helper: "Hey! You! Yes, YOU!" ->
+# "Help me!" -> "You're doing it!" -> "YOU did it!" -> "<member> joins!" -> Plink points: "Your turn!" -> end card (funnel: you can play this).
+HOST = os.environ.get("HOST", "") == "1"
 VERDICT = {"Bun": "Saves me a seat. Always!", "Petal": "Flowers go BOOM!", "Scoop": "Ice cream hugs!", "Finn": "Swims wide. Pops wide!",
            "Dot": "Paints ANY colour!", "Tock": "Last pixels? His!", "Nickel": "Takes ALL the leftovers.", "Chili": "Spicy! Too spicy!",
            "Gusty": "Whoosh! Never gives up!", "Mags": "Saves every little blob!", "Goldie": "Shiny show-off!", "Shelly": "Slow... but always there.",
@@ -267,10 +273,21 @@ def main():
                 cues.append((ce + .05, "YES! Pop it!" if r_ == 1 else random.choice(["So clean!", "Colour back!"]), "hype"))
             ce_last = segp[-1][0] + (segp[-1][2] - segp[-1][1]) / segp[-1][3]
             cues.append((ce_last + 1.3, "Who is YOUR number one?", "smile"))
-    if ENDCARD: cues.append((game_dur + .15, LINES["endcard"][0], "hype"))
+        if HOST:
+            cues = [(0.05, "Hey! You! Yes, YOU!", "shock")]
+            for k_, p in enumerate(segp):
+                o, a, b, sp, d = p; nm, mem, line = story_row(d); ce = o + (b - a) / sp
+                cues.append((o + (2.5 if k_ == 0 else .1), "Help me! " + line if k_ == 0 else line, "shock"))
+                cues.append((o + max(2.2, (b - a) / sp * .5) if k_ else o + max(4.0, (b - a) / sp * .55), "You're doing it!" if k_ == 0 else random.choice(["Faster! You got this!", "Yes! Keep going!"]), "hype"))
+                for st in np.arange(a, b, .1):
+                    lf = left_at(samples, st)
+                    if 0 < lf <= 3: cues.append((out_t(st, p), "Last one... YOU do it!", "shock")); break
+                cues.append((ce + .05, "YOU did it!" if k_ == 0 else "Colour back! Thank you!", "hype"))
+                if p is segp[-1]: cues.append((ce + 1.4, f"{mem} joins the parade!", "smile")); cues.append((ce + 2.7, "Your turn now!", "hype"))
+    if ENDCARD: cues.append((game_dur + .15, "Play with me! Search Paint Parade!" if HOST else LINES["endcard"][0], "hype"))
     cues.sort()
     cache = os.path.join(HERE, ".voice_cache"); kept, busy = [], -1
-    prio = lambda txt: txt.startswith("Number ") or txt in VERDICT.values() or txt == "Who is YOUR number one?" or txt.startswith("It's a") or txt == "Did you guess it?" or txt in LINES["endcard"] or "joins the parade" in txt or txt in LINES["end_story"] or txt.startswith("...") or any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
+    prio = lambda txt: txt.startswith("Number ") or txt in VERDICT.values() or txt == "Who is YOUR number one?" or txt.startswith("It's a") or txt == "Did you guess it?" or txt in ("Your turn now!", "YOU did it!", "Hey! You! Yes, YOU!", "Play with me! Search Paint Parade!") or txt in LINES["endcard"] or "joins the parade" in txt or txt in LINES["end_story"] or txt.startswith("...") or any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
     for t, txt, mood in cues:
         if not txt: kept.append((t, txt, mood, np.zeros(1, np.float32), 1.2)); continue     # silent reaction (glance only)
         x = say_wav(txt, cache); ln = len(x) / SR
@@ -374,7 +391,7 @@ def main():
                 d.text(((W - d.textlength(stamp, font=fs_)) / 2, int(H * .30)), stamp, font=fs_, fill=((255, 210, 63) if r_ == 1 else (255, 255, 255)) + (a_,), stroke_width=14, stroke_fill=(20, 10, 26, a_))
         if cur and cur[1]:
             bt = cur[1]; fb = f_bub
-            while d.textlength(bt, font=fb) > (800 if bt in LINES["endcard"] else 640): fb = ImageFont.truetype(FONT, fb.size - 4)
+            while d.textlength(bt, font=fb) > (800 if bt in LINES["endcard"] or bt.startswith("Play with me") else 640): fb = ImageFont.truetype(FONT, fb.size - 4)
             tw = d.textlength(bt, font=fb); bw, bh = tw + 70, fb.size + 50
             bx, by = int(R * 1.6), FEET - int(R * 2.3) - bh
             pop = min(1, (t - cur[0]) / .12)

@@ -429,5 +429,44 @@
   "format": "plink-rank",
   "hook": "Plink ranks his parade: cute pixel art puzzle game",
   "file": "paintparade/2026-12-26/plink_rank_long.mp4"
+ },
+ {
+  "date": "2026-12-27",
+  "slot": "19:10 threads + 19:12 bluesky",
+  "format": "funnel-link-post",
+  "hook": "Plink needs one helper tonight. Is it you?",
+  "file": "paintparade/2026-12-27/plink_host_long.mp4",
+  "note": "FUNNEL change: direct ask, one tap / 10 s / no download, ?s=th / ?s=bs"
+ },
+ {
+  "date": "2026-12-27",
+  "slot": "21:40",
+  "format": "plink-host",
+  "hook": "PLINK NEEDS YOU",
+  "file": "paintparade/2026-12-27/plink_host_long.mp4",
+  "note": "NEW format HOST + Plink canon change #2 (talks to 'you', loud): Ch3 Lucky Garden/Skate Pond/Echo Tunnel, 'POV: PLINK PICKED YOU', 'Your turn now!', 32.6 s"
+ },
+ {
+  "date": "2026-12-28",
+  "slot": "12:20",
+  "format": "plink-host",
+  "hook": "PLINK PICKED YOU",
+  "file": "paintparade/2026-12-27/plink_host_short.mp4",
+  "note": "short side 17.6 s, Prism Fountain"
+ },
+ {
+  "date": "2026-12-28",
+  "slot": "17:40 youtube",
+  "format": "plink-host",
+  "hook": "Plink picked YOU to help. Can you paint it back? #shorts",
+  "file": "paintparade/2026-12-27/plink_host_yt.mp4",
+  "note": "42.6 s, 5 Ch3 boards, own post, ENTERTAINMENT, no URL"
+ },
+ {
+  "date": "2026-12-28",
+  "slot": "18:00 pinterest",
+  "format": "plink-host",
+  "hook": "Help Plink paint it back: cute pixel art puzzle game",
+  "file": "paintparade/2026-12-27/plink_host_long.mp4"
  }
 ]

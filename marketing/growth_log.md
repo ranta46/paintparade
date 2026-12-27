@@ -1,6 +1,22 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-27 (run 10:11 JST)
+| Metric | Actual (works.pp 12-26) | 1-month target (01-12) |
+|---|---|---|
+| Players total (new) | 10 (+1 vs 12-25) | 5,000 |
+| Runs (normal + story) | 10 (+1 story) | - |
+| tap1 | 1 (first time the key exists) | - |
+| D1 return (ret-d1) | 1 (unchanged) | 30% |
+| Shares | 0 | 5% |
+Sources: src-bs +1 (Bluesky own clickable post 12-26 19:12), clip-hello +1, story-start +1. The 2 new players of the last 3 days both came from clickable own posts (Threads, Bluesky); TT/IG gave 0.
+Social 7-day (posts 12-20..12-26): TT 1,653 (vs 1,948), IG 1,701 (vs 1,704); median TT 101.5 / IG 117.5. YouTube: nothing listed after 12-21. Threads: views null, 0 followers; Bluesky/Pinterest no rows.
+Per post: GUESS 12-25 21:40 TT 157 / IG 104 (77.6%); GUESS short 12-26 12:20 TT 95 / IG 117 (88.7%); RANK 12-26 21:40 at 12 h TT 28 / IG 98 (65.2%).
+Plink likeability: 0.6 / 1,000 views (first non-zero: 2 TikTok shares on STORY short 12-25 12:20; still 0 comments, 0 saves).
+Decide: nothing under 100 on both networks twice; nothing beat 2x median. Canon slot used: Plink's role -> HOST who talks to "you" (loud default).
+Shipped: NEW format HOST (plink.py HOST=1, Chapter 3 boards never shown before), Plink canon change #2 (PLINK.md), funnel change = Threads/Bluesky posts ask the reader directly for 10 s of help.
+Posts: 12-27 19:10 TH / 19:12 BS funnel, 21:40 host long, 12-28 12:20 host short, 17:40 YT host, 18:00 pin host. (12-27 12:20 rank short, 17:40 YT rank, 18:00 pin rank booked yesterday.)
+
 ## 2026-12-26 (run 10:11 JST)
 | Metric | Actual (works.pp 12-25) | 2-week target (12-26) |
 |---|---|---|
