@@ -468,5 +468,44 @@
   "format": "plink-host",
   "hook": "Help Plink paint it back: cute pixel art puzzle game",
   "file": "paintparade/2026-12-27/plink_host_long.mp4"
+ },
+ {
+  "date": "2026-12-28",
+  "slot": "19:10 threads + 19:12 bluesky",
+  "format": "funnel-link-card",
+  "hook": "Plink's New Year fireworks went grey. He needs one helper",
+  "file": "",
+  "note": "FUNNEL: text + link only, no video (link-card tap target), ?s=th / ?s=bs"
+ },
+ {
+  "date": "2026-12-28",
+  "slot": "21:40",
+  "format": "plink-newyear",
+  "hook": "HELP PLINK SAVE NEW YEAR",
+  "file": "paintparade/2026-12-28/plink_ny_long.mp4",
+  "note": "NEW format NEWYEAR 30.6 s, Ch4 Candy Stand/Fish Tank/Fireworks Boat, calm open, fireworks payoff"
+ },
+ {
+  "date": "2026-12-29",
+  "slot": "12:20",
+  "format": "plink-newyear",
+  "hook": "3... 2... 1... HAPPY NEW YEAR?",
+  "file": "paintparade/2026-12-28/plink_ny_short.mp4",
+  "note": "short side 14.6 s, Fireworks Boat only"
+ },
+ {
+  "date": "2026-12-29",
+  "slot": "17:40 youtube",
+  "format": "plink-newyear",
+  "hook": "Plink's New Year fireworks went grey. Can he save them? #shorts",
+  "file": "paintparade/2026-12-28/plink_ny_yt.mp4",
+  "note": "42.6 s, 5 Ch4 boards, own post, ENTERTAINMENT, no URL"
+ },
+ {
+  "date": "2026-12-29",
+  "slot": "18:00 pinterest",
+  "format": "plink-newyear",
+  "hook": "New Year fireworks pixel art: help Plink paint them back",
+  "file": "paintparade/2026-12-28/plink_ny_long.mp4"
  }
 ]

@@ -1,6 +1,23 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-28 (run 10:11 JST)
+| Metric | Actual (works.pp 12-27) | 1-month target (01-12) |
+|---|---|---|
+| Players total (new) | 11 (+1 vs 12-26) | 5,000 |
+| Runs (normal + story) | 11 (+1 story) | - |
+| tap1 | 1 (unchanged: the new player left before tapping: notap-7s 1, left-notap 1) | - |
+| D1 return (ret-d1) | 1 (unchanged) | 30% |
+| Shares | 0 | 5% |
+Sources: no src-* change (cold-start +1, no ?s tag). Threads/Bluesky 12-27 direct-ask posts brought 0 measured visits.
+Social 7-day (posts 12-21..12-27): TT 1,368 (vs 1,653), IG 1,606 (vs 1,701); median TT 101.5 / IG 114.5. TikTok views per day (TKEV02): 97 on 12-27 (lowest since 12-21). YouTube: nothing listed after 12-21. Threads/Bluesky/Pinterest: no rows.
+Per post: RANK 12-26 21:40 TT 150 / IG 112 (70.9%); RANK short 12-27 12:20 TT 61 / IG 118 (78.3%); HOST 12-27 21:40 at 12 h TT 36 / IG 55 (82.7%).
+Plink likeability: 0.67 / 1,000 views (0 comments, 0 saves, 2 shares from 12-25).
+Decide: nothing under 100 on both networks twice (RANK short IG 118); nothing beat 2x median (TT 203). HOST shock open = scream-open skip on IG -> new clips open calm.
+Shipped: NEW format NEWYEAR (plink.py NY=1, Ch4 Sunny Harbor boards never shown before, Fireworks Boat finale with fireworks burst + "HAPPY NEW YEAR!", calm open, loud payoff). FUNNEL change: Threads/Bluesky posts are now text + link only (no video) so the platform shows the big Plink link-preview card (og.png) as the tap target. Judge src-th / src-bs vs 0 on 12-27.
+Posts: 12-28 19:10 TH / 19:12 BS link-card, 21:40 NY long, 12-29 12:20 NY short, 17:40 YT NY, 18:00 pin NY. (12-28 12:20 host short, 17:40 YT host, 18:00 pin host booked yesterday.)
+Plink: no canon change (next slot 01-03).
+
 ## 2026-12-27 (run 10:11 JST)
 | Metric | Actual (works.pp 12-26) | 1-month target (01-12) |
 |---|---|---|
