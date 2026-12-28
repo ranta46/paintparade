@@ -137,6 +137,8 @@ STORY = [("BAKERY", "Bun", "Bun's bakery is grey!"), ("FLOWER SHOP", "Petal", "P
 STORYX = {54: ("SNOWMAN", "Dice", "Dice made a snowman!"), 55: ("ICE RINK", "Revvy", "The ice is grey!"), 56: ("WINTER TREE", "Penny", "The tree lost its lights!"),
           6: ("FRUIT STAND", "Nickel", "The fruit is grey!"), 7: ("PEPPER STALL", "Chili", "No red peppers!"), 8: ("KITE SHOP", "Gusty", "Grey kites?!"),
           12: ("LUCKY GARDEN", "Clover", "Clover's garden is grey!"), 13: ("SKATE POND", "Skate", "The ice is grey!"), 14: ("ECHO TUNNEL", "Coco", "Hello? Hello? Grey!"), 15: ("PRISM FOUNTAIN", "Prism", "The fountain is grey!"), 16: ("PARK SWINGS", "Linky", "The swings are grey!"),
+          18: ("LIGHTHOUSE", "Zoom", "The lighthouse is grey!"), 19: ("BOAT DOCK", "Bibi", "The boats are grey!"), 20: ("CANDY STAND", "Grabby", "Grey candy?! No!"),
+          21: ("FISH TANK", "Crystal", "The fish are grey!"), 22: ("FIREWORKS BOAT", "Boomer", "My fireworks are grey!"), 23: ("DRUM STAGE", "Patch", "The drum stage is grey!"),
           9: ("TOY SHOP", "Mags", "The toys are grey!"), 10: ("GOLD SHOP", "Goldie", "Where is the gold?!"), 11: ("RAINBOW BRIDGE", "Shelly", "The bridge is grey!")}
 def story_row(d): return STORY[d] if d < len(STORY) else STORYX.get(d, ("PICTURE", "A friend", "It's all grey!"))
 # 12-25 GUESS format (Real Sound Feb 2026: "AEON Mall Akinator" VTuber 3.21M - viewers guess along, premise clear in seconds, comment bait;
@@ -152,6 +154,11 @@ RANK = os.environ.get("RANK", "") == "1"
 # 2026 "countdown / climax first" + yotrends Dec 26 top trend = kids' character cartoons. Viewer = Plink's helper: "Hey! You! Yes, YOU!" ->
 # "Help me!" -> "You're doing it!" -> "YOU did it!" -> "<member> joins!" -> Plink points: "Your turn!" -> end card (funnel: you can play this).
 HOST = os.environ.get("HOST", "") == "1"
+# 12-28 NEWYEAR format (KOCCA 2026 white paper via Asiae Dec 16 2026: 69% buy a character for its look, 37.7% because it "represents my daily
+# life or emotions"; memes fade in 1-2 weeks -> ride the moment; Volume Dec 26 "countdown that saves the best for last" ~29x): a timely,
+# relatable countdown. Calm open (IG: calm opens skip 66-75% vs shock/scream 81-88%, HOST shock open 82.7%), loud payoff (TikTok likes loud):
+# Plink's New Year fireworks went grey -> viewer helps repaint -> last pixels = "Three... two... one..." -> fireworks burst "HAPPY NEW YEAR!".
+NY = os.environ.get("NY", "") == "1"
 VERDICT = {"Bun": "Saves me a seat. Always!", "Petal": "Flowers go BOOM!", "Scoop": "Ice cream hugs!", "Finn": "Swims wide. Pops wide!",
            "Dot": "Paints ANY colour!", "Tock": "Last pixels? His!", "Nickel": "Takes ALL the leftovers.", "Chili": "Spicy! Too spicy!",
            "Gusty": "Whoosh! Never gives up!", "Mags": "Saves every little blob!", "Goldie": "Shiny show-off!", "Shelly": "Slow... but always there.",
@@ -284,10 +291,21 @@ def main():
                     if 0 < lf <= 3: cues.append((out_t(st, p), "Last one... YOU do it!", "shock")); break
                 cues.append((ce + .05, "YOU did it!" if k_ == 0 else "Colour back! Thank you!", "hype"))
                 if p is segp[-1]: cues.append((ce + 1.4, f"{mem} joins the parade!", "smile")); cues.append((ce + 2.7, "Your turn now!", "hype"))
-    if ENDCARD: cues.append((game_dur + .15, "Play with me! Search Paint Parade!" if HOST else LINES["endcard"][0], "hype"))
+        if NY:
+            cues = [(0.05, "New Year is coming...", "smile")]
+            for k_, p in enumerate(segp):
+                o, a, b, sp, d = p; nm, mem, line = story_row(d); ce = o + (b - a) / sp; lastp = p is segp[-1]
+                cues.append((o + (1.9 if k_ == 0 else .1), "But my fireworks are GREY!" if (lastp and d == 22) else line, "shock"))
+                cues.append((o + max(2.0, (b - a) / sp * .5) if k_ else o + max(3.6, (b - a) / sp * .55), "Help me! Paint it!" if k_ == 0 else random.choice(["Faster! New Year!", "Yes! Keep going!"]), "hype"))
+                for st in np.arange(a, b, .1):
+                    lf = left_at(samples, st)
+                    if 0 < lf <= 4: cues.append((out_t(st, p) - (.9 if lastp else 0), "Three... two... one..." if lastp else "Last one!", "shock")); break
+                cues.append((ce + .05, "HAPPY NEW YEAR!" if lastp else "Colour back!", "hype"))
+                if lastp: cues.append((ce + 1.6, f"{mem} joins the parade!", "smile"))
+    if ENDCARD: cues.append((game_dur + .15, "Play with me! Search Paint Parade!" if (HOST or NY) else LINES["endcard"][0], "hype"))
     cues.sort()
     cache = os.path.join(HERE, ".voice_cache"); kept, busy = [], -1
-    prio = lambda txt: txt.startswith("Number ") or txt in VERDICT.values() or txt == "Who is YOUR number one?" or txt.startswith("It's a") or txt == "Did you guess it?" or txt in ("Your turn now!", "YOU did it!", "Hey! You! Yes, YOU!", "Play with me! Search Paint Parade!") or txt in LINES["endcard"] or "joins the parade" in txt or txt in LINES["end_story"] or txt.startswith("...") or any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
+    prio = lambda txt: txt.startswith("Number ") or txt in VERDICT.values() or txt == "Who is YOUR number one?" or txt.startswith("It's a") or txt == "Did you guess it?" or txt in ("HAPPY NEW YEAR!", "Three... two... one...", "Paint with me this year!", "New Year is coming...", "Your turn now!", "YOU did it!", "Hey! You! Yes, YOU!", "Play with me! Search Paint Parade!") or txt in LINES["endcard"] or "joins the parade" in txt or txt in LINES["end_story"] or txt.startswith("...") or any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
     for t, txt, mood in cues:
         if not txt: kept.append((t, txt, mood, np.zeros(1, np.float32), 1.2)); continue     # silent reaction (glance only)
         x = say_wav(txt, cache); ln = len(x) / SR
@@ -324,6 +342,7 @@ def main():
             if dd.textlength((ln_ + " " + w_).strip(), font=f_cap) > W * .86: cap_lines.append(ln_); ln_ = w_
             else: ln_ = (ln_ + " " + w_).strip()
         cap_lines.append(ln_)
+    segq = [p for p in parts if p[4] not in ("tail", "cold")]; fin_t = segq[-1][0] + (segq[-1][2] - segq[-1][1]) / segq[-1][3]
     totals = {p[0]: max(left_at(samples, p[1]), left_at(samples, p[1] + .3)) for p in parts if p[4] not in ("tail", "cold")}
     lay = os.path.join(tmp, "layer.mov")
     pr = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", "30", "-i", "-",
@@ -389,6 +408,20 @@ def main():
                 r_ = len(segs) - (len(sp_l) - 1); a_ = int(255 * min(1, (.9 - (t - sp_l[-1][0])) / .2)); stamp = f"#{r_}"
                 fs_ = ImageFont.truetype(FONT, 300 if r_ > 1 else 340)
                 d.text(((W - d.textlength(stamp, font=fs_)) / 2, int(H * .30)), stamp, font=fs_, fill=((255, 210, 63) if r_ == 1 else (255, 255, 255)) + (a_,), stroke_width=14, stroke_fill=(20, 10, 26, a_))
+        if NY and story and fin_t <= t < min(game_dur, fin_t + 3.4):   # fireworks burst over the board on the final clear
+            for bk in range(5):
+                t0 = fin_t + bk * .45
+                if not (t0 <= t < t0 + 1.4): continue
+                rnd = random.Random(bk * 7 + 3); cx_, cy_ = rnd.randint(200, W - 200), rnd.randint(TOP + 120, int(H * .55))
+                prog = (t - t0) / 1.4; rad = 60 + 300 * (1 - (1 - prog) ** 2); al = int(255 * (1 - prog))
+                colr = [(255, 90, 100), (255, 210, 63), (120, 255, 140), (120, 180, 255), (255, 130, 220)][bk]
+                for j in range(18):
+                    ang = j / 18 * 6.283; x_, y_ = cx_ + math.cos(ang) * rad, cy_ + math.sin(ang) * rad + 40 * prog * prog
+                    d.ellipse((x_ - 11, y_ - 11, x_ + 11, y_ + 11), fill=colr + (al,))
+            if t < fin_t + 2.6:
+                ny_ = "HAPPY NEW YEAR!"; fny = ImageFont.truetype(FONT, 120); a_ = int(255 * min(1, (t - fin_t) / .15))
+                while d.textlength(ny_, font=fny) > W * .92: fny = ImageFont.truetype(FONT, fny.size - 6)
+                d.text(((W - d.textlength(ny_, font=fny)) / 2, int(H * .36)), ny_, font=fny, fill=(255, 210, 63, a_), stroke_width=12, stroke_fill=(20, 10, 26, a_))
         if cur and cur[1]:
             bt = cur[1]; fb = f_bub
             while d.textlength(bt, font=fb) > (800 if bt in LINES["endcard"] or bt.startswith("Play with me") else 640): fb = ImageFont.truetype(FONT, fb.size - 4)
