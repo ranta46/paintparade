@@ -415,3 +415,13 @@ Tested (Playwright chromium, host mapped to ranta46.github.io, abacus stubbed + 
 Next: February set (new month = new look); shorts with Croissant / Big Lantern ending on the ?f= play link; ch17 only when real players reach ch15 (content is far ahead of players: max 1 friend done so far).
 
 - 2026-12-28 note from the Plink game task: ranta/index.html calls canvas roundRect 4x with no polyfill. On iOS Safari < 16 / Chrome or Android WebView < 99 that throws ("roundRect is not a function"); in Plink it gave a blank screen. Plink fix = small arcTo polyfill before the game script (see paintparade index.html top, commit e6cbf96). Please check Ranta.
+
+## 2026-12-29 (run 34) - Title leak: was the page even seen? + faster payoff on the title + strategy #100
+Data: play_data vr_2026-12-28.json works.rl = open 5 (+2), first-tap 1 (+0), left-notap 3, land-f 2, land-f-cupcake 2, src-ig 3, src-th 3, title-v2 3, NO title-nudge. => both new visitors came from the Cupcake short (?f= link works) and left the title in under 5 s without a tap (nudge fires at 5 s and never fired). Biggest leak = open -> first-tap.
+Research: #100 link previews/in-app browsers make fake or dead opens (X preloads pages; IG/TikTok in-app browser).
+Built (index.html; customer value = a visitor from a short sees the light come back before they leave):
+- Hand now shows at 1 s (was 2), nudge hop at 2.5 s (was 5), the share plays by itself at 4.5 s (was 9) -> "The light came back! Now you. Tap!".
+- Diagnostics: open-hid (page opened hidden = preload, not a person), title-seen (first visible title frame), left-notap-s0/s3/s10/s30 (seconds the title was seen before leaving). Added to TremenVR/tools/vr_collect.py.
+- Checked the Plink note: Ranta's 4 roundRect calls already go through rr(), which falls back to rect() -> no blank screen on old browsers.
+Tested (Playwright chromium, host mapped to ranta46.github.io, abacus stubbed + recorded): 390x844 ?f=cupcake&s=ig wait 7 s (title-seen, title-nudge, title-auto) -> tap -> story -> puzzle 1 board; leave at 1.5 s -> left-notap + left-notap-s3; leave at 7 s -> left-notap-auto + left-notap-s10; hidden open -> open-hid; 390x664 ?f=kettle fast tap -> share; 1280x720; 0 console errors. Screenshots looked fine (hand, cupcake warm, caption fits).
+Next: read open-hid / title-seen / left-notap-s* when 5+ more opens: if most are s0 (never seen) the leak is the in-app browser/preload, not the title; if s3, make the first second louder (Ranta already moving the light at 0 s).

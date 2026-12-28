@@ -61,7 +61,7 @@ S.done=S.done||[];S.stars=S.stars||0;S.intents=S.intents||{};S.bond=S.bond||{};S
 const TODAY=new Date().toLocaleDateString('en-CA');
 function save(){try{localStorage.setItem('rl1',JSON.stringify(S))}catch(e){}}
 (function(){const t=new Date().toLocaleDateString('en-CA');
- if(!S.first){S.first=t;track('open');try{const s=new URLSearchParams(location.search).get('s');if(s&&/^[a-z0-9-]{1,12}$/.test(s))track('src-'+s)}catch(e){}}
+ if(!S.first){S.first=t;track('open');try{if(document.visibilityState==='hidden')track('open-hid')}catch(e){}try{const s=new URLSearchParams(location.search).get('s');if(s&&/^[a-z0-9-]{1,12}$/.test(s))track('src-'+s)}catch(e){}}
  try{if(new URLSearchParams(location.search).get('s')==='home'){track('home-open');if(!S.homeIn){S.homeIn=1;track('home-install')}}}catch(e){}
  const dd=Math.round((new Date(t+'T12:00')-new Date(S.first+'T12:00'))/864e5);
  if(S.seen!==t){S.seen=t;track('day');if(dd===1)track('ret-d1');if(dd>=1&&dd<=7&&!S.w1){S.w1=1;track('ret-w1')}if(dd===30)track('ret-m1')}
@@ -409,7 +409,7 @@ function town(lit){ctx.fillStyle='#e8eef8';ctx.fillRect(0,H*.72,W,H*.28);const h
 // ---------- UI helpers ----------
 function ui(html){UI.innerHTML=html;UI.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();audio();act(b.dataset.a,b)}))}
 let scene='title',sceneT=0;function go(s){scene=s;sceneT=0}
-addEventListener('pagehide',()=>{if(!S.tap1&&!S.lnt){S.lnt=1;try{save()}catch(e){}track('left-notap'+(TS&&TS.auto?'-auto':''))}});
+addEventListener('pagehide',()=>{if(!S.tap1&&!S.lnt){S.lnt=1;try{save()}catch(e){}track('left-notap'+(TS&&TS.auto?'-auto':''));const v=scene==='title'?sceneT:99;track('left-notap-'+(v<.5?'s0':v<3?'s3':v<10?'s10':'s30'))}});
 let tapped=!!S.tap1;function firstTap(){audio();if(!S.tap1){S.tap1=1;save();track('first-tap')}}
 // ---------- STORY scenes ----------
 const STORIES={
@@ -997,9 +997,9 @@ function titleTap(){if(!TS){TS={t:T};track('title-share');if(TF)track('land-f-sh
 function drawHand(x,y,sc,press){ctx.save();ctx.translate(x+press*4*sc,y+press*8*sc);ctx.rotate(-.5);ctx.scale(sc,sc);ctx.translate(0,57);ctx.fillStyle='#fff7ea';ctx.strokeStyle=INK;ctx.lineWidth=3;ctx.lineJoin='round';
  ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(-9,-46);ctx.arc(0,-46,9,Math.PI,0);ctx.lineTo(9,-8);ctx.quadraticCurveTo(30,-14,32,6);ctx.quadraticCurveTo(32,34,10,40);ctx.lineTo(-14,40);ctx.quadraticCurveTo(-30,30,-30,10);ctx.quadraticCurveTo(-30,-2,-9,0);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.beginPath();ctx.moveTo(9,8);ctx.lineTo(20,8);ctx.moveTo(9,20);ctx.lineTo(22,20);ctx.stroke();ctx.restore()}
-function titleNudge(rx,ry,rs){const t=sceneT;if(t>2){const ph=(t*1.1)%1,press=ph<.25?Math.sin(ph/.25*Math.PI):0,tx=rx+34,ty=ry-rs*95;if(press>.5){ctx.strokeStyle=`rgba(255,236,170,${press})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(tx,ty,18+30*(1-press),0,7);ctx.stroke()}drawHand(tx,ty,1,press)}
- if(t>5&&!TN.n){TN.n=1;TN.h=T;track('title-nudge');tone(660,.2,.07,'triangle')}
- if(t>9&&!TS){track('title-auto');TS={t:T,auto:1}}
+function titleNudge(rx,ry,rs){const t=sceneT;if(!TN.s&&t>.3){TN.s=1;track('title-seen')}if(t>1){const ph=(t*1.1)%1,press=ph<.25?Math.sin(ph/.25*Math.PI):0,tx=rx+34,ty=ry-rs*95;if(press>.5){ctx.strokeStyle=`rgba(255,236,170,${press})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(tx,ty,18+30*(1-press),0,7);ctx.stroke()}drawHand(tx,ty,1,press)}
+ if(t>2.5&&!TN.n){TN.n=1;TN.h=T;track('title-nudge');tone(660,.2,.07,'triangle')}
+ if(t>4.5&&!TS){track('title-auto');TS={t:T,auto:1}}
  if(TN.h){const k=T-TN.h;if(k<.7){/* hop drawn by Ranta squash is enough; small sparkle */ctx.fillStyle=`rgba(255,240,190,${1-k/.7})`;for(let i=0;i<5;i++){const a=i*1.26+k*3;ctx.beginPath();ctx.arc(rx+Math.cos(a)*(50+k*40),ry-rs*200+Math.sin(a)*(50+k*40),3,0,7);ctx.fill()}}}}
 let TN={};
 function drawTitle(){sky(.5);snowFall(40);const a=Math.min(1,sceneT/.8);
