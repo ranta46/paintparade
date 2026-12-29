@@ -35,6 +35,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 [hidden]{display:none!important}
+.song{margin:-4px 0 2px;font:600 16px/1.2 Fredoka,system-ui,sans-serif;color:var(--gold)}.song b{display:inline-block;animation:sng .5s ease-out both}.song b:nth-child(2){animation-delay:.22s}.song b:nth-child(3){animation-delay:.5s}.song b:nth-child(4){animation-delay:.72s}@keyframes sng{0%{transform:translateY(8px) scale(.6);opacity:0}60%{transform:translateY(-4px) scale(1.15);opacity:1}100%{transform:none}}@media (prefers-reduced-motion:reduce){.song b{animation:none}}
 body{background:radial-gradient(circle at 50% 0%,#ffe9d2,#ffc9a0 70%);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
 .wrap{max-width:470px;height:100%;margin:0 auto;display:flex;flex-direction:column;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1{font:700 30px/1.05 Fredoka,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
@@ -164,6 +165,10 @@ const pickR=(R,a)=>a[Math.floor(R()*a.length)];
 let ac=null,master=null,musT=0,beat=0;
 function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination)}catch(e){ac=null}}try{if(ac&&ac.state==='suspended')ac.resume()}catch(e){}}
 function tone(f,d=.06,v=.05,type='sine',when=0,bus){if(!ac||(!S.snd&&!bus)||(bus&&!S.mus))return;try{const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.03)}catch(e){}}
+// 12-29: Plink's name song (Bugsnax lesson, GAME_IP_STRATEGY #104: a catchy song that SAYS the name is the hook people remember and search). Own 5-note tune: "Plink! Plink! Paint Pa-rade!" Same tune = sonic logo for clips.
+const SONG=[[784,.16,0],[784,.16,.22],[659,.12,.5],[784,.12,.64],[1047,.42,.8]];
+function plinkSong(){SONG.forEach(([f,d,w])=>{tone(f,d+.08,.075,'triangle',w);tone(f/2,d,.03,'sine',w)});[392,523].forEach((f,j)=>tone(f,.5,.03,'triangle',.8+j*.02))}
+const SONGL='<p class="song" aria-label="Plink sings">&#9834; <b>Plink!</b> <b>Plink!</b> <b>Paint</b> <b>Parade!</b> &#9834;</p>';
 const buzz=ms=>{if(S.vib)try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const CH=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
 function music(dt){if(!S.mus||!ac||!RUN||paused||L.done)return;musT-=dt;if(musT>0)return;musT=.42;const c=CH[Math.floor(beat/8)%4];
@@ -400,7 +405,8 @@ let POKE={n:0,t:0};
 function pokePlink(){const now=performance.now();POKE.n=now-POKE.t<1300?POKE.n+1:1;POKE.t=now;const n=POKE.n,d=todayStr();
  if(S.pokeD!==d){S.pokeD=d;S.pokeStar=0;save();track('plink-poke')}
  PLH.sq=Math.min(1.4,(PLH.sq||0)+.7);
- if(n<4){Object.assign(PLH,{say:n===1?pick(HOMEL):pick(['Boing!','Hey! Hee hee!','Squish!','Oof! Again?']),t:1.6,hop:1});tone(700+n*180,.08,.05,'triangle');tone(1100+n*180,.1,.04,'triangle',.07)}
+ if(n===1&&(!S.songP||Math.random()<.3)){if(!S.songP){S.songP=1;save()}track('song-poke');Object.assign(PLH,{say:'\u266a Plink! Plink! Paint Parade! \u266a',t:2,hop:1.4});plinkSong()}
+ else if(n<4){Object.assign(PLH,{say:n===1?pick(HOMEL):pick(['Boing!','Hey! Hee hee!','Squish!','Oof! Again?']),t:1.6,hop:1});tone(700+n*180,.08,.05,'triangle');tone(1100+n*180,.1,.04,'triangle',.07)}
  else if(n<7){Object.assign(PLH,{say:pick(['Hee hee! That tickles!','Ha ha! Not my belly!','Stop! Hee hee!']),t:1.8,hop:1.6,gig:1.2});[988,1175,1319].forEach((f,i)=>tone(f+n*20,.07,.05,'triangle',i*.06))}
  else{Object.assign(PLH,{t:2.4,hop:2.4,gig:2});if(!S.pokeStar){S.pokeStar=1;S.stars=(S.stars||0)+1;save();track('plink-tickle');PLH.say='Tickle star! +1 \u2605';[784,988,1175,1568].forEach((f,i)=>tone(f,.12,.06,'triangle',i*.08))}else{PLH.say=pick(['HA HA HA! You win!','I can\'t stop laughing!']);[1319,1568].forEach((f,i)=>tone(f,.08,.05,'triangle',i*.06))}POKE.n=0}
  try{if(S.vib&&navigator.vibrate)navigator.vibrate(12)}catch(e){}}
@@ -737,9 +743,9 @@ function startStory(i,fromIntro,c=0,help=0){audio();const b=CHX(c).b[i];RUN={mod
  S.team.forEach(k=>{if(S.mem[k])RUN.up[k]=Math.min(lvl(k),UPS[k][3])});RUN.rng=rnd(RUN.seed+17);disp=0;track('run-story');if(!S.tut)tut={step:0,t:0};startBoard();
  L.orig=L.grid.map(r=>r.slice());prD=0;L.tot=0;banner=[`${b[0].toUpperCase()}`,'#ff9f1c',1.6];if(help)setTimeout(()=>plinkSay('I help you! 2 more slots!',2.6),200);else if(fromIntro!=='cold')setTimeout(()=>plinkSay(b[2].length>28?pick(["Let's paint it!",'Pop the grey!']):b[2],2.6),fromIntro?400:200)}
 function storyWin(){const i=RUN.story,c=RUN.chap||0,C=CHX(c),b=C.b[i],k=b[1],m=MEM[k];track(C.k+'-board-'+(i+1));if(i===0&&c===0)track('board-1');if(RUN.help)track('help-win');if(S.fl&&S.fl[c+'-'+i]){delete S.fl[c+'-'+i];save()}shake=14;flash=1;buzz([20,40,20]);
- for(let q=0;q<70;q++)parts.push({x:180,y:250,vx:(Math.random()-.5)*600,vy:-Math.random()*600,c:Math.random()<.5?'#ffd23f':'#fff',t:-Math.random()*.3});[523,659,784,1047].forEach((f,j)=>tone(f,.28,.08,'triangle',j*.1));
+ for(let q=0;q<70;q++)parts.push({x:180,y:250,vx:(Math.random()-.5)*600,vy:-Math.random()*600,c:Math.random()<.5?'#ffd23f':'#fff',t:-Math.random()*.3});plinkSong();if(!S.songH){S.songH=1;track('song-hear')}
  const first=i>=(S[C.k]||0);if(first)S[C.k]=i+1;S.stars=(S.stars||0)+(first?3:1);const nw=joinMember(k);if(!nw)giveShard(k,2);S.team.forEach(t=>{if(S.mem[t])giveShard(t,1)});S.coins+=first?50:10;if(!S.tut){S.tut=1;tut=null}save();plinkSay(pick(['YES! Colour is back!','So clean!','Parade time!'].concat(S.nm?['Thank you, '+S.nm+'!','Go, '+S.nm+'!']:[])),2);
- setTimeout(()=>show(`<h2>${b[0]} painted!</h2><canvas id="wp" width="180" height="180" style="width:140px;height:140px;border-radius:14px"></canvas>
+ setTimeout(()=>show(`<h2>${b[0]} painted!</h2>${SONGL}<canvas id="wp" width="180" height="180" style="width:140px;height:140px;border-radius:14px"></canvas>
   <div class="say"><canvas id="wm" width="72" height="72"></canvas><span><b>${m[0]}</b>${nw?' joins the parade!':' says thank you!'}<br>"${esc(m[3])}"</span></div>
   <p style="font-size:13px">${UPS[k][0]}: ${UPS[k][1]}</p><p style="font-size:13px"><b style="color:var(--gold)">+${first?3:1} &#9733; paint star${first?'s':''}</b> · +${first?50:10} coins · +1 shard for each team member${nw?'':' · +2 '+m[0]+' shards'}</p>
   ${first?(track('ad-offer-stars'),`<button class="btn g" style="min-height:40px;font-size:15px;border:2px dashed var(--gold)" data-a="adstar">&#9654; Watch a short ad: x2 &#9733;<small>+3 more paint stars</small></button>`):''}
