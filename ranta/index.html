@@ -31,6 +31,7 @@ html,body{margin:0;height:100%;background:#120d22;overflow:hidden;font-family:"T
 canvas{position:absolute;left:0;top:0;display:block;touch-action:none}
 #ui{position:absolute;inset:0;pointer-events:none}
 #ui>*{pointer-events:auto}
+#ui>.tip,#ui>.cap{pointer-events:none}
 .btn{display:block;border:0;border-radius:22px;padding:14px 18px;font:700 20px inherit;font-family:inherit;color:#3a2428;background:linear-gradient(#ffd98a,#ffb35c);box-shadow:0 4px 0 #b8673a,0 0 24px rgba(255,190,100,.35);cursor:pointer}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b8673a}
 .btn.s{font-size:15px;padding:9px 14px;border-radius:16px}
@@ -61,7 +62,7 @@ S.done=S.done||[];S.stars=S.stars||0;S.intents=S.intents||{};S.bond=S.bond||{};S
 const TODAY=new Date().toLocaleDateString('en-CA');
 function save(){try{localStorage.setItem('rl1',JSON.stringify(S))}catch(e){}}
 (function(){const t=new Date().toLocaleDateString('en-CA');
- if(!S.first){S.first=t;track('open');try{if(document.visibilityState==='hidden')track('open-hid')}catch(e){}try{const s=new URLSearchParams(location.search).get('s');if(s&&/^[a-z0-9-]{1,12}$/.test(s))track('src-'+s)}catch(e){}}
+ if(!S.first){S.first=t;track('open');try{if(document.visibilityState==='hidden')track('open-hid');const ua=navigator.userAgent||'';if(navigator.webdriver||/bot|crawl|spider|preview|externalhit|headless/i.test(ua))track('ua-bot');const ia=/musical_ly|BytedanceWebview|TikTok/i.test(ua)?'tt':/Instagram/.test(ua)?'ig':/Barcelona/.test(ua)?'th':/FBAN|FBAV/.test(ua)?'fb':/Line\//.test(ua)?'line':/Twitter/i.test(ua)?'x':'';track('iab-'+(ia||'none'))}catch(e){}try{const s=new URLSearchParams(location.search).get('s');if(s&&/^[a-z0-9-]{1,12}$/.test(s))track('src-'+s)}catch(e){}}
  try{if(new URLSearchParams(location.search).get('s')==='home'){track('home-open');if(!S.homeIn){S.homeIn=1;track('home-install')}}}catch(e){}
  const dd=Math.round((new Date(t+'T12:00')-new Date(S.first+'T12:00'))/864e5);
  if(S.seen!==t){S.seen=t;track('day');if(dd===1)track('ret-d1');if(dd>=1&&dd<=7&&!S.w1){S.w1=1;track('ret-w1')}if(dd===30)track('ret-m1')}
@@ -410,7 +411,7 @@ function town(lit){ctx.fillStyle='#e8eef8';ctx.fillRect(0,H*.72,W,H*.28);const h
 function ui(html){UI.innerHTML=html;UI.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();audio();act(b.dataset.a,b)}))}
 let scene='title',sceneT=0;function go(s){scene=s;sceneT=0}
 addEventListener('pagehide',()=>{if(!S.tap1&&!S.lnt){S.lnt=1;try{save()}catch(e){}track('left-notap'+(TS&&TS.auto?'-auto':''));const v=scene==='title'?sceneT:99;track('left-notap-'+(v<.5?'s0':v<3?'s3':v<10?'s10':'s30'))}});
-let tapped=!!S.tap1;function firstTap(){audio();if(!S.tap1){S.tap1=1;save();track('first-tap')}}
+let tapped=!!S.tap1;function firstTap(){audio();if(!S.tap1){S.tap1=1;save();track('first-tap');if(scene==='title'){const v=sceneT;track('tap1-'+(v<1.5?'s1':v<3?'s3':v<5?'s5':v<10?'s10':'s30'))}}}
 // ---------- STORY scenes ----------
 const STORIES={
  intro2:[{d:'dark',t:'One night, all the town\'s lights went out.'},{d:'cold',t:'Now everything is cold. But Ranta can help!'}],
