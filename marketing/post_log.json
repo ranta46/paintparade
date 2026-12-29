@@ -507,5 +507,44 @@
   "format": "plink-newyear",
   "hook": "New Year fireworks pixel art: help Plink paint them back",
   "file": "paintparade/2026-12-28/plink_ny_long.mp4"
+ },
+ {
+  "date": "2026-12-29",
+  "slot": "19:10 threads + 19:12 bluesky",
+  "format": "funnel-link-card",
+  "hook": "Plink's number 1 wish for 2027: the biggest fireworks",
+  "file": "",
+  "note": "text + link only, ?s=th / ?s=bs"
+ },
+ {
+  "date": "2026-12-29",
+  "slot": "21:40",
+  "format": "plink-wish",
+  "hook": "PLINK'S TOP 3 WISHES FOR 2027",
+  "file": "paintparade/2026-12-29/plink_wish_long.mp4",
+  "note": "NEW format WISH 32.7 s, Ch4 Candy Stand/Fish Tank/Fireworks Boat, #3->#1 countdown, fireworks 'HAPPY 2027!', 'What's YOUR wish? Comment it!'"
+ },
+ {
+  "date": "2026-12-30",
+  "slot": "12:20",
+  "format": "plink-wish",
+  "hook": "PLINK'S NUMBER 1 WISH",
+  "file": "paintparade/2026-12-29/plink_wish_short.mp4",
+  "note": "short side 15.6 s, Fireworks Boat only"
+ },
+ {
+  "date": "2026-12-30",
+  "slot": "17:40 youtube",
+  "format": "plink-wish",
+  "hook": "Plink's top 5 wishes for 2027. What's yours? #shorts",
+  "file": "paintparade/2026-12-29/plink_wish_yt.mp4",
+  "note": "42.7 s, 5 Ch4 boards, own post, ENTERTAINMENT, no URL; FUNNEL: description names the game + 'search Plink Paint Parade'"
+ },
+ {
+  "date": "2026-12-30",
+  "slot": "18:00 pinterest",
+  "format": "plink-wish",
+  "hook": "New Year 2027 wishes pixel art: paint them back with Plink",
+  "file": "paintparade/2026-12-29/plink_wish_long.mp4"
  }
 ]

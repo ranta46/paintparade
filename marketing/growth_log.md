@@ -1,6 +1,23 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-29 (run 10:11 JST)
+| Metric | Actual (works.pp 12-28) | 1-month target (01-12) |
+|---|---|---|
+| Players total (new) | 13 (+2 vs 12-27) | 5,000 |
+| Runs (story) | run-story 6 (+3), story-start 8 (+3) | - |
+| tap1 | 1 (unchanged: both new players left before tapping; left-notap 2, auto-demo 1) | - |
+| D1 return (ret-d1) | 1 (unchanged) | 30% |
+| Shares | 0 | 5% |
+Sources: src-ig +1 (first visit from the Instagram first-comment link), src-sv +2, clip-hello +2. Threads/Bluesky link-card posts 12-28: 0 visits.
+Social 7-day (posts 12-22..12-28): TT 1,335 (vs 1,368), IG 1,450 (vs 1,606), **YT 1,081 on 4 own shorts** (first YT numbers since 12-18: 12-23 240, 12-24 513, 12-25 170, 12-26 158); median TT 101.5 / IG 104.5. TikTok views per day 81 on 12-28.
+Per post: HOST long TT 129 / IG 68 (82.8%); HOST short TT 51 / IG 105 (76.7%); NEWYEAR long at 12 h TT 30 / IG 29 (79.3%).
+Plink likeability: 0.52 / 1,000 views (0 comments anywhere, 2 TT shares from 12-25, 0 saves).
+Decide: HOST not under 100 on both networks twice (IG 105) -> kept but not used next; nothing beat 2x median (TT 203). YouTube zero-view rule CLOSED: own 30-42 s ENTERTAINMENT 17:40 shorts work -> keep that setup.
+Shipped: NEW format WISH (plink.py WISH=1: "Plink's top 3 wishes for 2027" countdown, #N stamps, WISH #N counter, fireworks "HAPPY 2027!", "What's YOUR wish? Comment it!") from Virlo's new "wish for 2027" trend + Volume countdown 41x. FUNNEL: YouTube description names the game + 'search "Plink Paint Parade"'.
+Posts: 12-29 19:10 TH / 19:12 BS link-card (wish), 21:40 WISH long, 12-30 12:20 WISH short, 17:40 YT WISH (5 wishes), 18:00 pin WISH. (12-29 12:20 NY short, 17:40 YT NY, 18:00 pin NY booked yesterday.)
+Plink: no canon change (next slot 01-03).
+
 ## 2026-12-28 (run 10:11 JST)
 | Metric | Actual (works.pp 12-27) | 1-month target (01-12) |
 |---|---|---|

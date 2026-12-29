@@ -159,6 +159,14 @@ HOST = os.environ.get("HOST", "") == "1"
 # relatable countdown. Calm open (IG: calm opens skip 66-75% vs shock/scream 81-88%, HOST shock open 82.7%), loud payoff (TikTok likes loud):
 # Plink's New Year fireworks went grey -> viewer helps repaint -> last pixels = "Three... two... one..." -> fireworks burst "HAPPY NEW YEAR!".
 NY = os.environ.get("NY", "") == "1"
+# 12-29 WISH format (Virlo Dec 28 2026 Fresh trend "What's your wish for 2027?" 214 creators, new this week, top 1.6M; Volume gaming Dec 28
+# "reverse countdown with one-line verdicts" 41x (up from 35x; our RANK long = best TikTok since 12-25, 150); our IG: calm opens skip less):
+# Plink counts down his top 3 wishes for 2027 (#3 -> #1 stamps), each wish = one grey picture painted back, #1 = fireworks burst "HAPPY 2027!",
+# then he asks the viewer "What's YOUR wish? Comment it!" (comment ask riding the trend = likeability).
+WISH = os.environ.get("WISH", "") == "1"
+WISHES = {18: "A light that never goes grey!", 19: "A parade on boats!", 20: "Candy in EVERY colour!", 21: "Rainbow fish for everyone!",
+          22: "The BIGGEST fireworks!", 23: "A drum show with YOU!", 0: "Warm bread for all!", 1: "Flowers everywhere!", 2: "Ice cream every day!",
+          3: "A big, big swim!", 4: "Every colour, every day!", 5: "Find out who the Grey is!", 54: "Snow in colour!", 55: "Skate with friends!", 56: "A rainbow tree!"}
 VERDICT = {"Bun": "Saves me a seat. Always!", "Petal": "Flowers go BOOM!", "Scoop": "Ice cream hugs!", "Finn": "Swims wide. Pops wide!",
            "Dot": "Paints ANY colour!", "Tock": "Last pixels? His!", "Nickel": "Takes ALL the leftovers.", "Chili": "Spicy! Too spicy!",
            "Gusty": "Whoosh! Never gives up!", "Mags": "Saves every little blob!", "Goldie": "Shiny show-off!", "Shelly": "Slow... but always there.",
@@ -302,10 +310,21 @@ def main():
                     if 0 < lf <= 4: cues.append((out_t(st, p) - (.9 if lastp else 0), "Three... two... one..." if lastp else "Last one!", "shock")); break
                 cues.append((ce + .05, "HAPPY NEW YEAR!" if lastp else "Colour back!", "hype"))
                 if lastp: cues.append((ce + 1.6, f"{mem} joins the parade!", "smile"))
-    if ENDCARD: cues.append((game_dur + .15, "Play with me! Search Paint Parade!" if (HOST or NY) else LINES["endcard"][0], "hype"))
+        if WISH:
+            nseg = len(segp); cues = [(0.05, "My wishes for 2027...", "smile")] if nseg > 1 else []
+            for k_, p in enumerate(segp):
+                o, a, b, sp, d = p; nm, mem, line = story_row(d); ce = o + (b - a) / sp; r_ = nseg - k_; lastp = p is segp[-1]
+                cues.append((o + (2.0 if k_ == 0 and nseg > 1 else .05), f"Wish number {r_}..." if r_ > 1 else "My number one wish...", "smile" if r_ > 1 else "shock"))
+                cues.append((o + (max(3.6, (b - a) / sp * .45) if k_ == 0 and nseg > 1 else 1.4 if lastp else max(1.4, (b - a) / sp * .4)), WISHES.get(d, "Colour for everyone!"), "hype"))
+                for st in np.arange(a, b, .1):
+                    lf = left_at(samples, st)
+                    if 0 < lf <= 4: cues.append((out_t(st, p) - (.9 if lastp else 0), "Three... two... one..." if lastp else "Last one!", "shock")); break
+                cues.append((ce + .05, "HAPPY 2027!" if lastp else random.choice(["Wish granted!", "Colour back!"]), "hype"))
+            cues.append((ce + 1.5, "What's YOUR wish? Comment it!", "smile"))
+    if ENDCARD: cues.append((game_dur + .15, "Play with me! Search Paint Parade!" if (HOST or NY or WISH) else LINES["endcard"][0], "hype"))
     cues.sort()
     cache = os.path.join(HERE, ".voice_cache"); kept, busy = [], -1
-    prio = lambda txt: txt.startswith("Number ") or txt in VERDICT.values() or txt == "Who is YOUR number one?" or txt.startswith("It's a") or txt == "Did you guess it?" or txt in ("HAPPY NEW YEAR!", "Three... two... one...", "Paint with me this year!", "New Year is coming...", "Your turn now!", "YOU did it!", "Hey! You! Yes, YOU!", "Play with me! Search Paint Parade!") or txt in LINES["endcard"] or "joins the parade" in txt or txt in LINES["end_story"] or txt.startswith("...") or any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
+    prio = lambda txt: txt.startswith("Number ") or txt in VERDICT.values() or txt == "Who is YOUR number one?" or txt.startswith("It's a") or txt == "Did you guess it?" or txt in ("HAPPY 2027!", "What's YOUR wish? Comment it!", "My wishes for 2027...", "My number one wish...") or txt.startswith("Wish number") or txt in WISHES.values() or txt in ("HAPPY NEW YEAR!", "Three... two... one...", "Paint with me this year!", "New Year is coming...", "Your turn now!", "YOU did it!", "Hey! You! Yes, YOU!", "Play with me! Search Paint Parade!") or txt in LINES["endcard"] or "joins the parade" in txt or txt in LINES["end_story"] or txt.startswith("...") or any(txt in LINES[k] for k in ("clear", "lose", "end_smug-fail", "end_smug-reveal")) or txt.startswith("Nooo")
     for t, txt, mood in cues:
         if not txt: kept.append((t, txt, mood, np.zeros(1, np.float32), 1.2)); continue     # silent reaction (glance only)
         x = say_wav(txt, cache); ln = len(x) / SR
@@ -368,6 +387,9 @@ def main():
             if RANK:
                 r_ = len(segs) - max(0, len(cur_seg) - 1); mem_ = story_row(cur_seg[-1][4] if cur_seg else segs[0]["d"])[1]
                 txt = f"#{r_}  {mem_.upper()}" + ("  COLOUR BACK!" if cleared else f"  {int(100 * max(0, min(1, 1 - lf / max(1, total))))}%")
+            if WISH:
+                r_ = len(segs) - max(0, len(cur_seg) - 1)
+                txt = f"WISH #{r_}" + ("  GRANTED!" if cleared else f"  {int(100 * max(0, min(1, 1 - lf / max(1, total))))}% colour")
             if GUESS: txt = f"IT'S {'AN' if nm[0] in 'AEIOU' else 'A'} {nm}!" if cleared else f"WHAT IS IT?  {int(100 * max(0, min(1, 1 - lf / max(1, total))))}% colour"
         fn_ = f_num
         while d.textlength(txt, font=fn_) > W * .94: fn_ = ImageFont.truetype(FONT, fn_.size - 4)
@@ -402,13 +424,13 @@ def main():
             y0 = int(H * .40) - len(cap_lines) * 55
             for k_, l_ in enumerate(cap_lines):
                 d.text(((W - d.textlength(l_, font=f_cap)) / 2, y0 + k_ * 112), l_, font=f_cap, fill=(255, 255, 255, a_), stroke_width=9, stroke_fill=(20, 10, 26, a_))
-        if RANK and story:                        # big "#N" stamp for the first 0.9 s of each member
+        if (RANK or WISH) and story:                        # big "#N" stamp for the first 0.9 s of each member
             sp_l = [p for p in parts if p[4] not in ("tail", "cold") and p[0] <= t]
-            if sp_l and t - sp_l[-1][0] < .9 and t < game_dur:
+            if sp_l and t - sp_l[-1][0] < .9 and t < game_dur and not (WISH and cap_lines and t < 3.4):
                 r_ = len(segs) - (len(sp_l) - 1); a_ = int(255 * min(1, (.9 - (t - sp_l[-1][0])) / .2)); stamp = f"#{r_}"
                 fs_ = ImageFont.truetype(FONT, 300 if r_ > 1 else 340)
                 d.text(((W - d.textlength(stamp, font=fs_)) / 2, int(H * .30)), stamp, font=fs_, fill=((255, 210, 63) if r_ == 1 else (255, 255, 255)) + (a_,), stroke_width=14, stroke_fill=(20, 10, 26, a_))
-        if NY and story and fin_t <= t < min(game_dur, fin_t + 3.4):   # fireworks burst over the board on the final clear
+        if (NY or WISH) and story and fin_t <= t < min(game_dur, fin_t + 3.4):   # fireworks burst over the board on the final clear
             for bk in range(5):
                 t0 = fin_t + bk * .45
                 if not (t0 <= t < t0 + 1.4): continue
@@ -419,7 +441,7 @@ def main():
                     ang = j / 18 * 6.283; x_, y_ = cx_ + math.cos(ang) * rad, cy_ + math.sin(ang) * rad + 40 * prog * prog
                     d.ellipse((x_ - 11, y_ - 11, x_ + 11, y_ + 11), fill=colr + (al,))
             if t < fin_t + 2.6:
-                ny_ = "HAPPY NEW YEAR!"; fny = ImageFont.truetype(FONT, 120); a_ = int(255 * min(1, (t - fin_t) / .15))
+                ny_ = "HAPPY 2027!" if WISH else "HAPPY NEW YEAR!"; fny = ImageFont.truetype(FONT, 120); a_ = int(255 * min(1, (t - fin_t) / .15))
                 while d.textlength(ny_, font=fny) > W * .92: fny = ImageFont.truetype(FONT, fny.size - 6)
                 d.text(((W - d.textlength(ny_, font=fny)) / 2, int(H * .36)), ny_, font=fny, fill=(255, 210, 63, a_), stroke_width=12, stroke_fill=(20, 10, 26, a_))
         if cur and cur[1]:
