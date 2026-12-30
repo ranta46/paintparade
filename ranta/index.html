@@ -872,6 +872,7 @@ function houseUI(){const next=nextFriend();setTimeout(wishFetch,50);ui(`<div cla
  ${giftMode?`<div class="tip" style="top:${SLOT(total()-1)[1]+20}px;font-size:18px;opacity:1">Tap a friend to give the ${GK[giftKind].n}. ${GK[giftKind].e}</div>${S.done.filter(i=>S.likes&&S.likes[i]).map(i=>{const[x,y]=SLOT(i);const r=S.ch12s?9:12;return`<span style="position:absolute;left:${x+(S.ch12s?6:10)}px;top:${y-(S.ch14s?32:S.ch12s?40:60)}px;width:${2*r}px;height:${2*r}px;line-height:${2*r}px;text-align:center;border-radius:50%;background:#fff6e6;box-shadow:0 1px 3px #0006;font-size:${S.ch12s?11:14}px;pointer-events:none">${GK[likeOf(i)].e}</span>`}).join('')}`:''}${!giftMode&&!S.hugged&&S.done.length>=3?`<div class="tip hugtip" style="top:${H*(H<700?.78:.74)+22}px;pointer-events:none"><span class="pill">&#129392; Hold Ranta for a hug</span></div>`:''}
  ${giftReady()&&!giftMode?`<button class="btn s knock" style="position:absolute;left:10px;top:${houseFY()-58}px;width:104px" data-a="gift">&#127873; Gift</button>`:walkBack()?`<button class="btn s knock" style="position:absolute;left:10px;top:${houseFY()-58}px;white-space:nowrap" data-a="walkback">&#128220; New page!</button>`:walkReady()&&!giftMode?`<button class="btn s knock" style="position:absolute;left:10px;top:${houseFY()-58}px;width:104px" data-a="walk">&#127982; Walk</button>`:''}
  ${walking()?`<div class="tip" style="top:${houseFY()-6}px;opacity:1">Ranta is on a light walk.${H<700?' ':'<br>'}Back in ${walkLeft()}.</div>`:''}
+ ${nyShow()&&!(S.ny27&&S.ny27.wish)?`<button class="btn s knock" style="position:absolute;left:8px;top:${H<700?64:68}px;width:100px;padding:9px 4px" data-a="ny" aria-label="New Year">&#9728;&#65039; 2027</button>`:''}
  ${doorReady()?`<button class="btn s knock" style="position:absolute;right:10px;top:${houseFY()-58}px;width:104px" data-a="door">&#128682; Knock!</button>`:''}
  ${evShow()&&!giftMode&&evS().n<EV1.days?`<button class="btn s${evReady()?' knock':' g'}" style="position:absolute;left:10px;top:${houseFY()-(giftReady()||walkBack()||walkReady()?112:58)}px;width:104px;white-space:nowrap" data-a="ev">&#10052;&#65039; ${evReady()?'Visitor!':evS().n+' / '+EV1.days}</button>`:''}
  ${wishOn()&&!giftMode?`<button class="btn s${wishReady()?' knock':' g'}" style="position:absolute;right:8px;top:${H<700?64:68}px;width:100px;padding:6px 4px;font-size:13px;line-height:1.15" data-a="wish">&#11088; Wish Star<br>${wS().got>=WISH.length?'Bright!':Math.min(wS().tot,wishNext().n)+' / '+wishNext().n}</button>`:''}
@@ -970,10 +971,10 @@ function drawHouse(){const gt=glowFx?T-glowFx.t:-1;if(gt>CLIPLEN+.5){glowFx=null
  // floor + Ranta
  const fy=H*(H<700?.78:.74);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(0,fy,W,H-fy);
  if(S.deco.rug){ctx.fillStyle='#c0484f';ctx.beginPath();ctx.ellipse(195,fy+12,118,20,0,0,7);ctx.fill();ctx.strokeStyle='#ffd98a';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.ellipse(195,fy+12,104,14,0,0,7);ctx.stroke();ctx.setLineDash([])}
- monDeco(56,H<700?64:84,fy);
+ monDeco(56,H<700?64:84,fy);nyWin(56,H<700?64:84);
  const hg=Math.min(1,hug),b=bounce>0?Math.sin((1-bounce)*Math.PI*2)*(bounce)*30:0;
  const s=(S.ch5s?(H<700?.19:.24):S.ch3s?(H<700?.24:.28):.3)+.18*hg,y=fy+10-Math.abs(Math.sin(T*1.6))*6-b+hg*60;
- let sf=1;if(glowFx)sf=gt<.7?1-.68*gt/.7:gt<glowEnd()?.32:Math.min(1.35,.32+(gt-glowEnd())*2);if(shareFx){const t=T-shareFx.t;if(t>3){shareFx=null}else{sf=t<.3?1-.68*t/.3:t<.9?.32:Math.min(1.35,.32+(t-.9)*3);const[sx,sy]=shareFx.k<0?[195,56+(H<700?64:84)/2+24]:SLOT(shareFx.k);
+ let sf=1;if(glowFx)sf=gt<.7?1-.68*gt/.7:gt<glowEnd()?.32:Math.min(1.35,.32+(gt-glowEnd())*2);if(nyFx){const t=T-nyFx.t;sf=t<.4?1-.68*t/.4:t<2.2?.32:Math.min(1.35,.32+(t-2.2)*2)}if(shareFx){const t=T-shareFx.t;if(t>3){shareFx=null}else{sf=t<.3?1-.68*t/.3:t<.9?.32:Math.min(1.35,.32+(t-.9)*3);const[sx,sy]=shareFx.k<0?[195,56+(H<700?64:84)/2+24]:SLOT(shareFx.k);
    if(t>.3&&t<.9){const u=(t-.3)/.6;glow(195+(sx-195)*u,y-110*s/.3+(sy-24-(y-110*s/.3))*u-Math.sin(u*Math.PI)*60,26,[255,236,170],1)}
    if(t>.9)for(let j=0;j<4;j++){const u=((t-.9)*.8+j*.25)%1;ctx.globalAlpha=1-u;heart(sx+Math.sin(j*2+t*3)*14,sy-40-u*60,6,'#ff6f7d');ctx.globalAlpha=1}}}
  if(giftReady()&&!giftMode){const gx=60,gy=fy-70+Math.sin(T*2)*3;glow(gx,gy,40,[255,200,120],.5);ctx.fillStyle='#e0505a';rr(gx-16,gy-14,32,26,5);ctx.fill();ctx.fillStyle='#ffd98a';ctx.fillRect(gx-3,gy-14,6,26);ctx.fillRect(gx-16,gy-4,32,5);ctx.beginPath();ctx.ellipse(gx-7,gy-17,7,4,-.4,0,7);ctx.ellipse(gx+7,gy-17,7,4,.4,0,7);ctx.fill()}
@@ -984,7 +985,7 @@ function drawHouse(){const gt=glowFx?T-glowFx.t:-1;if(gt>CLIPLEN+.5){glowFx=null
  if(!CLIP&&(evShow()||(S.ev1&&S.ev1.n>=EV1.days))){const e=evS(),hm=e.n>=EV1.days;drawFriend(EVK,hm?306:312,fy+(H<700?12:30),hm?44:48,hm?1:.12+e.n*.1,{hop:hm&&bounce>0})}
  if(walkFx!==null){const u=Math.min(1,(T-walkFx)/1.5),e=u*u;glow(195,y-(y-wyy-whh/2)*e,30*(1-e*.7),[255,214,130],.8);drawRanta(195,y-(y-wyy-whh/2)*e,s*(1-e*.9),{mouth:'grin',blink:0,flame:1.2});return}
  if(walkBack()){const bx=246,by=fy-28+Math.sin(T*2)*3;glow(bx,by,26,[255,220,150],.6);ctx.fillStyle='#f4e2bc';ctx.strokeStyle=INK;ctx.lineWidth=2.5;rr(bx-12,by-15,24,30,4);ctx.fill();ctx.stroke();ctx.strokeStyle='#b08a5a';ctx.lineWidth=2;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(bx-7,by-7+k*7);ctx.lineTo(bx+7,by-7+k*7);ctx.stroke()}}
- {const st={mouth:glowFx?(gt>glowEnd()?'grin':'line'):hg>.3||bounce>0||(shareFx&&T-shareFx.t>.9)?'grin':shareFx?'line':'smile',blink:bounce>0?0:blinkAt(),flame:sf*(1+.2*hg+.15*Math.max(0,bounce)),squash:bounce>0?1+Math.sin(bounce*20)*.08:1,looky:hg*.5};const[rdx,rdy]=glowFx||shareFx||CLIP?[0,0]:rxSt(st);drawRanta(195+rdx*s,y+rdy*s,s,st);rxFx(195+rdx*s,y+rdy*s,s);if(!S.rxT&&!CLIP&&!glowFx){const p=(T*.9)%1,cy=y-200*s;ctx.strokeStyle=`rgba(255,236,170,${.7*(1-p)})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(195,cy,(140+90*p)*s*1.6,(210+90*p)*s*1.6,0,0,7);ctx.stroke()}}}
+ {const st={mouth:nyFx?(T-nyFx.t>2.4?'grin':'line'):glowFx?(gt>glowEnd()?'grin':'line'):hg>.3||bounce>0||(shareFx&&T-shareFx.t>.9)?'grin':shareFx?'line':'smile',blink:bounce>0?0:blinkAt(),flame:sf*(1+.2*hg+.15*Math.max(0,bounce)),squash:bounce>0?1+Math.sin(bounce*20)*.08:1,looky:hg*.5};const[rdx,rdy]=glowFx||shareFx||nyFx||CLIP?[0,0]:rxSt(st);drawRanta(195+rdx*s,y+rdy*s,s,st);rxFx(195+rdx*s,y+rdy*s,s);nyBeam(y,s);if(!S.rxT&&!CLIP&&!glowFx){const p=(T*.9)%1,cy=y-200*s;ctx.strokeStyle=`rgba(255,236,170,${.7*(1-p)})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(195,cy,(140+90*p)*s*1.6,(210+90*p)*s*1.6,0,0,7);ctx.stroke()}}}
 function drawJar(x,y,s=1){/* y = bottom */const h=34*s,w=24*s,on=.75+.25*Math.sin(T*2.4);glow(x,y-h*.5,44*s,[255,214,130],.55*on);ctx.fillStyle='rgba(220,240,255,.28)';ctx.strokeStyle='#e9f3ff';ctx.lineWidth=2.2*s;rr(x-w/2,y-h,w,h,7*s);ctx.fill();ctx.stroke();ctx.fillStyle='#b07a4e';rr(x-w/2-2*s,y-h-6*s,w+4*s,7*s,3*s);ctx.fill();
  const fy=y-h*.45+Math.sin(T*2)*2*s;glow(x,fy,13*s,[255,236,170],1);ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(x,fy,4.2*s,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(x-w/2+3*s,y-h+5*s,2.5*s,h*.55)}
 function heart(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y+r);ctx.bezierCurveTo(x-r*1.6,y-r*.2,x-r*.7,y-r*1.4,x,y-r*.5);ctx.bezierCurveTo(x+r*.7,y-r*1.4,x+r*1.6,y-r*.2,x,y+r);ctx.fill()}
@@ -1226,11 +1227,11 @@ function act(a,el){
 if(a==='tplay'){track('title-play-tap');firstTap();if(TS)TS.t=Math.min(TS.t,T-1);titleTap();return}
  if(a==='mon'){monOpen(scene==='house'?'shop':'');return}if(a==='monplay'){track('m01-play');if(S.done.length)startPuzzle(nextFriend()>=0?nextFriend():S.done[Math.floor(Math.random()*S.done.length)]);return}if(a==='monsoon'){monSoon();return}if(a==='monwant'){monWant();return}if(a==='monwear'){const m=mS();m.wear=m.wear===0?1:0;save();track(m.wear?'m01-wear':'m01-off');monOpen();return}
  if(a==='wish'){wishOpen('house');return}if(a==='wishgive'){wishGive();return}if(a==='wishask'){wishAsk();return}
- if(a==='ev'){evOpen('house');return}if(a==='evplay'){evPlay();return}if(a==='evsoon'){evSoon();return}if(a==='evwant'){evWant();return}if(a==='evwait'){track('ev1-sooner-no');go('house');houseUI();return}
+ if(a==='ny'){nyOpen('house');return}if(a==='nygo'){nyGo();return}if(a==='nylater'){track('ny-later');go('house');houseUI();return}if(a==='nywish'){nyWish();return}if(a.startsWith('nyw-')){nyPick(a.slice(4));return}if(a==='ev'){evOpen('house');return}if(a==='evplay'){evPlay();return}if(a==='evsoon'){evSoon();return}if(a==='evwant'){evWant();return}if(a==='evwait'){track('ev1-sooner-no');go('house');houseUI();return}
  if(a==='visitlight'){visitLight();return}if(a==='visitplay'){visitPlay();return}if(a==='visitui'){visitUI();return}if(a==='invite'){inviteLink();return}
  if(a==='savecard'){saveCard(0);return}if(a==='savesend'){saveSend();return}if(a==='saveload'){saveLoad();return}if(a==='savenew'){track('save-new');saveClr();saveIn.o=null;if(S.intro){go('house');houseUI()}else titleUI();return}if(a==='plush-want'){plushWant();return}if(a==='plush-no'){track('plush-no');go('house');houseUI();return}if(a==='plush-shop'){plushCard('shop');return}
  if(a.startsWith('plush-next-')){track(a);modal(`<h2>Got it!</h2><p>Ranta says thank you with a little light.</p><button class="btn g" data-a="home">Close</button>`,H*.42);return}
- if(a==='home'){giftMode=false;go('house');houseUI();saveNudge()||evAuto()||wishAuto()||monAuto()}
+ if(a==='home'){giftMode=false;go('house');houseUI();saveNudge()||nyAuto()||evAuto()||wishAuto()||monAuto()}
  else if(a==='hint')hint();
  else if(a==='close'){if(scene==='puzzle'&&!P.won)puzzleUI();else{go('house');houseUI()}}
  else if(a==='after'){const n=P.n;if(n===4&&!S.ch1){startStory('ch1end','ch1');return}if(n===14&&!S.ch2&&S.done.length>=15){startStory('ch2end','ch2');return}if(n===19&&!S.ch3&&S.done.length>=20){startStory('ch3end','ch3');return}if(n===24&&!S.ch4&&S.done.length>=25){startStory('ch4end','ch4');return}if(n===29&&!S.ch5&&S.done.length>=30){startStory('ch5end','ch5');return}if(n===34&&!S.ch6&&S.done.length>=35){startStory('ch6end','ch6');return}if(n===39&&!S.ch7&&S.done.length>=40){startStory('ch7end','ch7');return}if(n===44&&!S.ch8&&S.done.length>=45){startStory('ch8end','ch8');return}if(n===49&&!S.ch9&&S.done.length>=50){startStory('ch9end','ch9');return}if(n===54&&!S.ch10&&S.done.length>=55){startStory('ch10end','ch10');return}if(n===59&&!S.ch11&&S.done.length>=60){startStory('ch11end','ch11');return}if(n===64&&!S.ch12&&S.done.length>=65){startStory('ch12end','ch12');return}if(n===69&&!S.ch13&&S.done.length>=70){startStory('ch13end','ch13');return}if(n===74&&!S.ch14&&S.done.length>=75){startStory('ch14end','ch14');return}if(n===79&&!S.ch15&&S.done.length>=80){startStory('ch15end','ch15');return}if(n===84&&!S.ch16&&S.done.length>=85){startStory('ch16end','ch16');return}go('house');houseUI();if(S.done.length===10&&!S.allSeen&&!S.ch2s){S.allSeen=1;save();setTimeout(moreFriends,600)}else setTimeout(monNew,700)}
@@ -1337,6 +1338,32 @@ if(scene==='title'){if(GIFTIN!==null){giftIn();return}if(!S.intro)titleTap();els
  else if(scene==='visit'){const fy=houseFY();if(Math.abs(x-195)<70&&y>fy-170&&y<fy+20){bounce=1;tone(660,.2,.08,'triangle');return}asGuest(()=>{for(let i=0;i<total();i++){const[sx,sy]=SLOT(i);if(S.done.includes(i)&&Math.abs(x-sx)<32&&y>sy-56&&y<sy+6){hop[i]=T;tone(880+i*60,.3,.08,'triangle');return}}})}});
 addEventListener('pointerup',()=>{press=null});
 UI.addEventListener('pointerdown',()=>firstTap(),true);
+
+// ---------- New Year 2027: first light (Dec 31 - Jan 7, free, earned, returns every year) ----------
+const NY={id:'ny27',from:'2026-12-31',to:'2027-01-07'};let nyFx=null;
+function nyOn(){return TODAY>=NY.from&&TODAY<=NY.to}
+function nyS(){if(!S.ny27)S.ny27={};return S.ny27}
+function nyShow(){return nyOn()&&!VISIT&&!GUEST&&S.done.length>=1&&(S.first!==TODAY||S.done.length>=3)}
+function nyOpen(src){const n=nyS();track('ny-card');if(src)track('ny-card-'+src);const eve=TODAY<'2027-01-01';
+ if(n.got){nyWish();return}
+ modal(`<h2>${eve?'Happy New Year\'s Eve!':'Happy New Year!'} &#127749;</h2><p>${eve?'Tomorrow is a new year. The first sun of 2027 is still asleep.':'It is a new year! But the first sun of 2027 is still asleep.'}</p><p>Ranta wants to share its light with the sun.</p><button class="btn" style="width:100%" data-a="nygo">Share Ranta's light &#9728;&#65039;</button><button class="btn s g" style="width:100%;margin-top:8px" data-a="nylater">Later</button>`,H*.2)}
+function nyAuto(){if(scene==='house'&&nyShow()&&!nyS().seen&&!UI.querySelector('.card')){S.ny27.seen=1;save();nyOpen('auto');return true}return false}
+function nyGo(){const n=nyS();track('ny-share');ui(`<div class="tip" style="top:${H*(H<700?.86:.84)}px;opacity:1">Wake up, little sun!</div>`);nyFx={t:T};tone(523,.3,.08,'triangle');setTimeout(()=>tone(659,.3,.08,'triangle'),500);setTimeout(()=>{tone(784,.5,.08,'triangle');ting()},1500);setTimeout(melody,2300);
+ setTimeout(()=>{if(!n.got){n.got=1;S.stars+=5;save();track('ny-sun')}nyFx=null;nyDone()},3800)}
+function nyDone(){modal(`<h2>The first sun is up! &#9728;&#65039;</h2><p>And look: the light came back to Ranta.</p><p><b>+5 &#11088;</b> &nbsp;New: a little sun in your window. It stays!</p><button class="btn" style="width:100%" data-a="nywish">Make a wish for 2027</button>`,H*.2)}
+function nyWish(){const n=nyS();if(n.wish){modal(`<h2>Your 2027 wish</h2><p>Ranta keeps your wish in its light: <b>${{friends:'more friends',chapter:'a new chapter',plush:'a soft Ranta to hug'}[n.wish]}</b>.</p><button class="btn g" data-a="home">Close</button>`,H*.3);return}track('ny-wish-view');
+ modal(`<h2>A wish for 2027 &#10024;</h2><p>What do you wish for in Ranta's world?</p><button class="btn" style="width:100%" data-a="nyw-friends">More cold friends to help</button><button class="btn" style="width:100%;margin-top:8px" data-a="nyw-chapter">A new chapter of the story</button><button class="btn" style="width:100%;margin-top:8px" data-a="nyw-plush">A soft Ranta to hug</button>`,H*.2)}
+function nyPick(w){const n=nyS();if(!n.wish){n.wish=w;save();track('ny-wish-'+w)}tone(1046,.4,.07,'triangle');modal(`<h2>Thank you!</h2><p>Ranta keeps your wish in its light. Happy 2027!</p><button class="btn g" data-a="home">Close</button>`,H*.34)}
+function nySunAt(x,y,r,a){glow(x,y,r*3.2,[255,190,110],.7*a);ctx.fillStyle=`rgba(255,206,96,${a})`;ctx.strokeStyle=`rgba(58,36,40,${a})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=`rgba(58,36,40,${a})`;ctx.beginPath();ctx.arc(x-r*.35,y-r*.1,r*.12,0,7);ctx.arc(x+r*.35,y-r*.1,r*.12,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y+r*.12,r*.32,.2,Math.PI-.2);ctx.stroke()}
+function nyWin(wy,wh){if(VISIT)return;const t=nyFx?T-nyFx.t:-1,has=S.ny27&&S.ny27.got;if(t<0&&!has)return;
+ const rise=t<0?1:Math.max(0,Math.min(1,(t-1.1)/1.2)),dawn=t<0?.28:rise*.85;
+ ctx.save();ctx.beginPath();rr(120,wy,150,wh,14);ctx.clip();const g=ctx.createLinearGradient(0,wy,0,wy+wh);g.addColorStop(0,`rgba(255,150,120,${dawn*.55})`);g.addColorStop(1,`rgba(255,200,120,${dawn})`);ctx.fillStyle=g;ctx.fillRect(120,wy,150,wh);
+ const sx=t<0?222:233,sy=t<0?wy+wh*.42:wy+wh*.5+(1-rise)*wh*.7,r=t<0?8:12;nySunAt(sx,sy,r,t<0?1:Math.max(.25,rise));ctx.restore();
+ ctx.strokeStyle='#5b3a2c';ctx.lineWidth=8;rr(120,wy,150,wh,14);ctx.stroke();ctx.beginPath();ctx.moveTo(195,wy);ctx.lineTo(195,wy+wh);ctx.stroke()}
+function nyBeam(y,s){if(!nyFx)return;const t=T-nyFx.t,wy=56,wh=H<700?64:84,ry=y-110*s/.3,tx=233,ty=wy+wh*.5;
+ if(t>.4&&t<1.2){const u=(t-.4)/.8;glow(195+(tx-195)*u,ry+(ty-ry)*u-Math.sin(u*Math.PI)*50,26,[255,236,170],1)}
+ if(t>2.2&&t<3){const u=(t-2.2)/.8;glow(tx+(195-tx)*u,ty+(ry-ty)*u-Math.sin(u*Math.PI)*40,22,[255,214,130],1)}
+ if(t>2.9)for(let j=0;j<5;j++){const u=((t-2.9)*.9+j*.2)%1;ctx.globalAlpha=1-u;glow(195+Math.sin(j*2.3+t*3)*40,ry-u*70,10,[255,226,150],.9);ctx.globalAlpha=1}}
 // ---------- loop ----------
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;sceneT+=dt;storyAuto();bounce=Math.max(0,bounce-dt*1.6);
@@ -1348,7 +1375,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;sceneT+
 // test hook (read-only state for the automated play-through)
 window.__rl={evS:()=>evS(),evReady,VISIT:()=>VISIT,lightsBack,walking,walkBack,walkReady,doorReady,giftReady,H:()=>H,scene:()=>scene,P:()=>P,GEO:()=>GEO,K:()=>K,S:()=>S,mask,rot};
 if(SAVEIN){saveIn()}else if(VISIT){track('visit-open');go('visit');visitUI()}else if(S.intro){go('house');houseUI();if(GIFTIN!==null)setTimeout(giftIn,600)}else titleUI();
-if(!SAVEIN&&scene==='house')setTimeout(()=>{saveNudge()||evAuto()||wishAuto()||monAuto()},900);
+if(!SAVEIN&&scene==='house')setTimeout(()=>{saveNudge()||nyAuto()||evAuto()||wishAuto()||monAuto()},900);
 setTimeout(lightsBack,1200);
 requestAnimationFrame(loop);
 </script>
