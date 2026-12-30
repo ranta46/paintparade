@@ -1,6 +1,23 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-30 (run 10:11 JST)
+| Metric | Actual (works.pp 12-29) | 1-month target (01-12) |
+|---|---|---|
+| Players total (new) | 15 (+2 vs 12-28) | 5,000 |
+| Runs (story) | run-story 8 (+2), story-start 10 (+2) | - |
+| tap1 | 1 (unchanged: both new left before tapping; left-notap 4 (+2), one was ua-bot) | - |
+| D1 return (ret-d1) | 1 (unchanged) | 30% |
+| Shares | 0 | 5% |
+Sources: cold-start +2 (no ?s tag), seen-new 2 (new diagnostic: they really saw the game). No src-* visit from the 12-29 Threads/Bluesky link cards or the YT description.
+Social 7-day (posts 12-23..12-29): TT 1,317 (vs 1,335), IG 1,396 (vs 1,450), YT 1,373 on 5 own shorts listed (12-27 RANK 293 new; 12-28/12-29 not listed yet); median TT 100 / IG 104.5.
+Per post: NEWYEAR long (36 h) TT 94 / IG 101 (skip 90.6%); NEWYEAR short (22 h) TT 99 / IG 118 (75.7%); WISH long (12 h) TT 10 / IG 11 (skip 63.6% = best 12 h skip since 12-23).
+Plink likeability: 0.49 / 1,000 views (2 TT shares from 12-25 only; 0 comments on TT/IG/YT, 0 saves).
+Decide: no format under 100 on both TT and IG twice (NEWYEAR IG 101/118) -> nothing dropped; NEWYEAR ends anyway (timely until 01-01). Nothing beat 2x median (TT 200). YouTube stays alive (RANK 293 = 2nd best YT).
+Shipped: NEW format YEAR (plink.py YEAR=1: grey = 2026, colour = 2027; "Only one day left of 2026..." dated-window open, "2026 > 2027 N%" counter, "Twenty-six... twenty-SEVEN!", grey 2026 sinks -> gold HELLO 2027 + fireworks, "What do YOU leave in 2026? Comment it!"). FUNNEL (views -> visits): every plink.py end card now shows the game's real first screen (grey Bakery + TAP TO PAINT! + "1 tap. No download.") instead of the address line; the short clip paints the same Bakery board people land on.
+Posts: 12-30 19:10 TH / 19:12 BS link-card, 21:40 YEAR long, 12-31 12:20 YEAR short, 17:40 YT YEAR (5 boards), 18:00 pin YEAR. (12-30 12:20 WISH short, 17:40 YT WISH, 18:00 pin WISH booked yesterday.)
+Plink: no canon change (next slot 01-03).
+
 ## 2026-12-29 (run 10:11 JST)
 | Metric | Actual (works.pp 12-28) | 1-month target (01-12) |
 |---|---|---|
