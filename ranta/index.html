@@ -451,7 +451,8 @@ const STORIES={
  ch1end:[{d:'hoshi',t:'Hoshi saw something in the sky.'},{d:'bag',t:'A big gray bag. It is full of little lights!'},{d:'q',t:'Who took the town\'s lights?'}]};
 let ST=null;
 function startStory(id,next){ST={id,i:0,next};go('story');storyUI()}
-function storyUI(){const p=STORIES[ST.id][ST.i];ui(`<div class="cap" style="top:${H*.08}px">${p.t}</div><div class="tip" style="bottom:22px;opacity:1"><span style="background:rgba(27,20,48,.8);padding:8px 18px;border-radius:20px;font-size:16px">Tap to go on &#9656;</span></div>`)}
+const AUTO_STORY=2.8;function storyUI(){const p=STORIES[ST.id][ST.i],au=ST.id==='intro2';if(au)track('intro-s'+(ST.i+1));ui(`<div class="cap" style="top:${H*.08}px">${p.t}</div><div class="tip" style="bottom:22px;opacity:1"><span style="position:relative;overflow:hidden;display:inline-block;background:rgba(27,20,48,.8);padding:8px 18px;border-radius:20px;font-size:16px">${au?'Tap or wait':'Tap to go on'} &#9656;${au?`<i id="stbar" style="position:absolute;left:0;bottom:0;height:3px;width:0;background:#ffd27a"></i>`:''}</span></div>`)}
+function storyAuto(){if(scene!=='story'||!ST||ST.id!=='intro2')return;const b=document.getElementById('stbar');if(b)b.style.width=Math.min(100,sceneT/AUTO_STORY*100)+'%';if(sceneT>AUTO_STORY){ST.auto=1;track('intro-auto');storyNext()}}
 function drawStory(){const p=STORIES[ST.id][ST.i];
  if(p.d==='lit'){sky(0);town(1);snowFall(30)}
  else if(p.d==='dark'||p.d==='cold'){sky(1);town(0);snowFall(50);if(p.d==='cold'){drawFriend(0,120,H*.86,60,0);drawFriend(1,200,H*.86,60,0);drawFriend(2,280,H*.86,56,0)}}
@@ -1338,7 +1339,7 @@ addEventListener('pointerup',()=>{press=null});
 UI.addEventListener('pointerdown',()=>firstTap(),true);
 // ---------- loop ----------
 let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;sceneT+=dt;bounce=Math.max(0,bounce-dt*1.6);
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;sceneT+=dt;storyAuto();bounce=Math.max(0,bounce-dt*1.6);
  if(press&&T-press.t>.5){const fy=H*(H<700?.78:.74);if(Math.abs(press.x-195)<70&&press.y>fy-170)hug=Math.min(1,hug+dt*3)}else hug=Math.max(0,hug-dt*2.5);hugCheck();
  ctx.setTransform(K*DPR,0,0,K*DPR,0,0);ctx.clearRect(0,0,W,H);
  if(scene==='title')drawTitle();else if(scene==='story')drawStory();else if(scene==='puzzle')drawPuzzle();else if(scene==='visit')asGuest(drawHouse);else drawHouse();
