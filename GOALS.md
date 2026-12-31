@@ -1,7 +1,7 @@
 # Paint Parade: goals (set 2026-12-12)
 
 > TOP RULE (owner 2026-12-25): the purpose is to maximise the customer's experience value. Read https://github.com/ranta46/TremenVR/blob/main/CUSTOMER_VALUE.md (the whole journey: finding us, first minute, use, paying, after buying, staying, sharing) and do at least one customer-value improvement per run.
-> DATA RULE (2026-12-31, YouTube Plink): gameplay screen recordings got 0-4 views; character Shorts where Plink talks to the viewer got 200-513 ("How did Plink end up here?" 513). RULES: stop gameplay-recording Shorts; every Short is Plink-led (face big, speaking to 'you'); max 1 YouTube Short/day; no static end cards. Evidence: TremenVR/analysis/DEEP_ANALYSIS_LOG.md.
+> DATA RULE (2026-12-31, YouTube Plink): gameplay screen recordings got 0-4 views; character Shorts where Plink talks to the viewer got 200-513 ("How did Plink end up here?" 513). RULES: stop gameplay-recording Shorts; every Short is Plink-led (face big, speaking to 'you'); no static end cards. Evidence: TremenVR/analysis/DEEP_ANALYSIS_LOG.md.
 
 Purpose (CHANGED 2026-12-23 by the owner): the old "money only" rule is CANCELLED. Paint Parade is now a character IP business:
 Plink! Paint Parade exists to grow Plink into an IP people love AND pay for (game + story + shorts + books/goods later).
