@@ -574,10 +574,10 @@
  {
   "date": "2026-12-31",
   "slot": "17:40 youtube",
-  "format": "plink-year",
-  "hook": "2026 was grey. Can Plink paint it into 2027? #shorts",
-  "file": "paintparade/2026-12-30/plink_year_yt.mp4",
-  "note": "42.6 s, 5 Ch1 boards, own post, ENTERTAINMENT, no URL, description names the game"
+  "format": "plink-talk",
+  "hook": "Psst... Plink has a message for YOU #shorts",
+  "file": "paintparade/2026-12-31/pp_talk_nye.mp4",
+  "note": "REPLACED 12-31 10:23 (DATA RULE: Plink face big, no gameplay-only Short, no static end card). 26.9 s, own post, ENTERTAINMENT"
  },
  {
   "date": "2026-12-31",
@@ -585,5 +585,36 @@
   "format": "plink-year",
   "hook": "2026 grey to 2027 colour pixel art with Plink",
   "file": "paintparade/2026-12-30/plink_year_long.mp4"
+ },
+ {
+  "date": "2026-12-31",
+  "slot": "21:40",
+  "format": "plink-talk",
+  "hook": "PLINK HAS A MESSAGE FOR YOU",
+  "file": "paintparade/2026-12-31/pp_talk_nye.mp4",
+  "note": "NEW format TALK 26.9 s: Plink big talks to you, game in a small window, no end card; tt/ig/th/bs"
+ },
+ {
+  "date": "2027-01-01",
+  "slot": "12:20",
+  "format": "plink-talk-short",
+  "hook": "DAY 1 OF 2027 WITH PLINK",
+  "file": "paintparade/2026-12-31/pp_talk_day1.mp4",
+  "note": "15.5 s; tt/ig/th/bs"
+ },
+ {
+  "date": "2027-01-01",
+  "slot": "17:40 youtube",
+  "format": "plink-talk",
+  "hook": "Plink needs ONE helper on day 1 of 2027 #shorts",
+  "file": "paintparade/2026-12-31/pp_talk_day1long.mp4",
+  "note": "28.3 s own post ENTERTAINMENT"
+ },
+ {
+  "date": "2027-01-01",
+  "slot": "18:00 pinterest",
+  "format": "plink-talk",
+  "hook": "Day 1 of 2027: paint the grey town with Plink",
+  "file": "paintparade/2026-12-31/pp_talk_day1long.mp4"
  }
 ]

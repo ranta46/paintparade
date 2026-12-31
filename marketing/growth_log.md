@@ -1,6 +1,23 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2026-12-31 (run 10:11 JST)
+| Metric | Actual (works.pp 12-30) | 1-month target (01-12) |
+|---|---|---|
+| Players total (new) | 16 (+1, ua-bot = not a real player) | 5,000 |
+| Runs (story) | run-story 9 (+1), story-start 11 (+1) | - |
+| tap1 | 1 (unchanged; left-notap 5 (+1)) | - |
+| D1 return (ret-d1) | 1 (unchanged) | 30% |
+| Shares | 0 | 5% |
+Sources: cold-start +1 only; src-* unchanged (th 2, bs 1, ig 1, sv 6, itch 1).
+Social 7-day (posts 12-24..12-30): TT 1,335 (vs 1,317), IG 1,340 (vs 1,396), YT: nothing listed after the 12-27 RANK short (293); median TT 98 / IG 104.
+Per post: WISH long (36 h) TT 63 / IG 30 (80%); WISH short (22 h) TT 54 / IG 93 (87.8%); YEAR long (12 h) TT 37 / IG 47, IG skip 60.5% = best 12 h skip ever.
+Plink likeability: 0.75 / 1,000 views (2 TT shares of 12-25; 0 comments anywhere, 0 saves).
+Decide: WISH under 100 on TT and IG on 2 posts -> dropped for 2 weeks. Nothing beat 2x median (TT 196). GOALS.md DATA RULE (12-31): every Short Plink-led, face big, talking to you; no static end cards; max 1 YT Short/day.
+Shipped: NEW format TALK (marketing/plinktalk.py): Plink R 285 big on the left talking to "you", the real game in a small window he points at, "2027 is coming, buddy..." + hush + bass drop + HELLO 2027, comment ask; NO end card. FUNNEL (views -> visits): the game name + "free · 1 tap · no download" sits under the game window for the WHOLE clip instead of a 2.6 s end card nobody reached (avg watch 2-4 s).
+Posts: 12-31 17:40 YT replaced with TALK nye (was the gameplay YEAR cut), 21:40 TALK nye 26.9 s, 01-01 12:20 TALK day1 15.5 s, 01-01 17:40 YT TALK day1long 28.3 s, 01-01 18:00 pin day1long. (12-31 12:20 YEAR short + 18:00 pin YEAR booked yesterday.)
+Plink: no canon change (next slot 01-03); same look, same fixed voice, bigger on screen.
+
 ## 2026-12-30 (run 10:11 JST)
 | Metric | Actual (works.pp 12-29) | 1-month target (01-12) |
 |---|---|---|
