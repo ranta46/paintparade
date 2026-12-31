@@ -1,6 +1,7 @@
 # Paint Parade: goals (set 2026-12-12)
 
 > TOP RULE (owner 2026-12-25): the purpose is to maximise the customer's experience value. Read https://github.com/ranta46/TremenVR/blob/main/CUSTOMER_VALUE.md (the whole journey: finding us, first minute, use, paying, after buying, staying, sharing) and do at least one customer-value improvement per run.
+> DATA RULE (2026-12-31 deep analysis 2, Instagram Plink): EVERY Plink reel 12-12..12-30 has IG skip 58-95 % and avg watch 1.4-4.4 s (Ranta 25-51 %, Hush 24-50 %). Frame sheet of 'Plink's number 1 wish' (12-29, skip 75.7 %): second 0 = the full game board, Plink ~1/10 of the frame in a corner, text over the board. The 12-31 TALK format fixes the size, but its frame 0 (pp_talk_nye) is a half-lidded face with NO bubble until 0.5 s and a quiet first 0.3 s. RULES: frame 0 = Plink's face >= 1/3 frame, eyes wide / mouth open, the first speech bubble already on screen, a sound (voice blip or pop) inside 0.2 s; never open on the board. Test: IG skip <= 60 % on 3 of the next 6 reels.
 > DATA RULE (2026-12-31, YouTube Plink): gameplay screen recordings got 0-4 views; character Shorts where Plink talks to the viewer got 200-513 ("How did Plink end up here?" 513). RULES: stop gameplay-recording Shorts; every Short is Plink-led (face big, speaking to 'you'); no static end cards. Evidence: TremenVR/analysis/DEEP_ANALYSIS_LOG.md.
 
 Purpose (CHANGED 2026-12-23 by the owner): the old "money only" rule is CANCELLED. Paint Parade is now a character IP business:

@@ -469,3 +469,9 @@ Built (index.html; customer value = the next leak after the intro is "puzzle 1 o
 - Events: p1/p2/p3-hand, p1/p2/p3-hand-idle (hand shown), p1-tile / p1-tile-hand (first tile tap on puzzle 1, without / after the hand). Added to TremenVR/tools/vr_collect.py.
 Tested (Playwright chromium, host mapped to ranta46.github.io, abacus stubbed + recorded; 390x844 + 1280x720): fresh player -> title tap -> intro plays by itself -> puzzle 1 -> 3 s wait shows the hand on the middle tile (p1-hand) -> bot taps the wrong path tiles with real mouse clicks -> puzzle 1 solved (p1-tile-hand, puzzle-1-done, core-done); puzzles 2 and 3: 9 s idle -> p2-hand / p3-hand -> solved; 0 console errors. Screenshots: hand fingertip on the tile centre, does not cover the friend or the caption.
 Next: January play_data -> funnel puzzle-1-start -> p1-hand -> p1-tile -> puzzle-1-done; ny-* and ret-d1; February set (new month = new look).
+
+## 2026-12-31 (deep analysis 2) - Play button from 1.5 s on the title
+Data: rl new visitors leave before any tap (12-29: open 1, first-tap 0, left-notap-s10 2 = left between 3 and 10 s; 12-28: 2 opens, 0 taps). The Play button only appeared after the self-playing demo (~5-7 s), i.e. after most leavers were gone.
+Change: the pulsing "Play ▶" button shows from 1.5 s (title-play-early-view); tapping it before the demo starts the story at once (title-play-early-tap). Tapping Ranta still does THE SHARE first; the demo + auto button path is unchanged. title-v2 is now tracked once per visit (titleUI re-renders at 1.5 s).
+Tested (Playwright, 390x780): button visible at 2.5 s; tap at 3 s -> intro story; no tap -> demo -> button at 9 s; tap Ranta at 2 s -> share, button hidden -> tap -> story. No save changes.
+Next: compare title-play-early-tap vs left-notap-s3/s10 in the next play_data.
