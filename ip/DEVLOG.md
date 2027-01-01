@@ -1,5 +1,11 @@
 # Plink! Paint Parade - dev log
 
+## 2027-01-01 17:xx - deep analysis 4: no dead taps on the picture (story board 1 + later boards)
+Why: fresh-eyes naive play (headless 390x844, taps on the picture, the place the tutorial points to with 'Tap anywhere to send a blob' + TAP TO PAINT): the first tap sent a blob, then 60 more taps on the picture did nothing (only the blob columns take taps after tut step 0; no hint says so). Data: the only new player who tapped on 12-31 did b1-tap3 -> b1-half -> left-b1; cumulative pp tap1 2 of new 18.
+Built: (1) on the tutorial board (tut != null), a tap above the blobs that hits nothing sends the most useful blob (front colour with the most exposed pixels, else a slot with one, else the best column) - tap-any2; after 3 taps Plink says 'Yes! Or tap a blob below!' once. (2) On later story boards a dead tap on the picture makes Plink say 'Tap a blob below!' once per board (dead-tap). Column/slot/near taps unchanged; saves untouched (new flags S.ta2, S.dt1 only).
+Tested: naive picture-tapper clears board 1 in ~4.5 s (was stuck at 1 blob), win screen -> Next -> board 2 shows the pointer bubble, board 2 cleared by column taps, returning-player reload OK, 0 page errors. Events added to TremenVR tools/vr_collect.py.
+Judge: b1 completion (ch1-board-1 / tap1) and left-b1 over the next 7 days.
+
 ## 2026-12-23 - M1 story slice (live in index.html)
 Built:
 - New players: 2-page story intro (Hue Town loses its colour to the Grey -> "I am Plink!") -> Chapter 1 board 1 at once (story-start, instant kept).
