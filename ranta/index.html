@@ -411,8 +411,8 @@ function town(lit){ctx.fillStyle='#e8eef8';ctx.fillRect(0,H*.72,W,H*.28);const h
 // ---------- UI helpers ----------
 function ui(html){UI.innerHTML=html;UI.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();audio();act(b.dataset.a,b)}))}
 let scene='title',sceneT=0;function go(s){scene=s;sceneT=0}
-addEventListener('pagehide',()=>{if(!S.tap1&&!S.lnt){S.lnt=1;try{save()}catch(e){}track('left-notap'+(TS&&TS.auto?'-auto':''));const v=scene==='title'?sceneT:99;track('left-notap-'+(v<.5?'s0':v<3?'s3':v<10?'s10':'s30'))}});
-let tapped=!!S.tap1;function firstTap(){audio();if(!S.tap1){S.tap1=1;save();track('first-tap');if(scene==='title'){const v=sceneT;track('tap1-'+(v<1.5?'s1':v<3?'s3':v<5?'s5':v<10?'s10':'s30'))}}}
+addEventListener('pagehide',()=>{if(!S.tap1&&!S.lnt){S.lnt=1;try{save()}catch(e){}track('left-notap'+(TS&&TS.auto?'-auto':''));const v=scene==='title'?sceneT:99;track('left-notap-'+(v<.5?'s0':v<3?'s3':v<10?'s10':'s30'));if(scene==='story'||scene==='puzzle')track('left-notap-in-'+scene)}});
+let tapped=!!S.tap1;function firstTap(){audio();if(!S.tap1){S.tap1=1;save();track('first-tap');if(scene==='title'){const v=sceneT;track('tap1-'+(v<1.5?'s1':v<3?'s3':v<5?'s5':v<10?'s10':'s30'))}else track('tap1-in-'+scene)}}
 // ---------- STORY scenes ----------
 const STORIES={
  intro2:[{d:'dark',t:'One night, all the town\'s lights went out.'},{d:'cold',t:'Now everything is cold. But Ranta can help!'}],
@@ -452,7 +452,7 @@ const STORIES={
 let ST=null;
 function startStory(id,next){ST={id,i:0,next};go('story');storyUI()}
 const AUTO_STORY=2.8;function storyUI(){const p=STORIES[ST.id][ST.i],au=ST.id==='intro2';if(au)track('intro-s'+(ST.i+1));ui(`<div class="cap" style="top:${H*.08}px">${p.t}</div><div class="tip" style="bottom:22px;opacity:1"><span style="position:relative;overflow:hidden;display:inline-block;background:rgba(27,20,48,.8);padding:8px 18px;border-radius:20px;font-size:16px">${au?'Tap or wait':'Tap to go on'} &#9656;${au?`<i id="stbar" style="position:absolute;left:0;bottom:0;height:3px;width:0;background:#ffd27a"></i>`:''}</span></div>`)}
-function storyAuto(){if(scene!=='story'||!ST||ST.id!=='intro2')return;const b=document.getElementById('stbar');if(b)b.style.width=Math.min(100,sceneT/AUTO_STORY*100)+'%';if(sceneT>AUTO_STORY){ST.auto=1;track('intro-auto');storyNext()}}
+function storyAuto(){if(scene!=='story'||!ST||ST.id!=='intro2')return;const AUTO_STORY=ST.zero?2.4:2.8;const b=document.getElementById('stbar');if(b)b.style.width=Math.min(100,sceneT/AUTO_STORY*100)+'%';if(sceneT>AUTO_STORY){ST.auto=1;track('intro-auto');storyNext()}}
 function drawStory(){const p=STORIES[ST.id][ST.i];
  if(p.d==='lit'){sky(0);town(1);snowFall(30)}
  else if(p.d==='dark'||p.d==='cold'){sky(1);town(0);snowFall(50);if(p.d==='cold'){drawFriend(0,120,H*.86,60,0);drawFriend(1,200,H*.86,60,0);drawFriend(2,280,H*.86,56,0)}}
@@ -1021,7 +1021,7 @@ function drawHand(x,y,sc,press){ctx.save();ctx.translate(x+press*4*sc,y+press*8*
 function titleNudge(rx,ry,rs){const t=sceneT;if(!TN.s&&t>.3){TN.s=1;track('title-seen')}if(t>1){const ph=(t*1.1)%1,press=ph<.25?Math.sin(ph/.25*Math.PI):0,tx=rx+34,ty=ry-rs*95;if(press>.5){ctx.strokeStyle=`rgba(255,236,170,${press})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(tx,ty,18+30*(1-press),0,7);ctx.stroke()}drawHand(tx,ty,1,press)}
  if(t>1.5&&!TN.pb&&!TS){TN.pb=1;track('title-play-early-view');titleUI()}
  if(t>2.5&&!TN.n){TN.n=1;TN.h=T;track('title-nudge');tone(660,.2,.07,'triangle')}
- if(t>4.5&&!TS){track('title-auto');TS={t:T,auto:1}}
+ if(t>3.2&&!TS){track('title-auto');TS={t:T,auto:1}}
  if(TN.h){const k=T-TN.h;if(k<.7){/* hop drawn by Ranta squash is enough; small sparkle */ctx.fillStyle=`rgba(255,240,190,${1-k/.7})`;for(let i=0;i<5;i++){const a=i*1.26+k*3;ctx.beginPath();ctx.arc(rx+Math.cos(a)*(50+k*40),ry-rs*200+Math.sin(a)*(50+k*40),3,0,7);ctx.fill()}}}}
 let TN={};
 function drawTitle(){sky(.5);snowFall(40);const a=Math.min(1,sceneT/.8);
@@ -1040,6 +1040,7 @@ function drawTitle(){sky(.5);snowFall(40);const a=Math.min(1,sceneT/.8);
  if(u>=.8&&u<1.6)glow(mx,my-30,90*(u-.8),[255,200,110],.5*(1.6-u));
  if(u>1.4&&!TS.ui){TS.ui=1;titleUI()}
  if(u>3.4&&scene==='title'&&!TS.auto)startStory('intro2','p0');
+ if(u>4.2&&scene==='title'&&TS.auto&&!TS.as&&!S.tap1){TS.as=1;track('title-auto-story');startStory('intro2','p0');ST.zero=1}
  if(TS&&TS.auto&&u>2.4){const ph=(T*1.1)%1,press=ph<.25?Math.sin(ph/.25*Math.PI):0;drawHand(rx+34,ry-rs*95,1,press)}}
 // ---------- modal / shop ----------
 function modal(html,top){const t=top??H*.18;ui(`<div style="position:absolute;inset:0;background:rgba(10,6,20,.45)"></div><div class="card" style="top:${t}px;max-height:${H-t-12}px;overflow-y:auto">${html}</div>`)}
@@ -1340,7 +1341,7 @@ function moreFriends(){if(S.ch2&&!S.ch3s){modal(`<h2>All 15 friends are home!</h
  if(S.done.length>=10&&!S.ch2s){modal(`<h2>All 10 friends are home!</h2><p>Hoshi found something. Chapter 2 is here!</p><button class="btn" data-a="ch2">Play Chapter 2</button><button class="btn g" data-a="home">Back to the house</button>`);return}
  modal(`<h2>All ${S.done.length} friends are home!</h2><p>Who is in the clock tower? Chapter 3 is coming soon.</p><button class="btn" data-a="extra">I want more friends now!</button><button class="btn g" data-a="home">Back to the house</button>`)}
 function storyNext(){ST.i++;if(ST.i<STORIES[ST.id].length){sceneT=0;storyUI();return}
- const nx=ST.next;if(nx==='p0'){S.intro=1;save();startPuzzle(0)}
+ const nx=ST.next;if(nx==='p0'){S.intro=1;save();if(ST.zero)track('p1-zero');startPuzzle(0)}
  else if(nx==='ch1'){S.ch1=1;save();track('chapter-1-done');track('ch1-done');go('house');houseUI();if(!S.starterShown){S.starterShown=1;save();setTimeout(()=>shop('starter'),700)}}
  else if(nx==='ch2s'){const k=nextFriend();if(k>=0)startPuzzle(k);else{go('house');houseUI()}}
  else if(nx==='p19'){S.dusk=1;save();startPuzzle(19)}
