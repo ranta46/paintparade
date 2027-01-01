@@ -5,7 +5,10 @@ Why (data, GOALS.md DATA RULE 12-31 + TremenVR/analysis/DEEP_ANALYSIS_LOG.md): Y
 character Shorts where Plink talks to the viewer got 200-513; static end cards = dead screen that kills loops.
 Refs: "2027 is coming buddy" (On4t Dec 27 2026: one flat line -> bass drop -> walk out), Lucas the Spider (cute character
 talking to camera, 19-85 s shorts -> plush + TV series), our best 12 h IG skip = YEAR calm open 60.5%.
-  python3 plinktalk.py <rec_dir> <out.mp4> <variant>      variant: nye | day1 | day1long
+  python3 plinktalk.py <rec_dir> <out.mp4> <variant>      variant: nye | day1 | day1long | blob | blobshort | bloblong
+2027-01-01: FRAME-0 RULE (GOALS.md DATA RULE 12-31 #2): first line starts at 0.0 s with its bubble already on screen, first mood
+must be wide-eyed (shock/hype), a pop blip at 0.0 s. FUNNEL: on "name" beats the sub-line becomes a search pill
+"search: plink paint parade" (people search, links are not clickable on TT/IG).
 Voice = plink.say_wav (FIXED, ip/PLINK.md). Then loudnorm (RUNBOOK).
 """
 import sys, os, json, math, random, subprocess, tempfile, wave
@@ -53,6 +56,42 @@ VARIANTS = {
         (2.4, "One tap. Free. Play with me!", "hype", ("colour", 2), {"name": 1}),
         (2.6, "Comment yes if you're in!", "smile", ("colour", 2), {"name": 1}),
     ]),
+    # 2027-01-01 NEW: BLOB - earnest setup -> deadpan absurd punchline (Volume gaming Dec 31: 4 accounts, 47x, up from 35x)
+    # x round-character self-image lip-sync trend (Virlo Dec 29 Fresh "me no fat, me fluffy" pets, 236 creators, 12.2M top;
+    # structure only, no audio/words) x binary comment ask (0 comments on 24 open asks -> make the answer one word).
+    "blob": dict(hook="PLINK IS NOT A BLOB", drop_msg="PAINT IT!", beats=[
+        (2.3, "I am NOT a blob!", "shock", ("grey", 0), {}),
+        (2.6, "I am a drum major. Very serious.", "flat", ("grey", 0), {}),
+        (3.0, "Watch. Serious painting.", "glance", ("play", 0, 0, .5), {}),
+        (3.0, "Pop it! Pop it! Pop it!", "hype", ("play", 0, .5, 1), {}),
+        (2.2, "...I wobbled.", "flat", ("colour", 0), {"hush": 1}),
+        (2.4, "Okay. A LITTLE blob.", "smile", ("colour", 0), {}),
+        (2.8, "A blob who paints YOUR town!", "hype", ("play", 1, 0, 1), {"drop": 1}),
+        (2.8, "Search Plink Paint Parade!", "hype", ("colour", 1), {"name": 1}),
+        (2.8, "Blob or drum major? Comment!", "smile", ("colour", 1), {"name": 1}),
+    ]),
+    "blobshort": dict(hook="PLINK IS NOT A BLOB", beats=[
+        (2.3, "I am NOT a blob!", "shock", ("grey", 0), {}),
+        (2.6, "I am a drum major. Very serious.", "flat", ("grey", 0), {}),
+        (3.4, "Watch. Serious painting.", "glance", ("play", 0, 0, 1), {}),
+        (2.2, "...I wobbled.", "flat", ("colour", 0), {"hush": 1}),
+        (2.6, "Okay. A LITTLE blob.", "smile", ("colour", 0), {"name": 1}),
+        (2.8, "Blob or drum major? Comment!", "smile", ("colour", 0), {"name": 1}),
+    ]),
+    "bloblong": dict(hook="PLINK IS NOT A BLOB", drop_msg="PAINT IT!", beats=[
+        (2.3, "I am NOT a blob!", "shock", ("grey", 0), {}),
+        (2.6, "I am a drum major. Very serious.", "flat", ("grey", 0), {}),
+        (3.0, "Watch. Serious painting.", "glance", ("play", 0, 0, .5), {}),
+        (3.0, "Pop it! Pop it! Pop it!", "hype", ("play", 0, .5, 1), {}),
+        (2.2, "...I wobbled.", "flat", ("colour", 0), {"hush": 1}),
+        (2.4, "That was a serious wobble.", "glance", ("grey", 1), {}),
+        (3.2, "Drum majors paint fast!", "hype", ("play", 1, 0, 1), {}),
+        (2.2, "...wobble wobble.", "flat", ("colour", 1), {}),
+        (2.4, "Okay. A LITTLE blob.", "smile", ("colour", 1), {}),
+        (2.8, "A blob who paints YOUR town!", "hype", ("play", 2, 0, 1), {"drop": 1}),
+        (2.8, "Search Plink Paint Parade!", "hype", ("colour", 2), {"name": 1}),
+        (2.8, "Blob or drum major? Comment!", "smile", ("colour", 2), {"name": 1}),
+    ]),
 }
 
 def wrap(d, txt, font, maxw):
@@ -94,7 +133,7 @@ def main():
     cache = os.path.join(HERE, ".voice_cache"); lines = []
     t = 0.0
     for dur_, line, mood, win, fl in beats:
-        x = plink.say_wav(line, cache); lines.append((t + .12, line, mood, x, len(x) / SR, fl)); t += dur_
+        x = plink.say_wav(line, cache); lines.append((t + (0 if not lines else .12), line, mood, x, len(x) / SR, fl)); t += dur_
     # ---- audio: soundtrack from the played pops, hush before the drop, bass drop
     mev = []
     for o, d_, a, b in parts:
@@ -111,6 +150,8 @@ def main():
             boom = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 3.5) * .9 + np.random.default_rng(1).standard_normal(n) * .12 * np.exp(-tt * 9)
             music[i0:i0 + n] += boom[: len(music) - i0]
         t += dur_
+    nb = int(.07 * SR); tb = np.arange(nb) / SR                        # frame-0 rule: a pop blip inside 0.2 s
+    music[:nb] += np.sin(2 * np.pi * (900 - 3000 * tb) * tb) * np.exp(-tb * 40) * .8
     voice = np.zeros_like(music); duck = np.ones_like(music)
     for t0, line, mood, x, ln, fl in lines:
         i = int(t0 * SR); n = min(len(x), len(voice) - i)
@@ -164,14 +205,17 @@ def main():
         d.text((PCX - d.textlength("PLINK", font=f_tag) / 2 - 20, PCY + int(R * 1.18)), "PLINK", font=f_tag, fill=(255, 210, 63), stroke_width=5, stroke_fill=INK)
         # game name under the window (always on, no end card)
         nm = beats[k][4].get("name")
-        for txt_, fnt, y_, col in (("Plink! Paint Parade", f_nm, WY + WH + 26, (255, 210, 63)), ("free · 1 tap · no download", f_sm, WY + WH + 90, (255, 255, 255))):
+        sub = "search: plink paint parade" if nm else "free · 1 tap · no download"
+        if nm:                                            # FUNNEL 01-01: white search pill on name beats
+            d.rounded_rectangle((WX - 20, WY + WH + 80, W - 10, WY + WH + 140), 30, fill=(255, 255, 255, 255), outline=INK + (255,), width=5)
+        for txt_, fnt, y_, col in (("Plink! Paint Parade", f_nm, WY + WH + 26, (255, 210, 63)), (sub, f_sm, WY + WH + 90, (40, 20, 50) if nm else (255, 255, 255))):
             fnt_ = ImageFont.truetype(FONT, int(fnt.size * (1.2 if nm and txt_.startswith("Plink") else 1)))
             while d.textlength(txt_, font=fnt_) > W - WX + 20: fnt_ = ImageFont.truetype(FONT, fnt_.size - 2)
             x_ = min(W - 14 - d.textlength(txt_, font=fnt_), WX + WW / 2 - d.textlength(txt_, font=fnt_) / 2)
-            d.text((x_, y_), txt_, font=fnt_, fill=col, stroke_width=4, stroke_fill=INK)
+            d.text((x_, y_), txt_, font=fnt_, fill=col, stroke_width=0 if col == (40, 20, 50) else 4, stroke_fill=INK)
         # bubble (left column above Plink)
         if t >= cur[0]:
-            pop = min(1, (t - cur[0]) / .12)
+            pop = 1 if cur is lines[0] and t < .5 else min(1, (t - cur[0]) / .12)   # frame 0: bubble already on
             if pop > .3:
                 fb = f_bub; ls = wrap(d, cur[1], fb, 470)
                 while len(ls) > 3: fb = ImageFont.truetype(FONT, fb.size - 6); ls = wrap(d, cur[1], fb, 470)
@@ -183,9 +227,11 @@ def main():
                 for j, l_ in enumerate(ls): d.text((bx + 35, by + 18 + j * lh), l_, font=fb, fill=(255, 60, 90) if cur[2] == "shock" else (40, 20, 50))
         for dt in drop_t:
             if dt <= t < dt + 2.4:
-                msg = "HELLO 2027!"; a_ = int(255 * min(1, (t - dt) / .12, (dt + 2.4 - t) / .3)); fb_ = f_big
-                while d.textlength(msg, font=fb_) > W * .9: fb_ = ImageFont.truetype(FONT, fb_.size - 6)
-                d.text(((W - d.textlength(msg, font=fb_)) / 2, WY + 360), msg, font=fb_, fill=(255, 210, 63, a_), stroke_width=12, stroke_fill=INK + (a_,))
+                msg = V.get("drop_msg", "HELLO 2027!"); a_ = int(255 * min(1, (t - dt) / .12, (dt + 2.4 - t) / .3)); fb_ = f_big
+                mw = W * .9 if msg.startswith("HELLO") else WW + 60           # 01-01: non-2027 drop text sits on the game window, never over the bubble
+                while d.textlength(msg, font=fb_) > mw: fb_ = ImageFont.truetype(FONT, fb_.size - 6)
+                mx = (W - d.textlength(msg, font=fb_)) / 2 if msg.startswith("HELLO") else WX + WW / 2 - d.textlength(msg, font=fb_) / 2
+                d.text((mx, WY + 360), msg, font=fb_, fill=(255, 210, 63, a_), stroke_width=12, stroke_fill=INK + (a_,))
         pr.stdin.write(im.tobytes())
     pr.stdin.close(); pr.wait()
     # ---- window video from the real recording

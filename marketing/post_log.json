@@ -616,5 +616,36 @@
   "format": "plink-talk",
   "hook": "Day 1 of 2027: paint the grey town with Plink",
   "file": "paintparade/2026-12-31/pp_talk_day1long.mp4"
+ },
+ {
+  "date": "2027-01-01",
+  "slot": "21:40",
+  "format": "plink-talk-blob",
+  "hook": "PLINK IS NOT A BLOB",
+  "file": "paintparade/2027-01-01/pp_blob.mp4",
+  "note": "NEW format BLOB 24 s (TALK layout, frame-0 rule: shock face + bubble + pop at 0.0 s), search pill on name beats; tt/ig/th/bs"
+ },
+ {
+  "date": "2027-01-02",
+  "slot": "12:20",
+  "format": "plink-talk-blob-short",
+  "hook": "PLINK IS NOT A BLOB",
+  "file": "paintparade/2027-01-01/pp_blobshort.mp4",
+  "note": "16 s; tt/ig/th/bs"
+ },
+ {
+  "date": "2027-01-02",
+  "slot": "17:40 youtube",
+  "format": "plink-talk-blob",
+  "hook": "Plink is NOT a blob. (He is a very serious drum major.) #shorts",
+  "file": "paintparade/2027-01-01/pp_bloblong.mp4",
+  "note": "31.8 s own post ENTERTAINMENT, 3 boards"
+ },
+ {
+  "date": "2027-01-02",
+  "slot": "18:00 pinterest",
+  "format": "plink-talk-blob",
+  "hook": "Plink is NOT a blob: cute pixel art paint game",
+  "file": "paintparade/2027-01-01/pp_bloblong.mp4"
  }
 ]

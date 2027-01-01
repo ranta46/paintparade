@@ -1,6 +1,23 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2027-01-01 (run 10:11 JST)
+| Metric | Actual (works.pp 12-31) | 1-month target (01-12) |
+|---|---|---|
+| Players total (new) | 18 (+2) | 5,000 |
+| Runs (story) | run-story 11 (+2), story-start 13 (+2) | - |
+| tap1 | 2 (+1, second tap ever; b1-half 1, left-b1 1, left-notap 6 (+1)) | - |
+| D1 return (ret-d1) | 1 (unchanged) | 30% |
+| Shares | 0 | 5% |
+Sources: src-sv +1 (7), cold-start +2 (11), clip-hello +1; th/bs/ig/itch unchanged.
+Social 7-day (posts 12-25..12-31): TT 1,413 (vs 1,335), IG 1,277 (vs 1,340), YT listed: HOST 199, NEWYEAR 83 (WISH/YEAR/TALK not listed yet); median TT 99.5 / IG 104. Threads views null.
+Per post: YEAR long (36 h) TT 141 / IG 103 (73.5%); YEAR short (22 h) TT 98 / IG 72 (79.1%); TALK nye (12.5 h) TT 44 / IG 5 (skip 80%).
+Plink likeability: 0.74 / 1,000 TT+IG views (2 TT shares of 12-25; 0 comments on 26 Plink clips, 0 saves).
+Decide: nothing under 100 on both TT and IG twice (YEAR long 141/103); nothing beat 2x median (TT 199). TALK nye IG 5 at 12 h = frame 0 broke the DATA RULE (half-lidded, late bubble) -> fixed in plinktalk.py.
+Shipped: NEW format BLOB (earnest setup -> deadpan punchline, one-word binary comment ask) in the TALK layout with the FRAME-0 RULE (shock face + bubble + pop at 0.0 s). FUNNEL: search pill "search: plink paint parade" + Plink says it; index.html meta description names "free paint puzzle game in your browser".
+Posts: 01-01 21:40 BLOB 24 s, 01-02 12:20 BLOB short 16 s, 01-02 17:40 YT BLOB 31.8 s, 01-02 18:00 pin. (01-01 12:20 TALK day1, 17:40 YT day1long, 18:00 pin booked yesterday.)
+Plink: no canon change (slot opens 01-03; candidate = a small mischievous/"lovable menace" edge or a second recurring character, if BLOB still gets 0 comments).
+
 ## 2026-12-31 (run 10:11 JST)
 | Metric | Actual (works.pp 12-30) | 1-month target (01-12) |
 |---|---|---|
