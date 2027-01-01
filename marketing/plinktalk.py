@@ -141,6 +141,18 @@ def main():
             for e in ev:
                 if a <= e["t"] < b and e["k"] in ("p", "clear"): mev.append({**e, "t": o + (e["t"] - a) / (b - a) * d_})
     music = cut.soundtrack(mev, dur)[: int(dur * SR)] * .5
+    # 2027-01-01 deep analysis: NO DEAD AIR. Talk Shorts had digital silence (-120 dB) at 1.5-2.4 s between lines while the
+    # grey window sat still (IG skip 80-91 %); our best-skip reel (plink_story_b, 64.9 %) never drops below -20 dB in 0-5 s.
+    # A soft sustained chord bed (same chords/tempo as cut.soundtrack) keeps sound under every gap (hush beats still fade it).
+    bed = np.zeros_like(music); tt_ = np.arange(len(bed)) / SR
+    chords = [[261.6, 329.6, 392], [220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7]]
+    seg_n = int(8 * .42 * SR)
+    for k in range(0, len(bed), seg_n):
+        c = chords[(k // seg_n) % 4]; sl = slice(k, min(len(bed), k + seg_n)); x = tt_[sl]
+        bed[sl] = sum(np.sin(2 * np.pi * f * x) for f in c) / 3 * (1 + .25 * np.sin(2 * np.pi * 2.38 * x))
+        e_ = np.minimum(1, np.minimum(np.arange(len(x)), np.arange(len(x))[::-1]) / (.03 * SR)); bed[sl] *= e_
+    bed *= np.minimum(1, tt_ / .05) * .07
+    music = music + bed
     t = 0.0
     for dur_, line, mood, win, fl in beats:
         i0, i1 = int(t * SR), int((t + dur_) * SR)
