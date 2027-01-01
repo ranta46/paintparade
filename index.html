@@ -169,7 +169,7 @@ function tone(f,d=.06,v=.05,type='sine',when=0,bus){if(!ac||(!S.snd&&!bus)||(bus
 const SONG=[[784,.16,0],[784,.16,.22],[659,.12,.5],[784,.12,.64],[1047,.42,.8]];
 function plinkSong(){SONG.forEach(([f,d,w])=>{tone(f,d+.08,.075,'triangle',w);tone(f/2,d,.03,'sine',w)});[392,523].forEach((f,j)=>tone(f,.5,.03,'triangle',.8+j*.02))}
 const SONGL='<p class="song" aria-label="Plink sings">&#9834; <b>Plink!</b> <b>Plink!</b> <b>Paint</b> <b>Parade!</b> &#9834;</p>';
-const buzz=ms=>{if(S.vib)try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const buzz=ms=>{if(S.vib&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const CH=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
 function music(dt){if(!S.mus||!ac||!RUN||paused||L.done)return;musT-=dt;if(musT>0)return;musT=.42;const c=CH[Math.floor(beat/8)%4];
  if(beat%8===0)tone(c[0]/2,.8,.035,'triangle',0,1);tone(c[beat%3]*2,.18,.012,'sine',0,1);beat++}
@@ -733,7 +733,11 @@ function coldStart(){track('story-start');track('cold-start');const src=S.src||'
  // 12-31: 12-30 data: the one real new player saw TAP TO PAINT (paint-btn 1) and left after 3-10 visible s (left-notap-v3) - before the 10.5 s demo. Meta Instant Games: something meaningful in the first 3-5 s. Button now shows from 1 s (during 'Then the Grey came...'), and Plink's demo move (grey -> colour) comes at 5 s, so even a non-tapper sees the magic before leaving.
  visAfter(5000,()=>{demoTap();if(RUN&&RUN.demo&&!RUN.d5){RUN.d5=1;track('auto-demo5')}})}
 function demoTap(){if(S.tap1||!RUN||RUN.mode!=='story'||RUN.story!==0||!L||L.done||paused||!ov.hidden||!tut||tut.step!==0||!L.cols[0]||!L.cols[0].length)return;if(!send(L.cols[0][0]))return;L.cols[0].shift();tut={step:0,t:0};RUN.demo=1;RUN.demoT=performance.now();track('auto-demo');plinkSay('Look! Like this!',2.4);
- setTimeout(()=>{if(!S.tap1&&RUN&&RUN.mode==='story'&&L&&!L.done)plinkSay('Now you! Tap anywhere!',5)},2600)}
+ setTimeout(()=>{if(!S.tap1&&RUN&&RUN.mode==='story'&&L&&!L.done)plinkSay('Now you! Tap anywhere!',5)},2600);
+ // 01-02: after the 5 s demo the board stood still at ~13% (no motion 8-12 s+); 01-01 data: left-notap 7 of seen-new 7 non-tappers, 2 of them after 10-30+ s. No dead air (same rule as the clips): Plink keeps painting one blob every 3.5 s (up to 4 more, stops at 45%) so a watcher SEES the colour come back; any tap takes over.
+ [9000,12500,16000,19500].forEach((ms,k)=>visAfter(ms,()=>demoMore(k)))}
+function demoMore(k){if(S.tap1||!RUN||!RUN.demo||RUN.mode!=='story'||RUN.story!==0||!L||L.done||paused||!ov.hidden||!tut)return;if(L.orig&&paintPr()>=.45){if(!RUN.dmE){RUN.dmE=1;plinkSay('Half done! Now YOU finish it! Tap!',4)}return}const ex={};for(let i=0;i<12;i++)for(const sd of[0,1,2,3]){const t=target(sd,i);if(t){const c=L.grid[t[0]][t[1]];ex[c]=(ex[c]||0)+1}}let bi=-1,bv=-1;L.cols.forEach((c,i)=>{if(!c.length)return;const v=ex[c[0].c]||0;if(v>bv){bv=v;bi=i}});if(bi<0||!send(L.cols[bi][0]))return;L.cols[bi].shift();tut={step:0,t:0};RUN.dm=(RUN.dm||0)+1;if(RUN.dm===1)track('auto-more');if(RUN.dm===2)track('auto-more2');
+ plinkSay(['One more! See?','Colour is back! Your turn!','Wheee! Now YOU tap!','Help me! Tap anywhere!'][k]||'Your turn! Tap!',3)}
 
 // ---- chapter 1 map ----
 function storyMap(c){c=c??curCh();if(!chOpen(c))c=0;const C=CHS[c],CB=C.b,done=S[C.k]||0;show(`<div class="duo" style="grid-template-columns:repeat(${CHS.length},minmax(0,1fr))">${CHS.map((X,j)=>`<button class="btn ${j===c?'':'g'}" style="min-height:40px;padding:6px;font-size:14px" data-a="map" data-c="${j}" ${chOpen(j)?'':'disabled'}>${CHS.length>4?'Ch. ':'Chapter '}${j+1}</button>`).join('')}</div><h2>Chapter ${c+1}</h2><p>${C.name} · ${done}/6 painted</p><div class="bar" style="width:min(300px,100%)"><i style="width:${done/6*100}%"></i></div>
@@ -1079,7 +1083,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b
  else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Tap again to erase everything';return}S=Object.assign({},DEF,{lastDay:todayStr(),dstreak:1});save();resetArm=false;location.reload()}});
 function startDaily(){const d=todayStr();startRun('daily',Number(d.replace(/-/g,''))*7+3)}
 function toLogical(e){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*sc)/2,oy=(H-640*sc)/2;return{x:((e.clientX-r.left)*d-ox)/sc,y:((e.clientY-r.top)*d-oy)/sc}}
-cv.addEventListener('pointerdown',e=>{audio();if(!L||L.done||paused||!ov.hidden)return;if(!S.tap1){S.tap1=1;save();track('tap1');if(RUN&&RUN.demo)track('demo-tap1');if(RUN&&RUN.d5)track('demo-tap5');if(RUN&&RUN.cbR){const q=toLogical(e),R=RUN.cbR;if(q.x>=R.x-6&&q.x<=R.x+R.w+6&&q.y>=R.y-6&&q.y<=R.y+R.h+30)track('paint-btn-tap')}}ltap=performance.now();if(tut){b1n++;if(b1n===3&&!S.b13){S.b13=1;save();track('b1-tap3')}}const p=toLogical(e),hit=r=>p.x>=r.x-4&&p.x<=r.x+r.w+4&&p.y>=r.y-4&&p.y<=r.y+r.h+4;
+cv.addEventListener('pointerdown',e=>{audio();if(!L||L.done||paused||!ov.hidden)return;if(!S.tap1){S.tap1=1;save();track('tap1');if(RUN&&RUN.demo)track('demo-tap1');if(RUN&&RUN.d5)track('demo-tap5');if(RUN&&RUN.dm)track('more-tap');if(RUN&&RUN.cbR){const q=toLogical(e),R=RUN.cbR;if(q.x>=R.x-6&&q.x<=R.x+R.w+6&&q.y>=R.y-6&&q.y<=R.y+R.h+30)track('paint-btn-tap')}}ltap=performance.now();if(tut){b1n++;if(b1n===3&&!S.b13){S.b13=1;save();track('b1-tap3')}}const p=toLogical(e),hit=r=>p.x>=r.x-4&&p.x<=r.x+r.w+4&&p.y>=r.y-4&&p.y<=r.y+r.h+4;
  if(p.x<56&&p.y<58)return pause();
  let any=false;L.slots.forEach((s,i)=>{if(s&&hit(slotRect(i)))any=true});
  L.slots.forEach((s,i)=>{if(s&&hit(slotRect(i))&&send(s))L.slots[i]=null});
@@ -1210,7 +1214,7 @@ function draw(){const W=cv.width,H=cv.height,sc=Math.min(W/360,H/640),ox=(W-360*
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
 function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d))}
 const ro=new ResizeObserver(size);ro.observe(cv);size();
-window.__g=()=>({L,RUN,S,PLH,colRect,slotRect,target,settings,picCard});
+window.__g=()=>({L,RUN,S,PLH,colRect,slotRect,target,settings,picCard,tut,paintPr});
 const REC=/rec/.test(location.hash);const EV=window.__ev=[];const ev=(k,v)=>{plinkOn(k,v);if(REC)EV.push({t:performance.now()/1000,k,v,score:RUN?RUN.score:0,depth:RUN?RUN.depth:0})};
 if(REC){document.body.classList.add('rec');S.tut=1;S.snd=0;S.mus=0;window.__bot={send:(i)=>{if(L&&!L.done&&L.cols[i]&&L.cols[i].length&&send(L.cols[i][0]))L.cols[i].shift()},slot:(i)=>{if(L&&!L.done&&L.slots[i]&&send(L.slots[i]))L.slots[i]=null},up:(k)=>{RUN.up[k]=(RUN.up[k]||0)+1;startBoard();ev('pick',k)},start:(mode,seed)=>startRun(mode||'normal',seed),story:(i,c)=>startStory(i||0,false,c||0),exposed:()=>{const e={};for(let i=0;i<N;i++)for(const sd of [0,1,2,3]){const t=target(sd,i);if(t){const c=L.grid[t[0]][t[1]];e[c]=(e[c]||0)+1}}return e},left}}
 // challenge links: #c-SEED-SCORE
