@@ -15,6 +15,8 @@ Owner's order: the game is now built AROUND Plink; Plink's story drives revenue 
 The Grey drained all colour from Hue Town. Plink, drum major of the Paint Parade, marches district by district to bring colour back.
 Each district = a chapter (5-8 boards + a story scene). Open mystery: who or what is the Grey? (it leaves grey footprints in every chapter).
 
+> DATA RULE (2027-01-01 deep analysis 4, NO DEAD TAPS): a naive first-time player taps where the tutorial points (the picture: 'Tap anywhere', TAP TO PAINT). Before today only the first tap there worked; 60 more taps did nothing (headless test), and the only real new tapper of 12-31 left mid board 1 (b1-half -> left-b1). RULE: on boards 1-2 of any new chapter/mode every tap on the screen must do something visible (send a useful blob, or Plink points to what to tap); no new screen may add a tap target without a fallback for taps that miss it. Shipped 01-01 (tap-any2, dead-tap). Judge: ch1-board-1 / tap1 and left-b1 over 7 days.
+
 ## Core loop
 - Keep the proven conveyor colour-pop puzzle (boards = grey pictures of Hue Town to repaint).
 - Each board starts with a district resident's problem (Plink line), ends with that spot repainted and the resident joining the parade.
