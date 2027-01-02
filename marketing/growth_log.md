@@ -1,6 +1,23 @@
 # Paint Parade growth log
 Targets: GOALS.md. One block per run, newest first.
 
+## 2027-01-02 (run 10:11 JST)
+| Metric | Actual (works.pp 01-01) | 1-month target (01-12) |
+|---|---|---|
+| Players total (new) | 20 (+2) | 5,000 |
+| Runs (story) | run-story 13 (+2), story-start 15 (+2) | - |
+| tap1 | 3 (+1; demo-tap1/5 +1, b1-tap3 +1, left-b1 +1, left-notap 7 (+1)) | - |
+| D1 return (ret-d1) | 1 (unchanged) | 30% |
+| Shares | 0 | 5% |
+Sources: cold-start +2 (13), seen-new +2, auto-demo5 +2; no src-* visit.
+Social 7-day (posts 12-26..01-01, 14 posts): TT 1,420 (vs 1,413), IG 1,202 (vs 1,277); median TT 109 / IG 103.5. YT listed unchanged (newest listed = 12-29 NEWYEAR 83; 12-30..01-02 not listed). Pinterest: 0 impressions on all 7 pins 12-26..01-01. Threads: null.
+Per post: TALK nye (36 h) TT 134 / IG 10 (skip 90%); TALK day1 (22 h) TT 87 / IG 110 (70.7% = best TALK skip); BLOB (12.5 h) TT 23 / IG 30 (78.6%, avg watch 4.1 s = best avg watch of the week).
+Plink likeability: 0.0 / 1,000 (the 2 shares of 12-25 left the window; 0 comments on 28 Plink clips, 0 saves; TT likes 29).
+Decide: nothing under 100 on both TT and IG twice (TALK nye TT 134, day1 IG 110); nothing beat 2x median (TT 218). BLOB judged 01-03.
+Shipped: NEW format EPISODE "Plink vs the Grey · Part N" (plinktalk.py ep1/ep2/eplong): numbered cliffhanger series from our lore, grey look-alike of Plink on screen (ghost) who speaks in grey bubbles with sad drum thumps ("...Plink?", "You forgot me."); the ask changes from COMMENT (0 on 28) to FOLLOW for part 2. FUNNEL (views -> visits): every part ends "Or see it in my game!" + search pill, first comment "find the Grey yourself" (the mystery continues in the game's chapters).
+Posts: 01-02 21:40 EP1 22.8 s, 01-03 12:20 EP2 15.6 s, 01-03 17:40 YT EP1+2 33.2 s, 01-03 18:00 pin. (01-02 12:20 BLOB short, 17:40 YT BLOB, 18:00 pin booked yesterday.)
+Plink: no canon change (slot opens 01-03: judge BLOB comments + EPISODE follows first).
+
 ## 2027-01-01 (run 10:11 JST)
 | Metric | Actual (works.pp 12-31) | 1-month target (01-12) |
 |---|---|---|

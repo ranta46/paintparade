@@ -647,5 +647,36 @@
   "format": "plink-talk-blob",
   "hook": "Plink is NOT a blob: cute pixel art paint game",
   "file": "paintparade/2027-01-01/pp_bloblong.mp4"
+ },
+ {
+  "date": "2027-01-02",
+  "slot": "21:40",
+  "format": "plink-episode",
+  "hook": "PLINK VS THE GREY · PART 1",
+  "file": "paintparade/2027-01-02/pp_ep1.mp4",
+  "note": "NEW format EPISODE 22.8 s: numbered cliffhanger series (TikTok Next 2027 short dramas) + grey look-alike \"...Plink?\"; ask = follow for part 2; funnel \"Or see it in my game!\"; tt/ig/th/bs"
+ },
+ {
+  "date": "2027-01-03",
+  "slot": "12:20",
+  "format": "plink-episode",
+  "hook": "PLINK VS THE GREY · PART 2",
+  "file": "paintparade/2027-01-02/pp_ep2.mp4",
+  "note": "15.6 s; tt/ig/th/bs"
+ },
+ {
+  "date": "2027-01-03",
+  "slot": "17:40 youtube",
+  "format": "plink-episode",
+  "hook": "A grey blob knows Plink's name... who IS it? #shorts",
+  "file": "paintparade/2027-01-02/pp_eplong.mp4",
+  "note": "33.2 s own post ENTERTAINMENT, part 1+2"
+ },
+ {
+  "date": "2027-01-03",
+  "slot": "18:00 pinterest",
+  "format": "plink-episode",
+  "hook": "Plink vs the Grey: cute pixel art paint game mystery",
+  "file": "paintparade/2027-01-02/pp_eplong.mp4"
  }
 ]

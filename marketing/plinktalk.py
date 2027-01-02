@@ -92,6 +92,46 @@ VARIANTS = {
         (2.8, "Search Plink Paint Parade!", "hype", ("colour", 2), {"name": 1}),
         (2.8, "Blob or drum major? Comment!", "smile", ("colour", 2), {"name": 1}),
     ]),
+    # 2027-01-02 NEW: EPISODE "Plink vs the Grey" - a numbered cliffhanger SERIES (TikTok Next 2027 report: short dramas =
+    # #1 creator growth, signals "My Lore Gets Longer", searches "Part 3" / "When is the next drop?"; Screen Time 57 eps 430M)
+    # x "Do you get deja vu?" (Virlo/TrendRundown Jan 1: 81 videos, 29.2M views, face fills the frame, one flat question;
+    # structure only, no sound) x our lore (the grey look-alike that says "...Plink?" / "You forgot me."). 0 comments on 28
+    # open/binary asks -> ask for the FOLLOW (part 2), not a comment. flags: ghost = grey look-alike alpha (0..1, "out" = runs
+    # off right), grey = the look-alike speaks (grey bubble, no voice: two slow sad drum thumps instead).
+    "ep1": dict(hook="PLINK VS THE GREY · PART 1", drop_msg="COLOUR!", beats=[
+        (2.4, "Wait. Did you see that?!", "shock", ("play", 0, 0, .3), {}),
+        (2.6, "Something grey. It looks like ME.", "glance", ("play", 0, .3, .6), {"ghost": .55}),
+        (2.8, "Paint fast! Pop it! Pop it!", "hype", ("play", 0, .6, 1), {"ghost": .55}),
+        (2.2, "Colour is back!", "hype", ("colour", 0), {"drop": 1}),
+        (2.4, "...but it's still here.", "flat", ("grey", 1), {"ghost": 1, "hush": 1}),
+        (2.6, "...Plink?", "shock", ("grey", 1), {"ghost": 1, "grey": 1}),
+        (2.4, "It knows my NAME?!", "shock", ("play", 1, 0, .5), {"ghost": "out"}),
+        (2.8, "Part 2 tomorrow. Follow me!", "smile", ("play", 1, .5, 1), {"name": 1}),
+        (2.6, "Or see it in my game!", "hype", ("colour", 1), {"name": 1}),
+    ]),
+    "ep2": dict(hook="PLINK VS THE GREY · PART 2", beats=[
+        (2.4, "Part 2! It came back!", "shock", ("play", 2, 0, .4), {"ghost": .8}),
+        (2.6, "You forgot me.", "flat", ("play", 2, .4, .6), {"ghost": 1, "grey": 1}),
+        (3.0, "Forgot WHO?! Paint, paint!", "hype", ("play", 2, .6, 1), {"ghost": "out"}),
+        (2.2, "...it ran away again.", "flat", ("colour", 2), {"hush": 1}),
+        (2.8, "Who IS it? Part 3 tomorrow!", "smile", ("colour", 2), {"name": 1}),
+        (2.6, "Search Plink Paint Parade!", "hype", ("colour", 2), {"name": 1}),
+    ]),
+    "eplong": dict(hook="PLINK VS THE GREY · PART 1+2", drop_msg="COLOUR!", beats=[
+        (2.4, "Wait. Did you see that?!", "shock", ("play", 0, 0, .3), {}),
+        (2.6, "Something grey. It looks like ME.", "glance", ("play", 0, .3, .6), {"ghost": .55}),
+        (2.8, "Paint fast! Pop it! Pop it!", "hype", ("play", 0, .6, 1), {"ghost": .55}),
+        (2.2, "Colour is back!", "hype", ("colour", 0), {"drop": 1}),
+        (2.4, "...but it's still here.", "flat", ("grey", 1), {"ghost": 1, "hush": 1}),
+        (2.6, "...Plink?", "shock", ("grey", 1), {"ghost": 1, "grey": 1}),
+        (2.4, "It knows my NAME?!", "shock", ("play", 1, 0, .5), {"ghost": "out"}),
+        (2.6, "Next day. It came back!", "shock", ("play", 1, .5, 1), {"ghost": .8}),
+        (2.6, "You forgot me.", "flat", ("grey", 2), {"ghost": 1, "grey": 1}),
+        (3.0, "Forgot WHO?! Paint, paint!", "hype", ("play", 2, 0, 1), {"ghost": "out"}),
+        (2.2, "...it ran away again.", "flat", ("colour", 2), {"hush": 1}),
+        (2.8, "Who IS it? Follow for part 3!", "smile", ("colour", 2), {"name": 1}),
+        (2.6, "Search Plink Paint Parade!", "hype", ("colour", 2), {"name": 1}),
+    ]),
 }
 
 def wrap(d, txt, font, maxw):
@@ -133,7 +173,7 @@ def main():
     cache = os.path.join(HERE, ".voice_cache"); lines = []
     t = 0.0
     for dur_, line, mood, win, fl in beats:
-        x = plink.say_wav(line, cache); lines.append((t + (0 if not lines else .12), line, mood, x, len(x) / SR, fl)); t += dur_
+        x = np.zeros(int(.2 * SR)) if fl.get("grey") else plink.say_wav(line, cache); lines.append((t + (0 if not lines else .12), line, mood, x, len(x) / SR, fl)); t += dur_
     # ---- audio: soundtrack from the played pops, hush before the drop, bass drop
     mev = []
     for o, d_, a, b in parts:
@@ -161,6 +201,11 @@ def main():
             n = int(.9 * SR); tt = np.arange(n) / SR; f = 70 * np.exp(-tt * 1.2)
             boom = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 3.5) * .9 + np.random.default_rng(1).standard_normal(n) * .12 * np.exp(-tt * 9)
             music[i0:i0 + n] += boom[: len(music) - i0]
+        if fl.get("grey"):                                  # the Grey's "voice": two slow, sad drum thumps (lore: a sad slow drum)
+            for k_, off in enumerate((.05, .95)):
+                n = int(.7 * SR); tt = np.arange(n) / SR; f = (92 if k_ == 0 else 78) * np.exp(-tt * .8)
+                th = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 5) * .8
+                j = i0 + int(off * SR); music[j:j + n] += th[: max(0, len(music) - j)]
         t += dur_
     nb = int(.07 * SR); tb = np.arange(nb) / SR                        # frame-0 rule: a pop blip inside 0.2 s
     music[:nb] += np.sin(2 * np.pi * (900 - 3000 * tb) * tb) * np.exp(-tb * 40) * .8
@@ -174,6 +219,16 @@ def main():
     with wave.open(aw, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype(np.int16).tobytes())
     # ---- RGBA layer: background with a hole for the game window, Plink, bubble, text
     SPR = {m: plink.sprite(R, m) for m in ("hype", "shock", "smile", "flat", "glance")}
+    from PIL import ImageOps
+    g_ = plink.sprite(150, "flat"); gray = ImageOps.grayscale(g_.convert("RGB")).point(lambda v: int(60 + v * .45))
+    GHOST = Image.merge("RGBA", (gray, gray, gray, g_.split()[3]))
+    bstart = [sum(b[0] for b in beats[:k]) for k in range(len(beats))]
+    def ghost_state(tt):                                  # (alpha, x shift) of the grey look-alike
+        k = max(i for i in range(len(beats)) if bstart[i] <= tt + 1e-9); gv = beats[k][4].get("ghost", 0)
+        pv = beats[k - 1][4].get("ghost", 0) if k else 0; pv = 1 if pv == "out" else pv; p_ = min(1, (tt - bstart[k]) / .4)
+        if gv == "out": return max(0, 1 - (tt - bstart[k]) / 1.2), (tt - bstart[k]) * 420
+        if pv == "out": pv = 0
+        return pv + (gv - pv) * p_, 0
     f_hook = ImageFont.truetype(FONT, 66); f_bub = ImageFont.truetype(FONT, 70); f_nm = ImageFont.truetype(FONT, 44); f_sm = ImageFont.truetype(FONT, 34)
     f_big = ImageFont.truetype(FONT, 150); f_tag = ImageFont.truetype(FONT, 38)
     dd = ImageDraw.Draw(Image.new("RGB", (1, 1)))
@@ -207,6 +262,12 @@ def main():
                     p_ = (t - t0) / 1.3; rad = 40 + 220 * (1 - (1 - p_) ** 2); al = int(255 * (1 - p_))
                     for j in range(16):
                         an = j / 16 * 6.283; d.ellipse((cx_ + math.cos(an) * rad - 10, cy_ + math.sin(an) * rad + 30 * p_ * p_ - 10, cx_ + math.cos(an) * rad + 10, cy_ + math.sin(an) * rad + 30 * p_ * p_ + 10), fill=pal[bk] + (al,))
+        # the grey look-alike (bottom right, under the game name)
+        ga, gx = ghost_state(t)
+        if ga > .02:
+            gh = GHOST.copy(); gh.putalpha(gh.split()[3].point(lambda v: int(v * ga)))
+            wob = math.sin(t * 2.2) * 6
+            im.alpha_composite(gh, (int(770 - GHOST.size[0] / 2 + gx), int(1330 + wob)))
         # Plink
         cur = next((l for l in reversed(lines) if l[0] <= t), lines[0]); talk = cur[0] <= t < cur[0] + cur[4]
         sp = SPR[cur[2]]; sq = 1 + (.06 * math.sin(t * 26) if talk else .02 * math.sin(t * 4))
@@ -228,7 +289,14 @@ def main():
         # bubble (left column above Plink)
         if t >= cur[0]:
             pop = 1 if cur is lines[0] and t < .5 else min(1, (t - cur[0]) / .12)   # frame 0: bubble already on
-            if pop > .3:
+            if pop > .3 and cur[5].get("grey"):           # the Grey speaks: grey bubble above it, right side
+                fb = f_bub; ls = wrap(d, cur[1], fb, 400); lh = fb.size + 12
+                bw = max(d.textlength(l_, font=fb) for l_ in ls) + 70; bh = lh * len(ls) + 44
+                bx, by = min(590, W - bw - 20), 1196
+                d.rounded_rectangle((bx, by, bx + bw, by + bh), 36, fill=(150, 150, 158, 245), outline=INK + (255,), width=7)
+                d.polygon([(bx + 120, by + bh - 4), (bx + 200, by + bh - 4), (bx + 170, by + bh + 50)], fill=(150, 150, 158, 245))
+                for j, l_ in enumerate(ls): d.text((bx + 35, by + 18 + j * lh), l_, font=fb, fill=(40, 40, 48))
+            elif pop > .3:
                 fb = f_bub; ls = wrap(d, cur[1], fb, 470)
                 while len(ls) > 3: fb = ImageFont.truetype(FONT, fb.size - 6); ls = wrap(d, cur[1], fb, 470)
                 lh = fb.size + 12; bw = max(d.textlength(l_, font=fb) for l_ in ls) + 70; bh = lh * len(ls) + 44
