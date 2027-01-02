@@ -414,3 +414,12 @@ Tracking: auto-more, auto-more2, more-tap (vr_collect.py pp list). All old event
 Research: playable-ad / first-minute-as-demo - already GAME_IP_STRATEGY #95 (On Ice!) and #64/#65 - no new line.
 Tested (Playwright chromium via local http, ?s=tt fresh): watcher run 390x844 + 1280x720: 13% -> 46% by 17 s, prompts stay, 0 console errors; late tapper (first tap at 14 s) clears board 1; qa_journey real-tap bot cleared Ch1 board 1 on both sizes (ch1=1), 0 errors; screenshots looked at.
 Next: judge auto-more / more-tap vs seen-new and left-notap-v10/v30. If watchers still leave, make Plink bigger on the first screen (clips show him big; in game he is a small icon). Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
+
+## 2027-01-02 (16:41 run) - The colour coming back is no longer hidden: TAP TO PAINT moves off the picture after the demo (customer value: first minute; leak new -> tap1)
+Data first: no 01-02 play_data yet; pp 01-01 unchanged since the 05:41 run (new 20, seen-new 7, tap1 3, auto-demo5 4, left-notap 7). Biggest leak by count stays before the first tap.
+Finding (headless 390x844, no taps, screenshots at 1.5/4/7/12 s): the big TAP TO PAINT button sat on the middle of the picture for the whole watch phase, so Plink's 5 s demo and his auto moves (05:41 run) painted UNDER the button - a watcher saw a button over a grey cake, not the magic.
+Built: once the demo has run, the button (slightly smaller, 220x56, no 'Free game' strip) moves to the empty slot row (logical y 432), drawn on top of the slots; the 'TAP!' word over the first blob hides while it is there (ring, hand and big Plink stay). Before the demo it stays on the picture as before. Any tap still works, paint-btn-tap still counted on the button.
+Tracking: paint-btn-lo (vr_collect.py pp list). All old events kept.
+Research: Unity playable best practices (show the gameplay, keep the action visible) - already GAME_IP_STRATEGY #95/#64/#65 - no new line.
+Tested (Playwright chromium via local http, ?s=tt fresh): watcher screenshots 390x844 + 1280x720 - picture fully visible at 7-12 s with the button under it, no overlap with the hint bar; late tapper on the moved button at 11 s -> tap1, tut step 1; qa_journey real-tap bot cleared Ch1 boards 1-2 on both sizes, 0 console errors.
+Next: judge paint-btn-lo / more-tap / tap1 vs seen-new. If watchers still leave, make Plink bigger on the first screen. Still blocked on traffic: owner CrazyGames upload + game link (?s=tt / ?s=ig) in TikTok/Instagram bio.
